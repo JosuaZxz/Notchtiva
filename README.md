@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/JosuaZxz/Notchtiva/releases/latest"><strong>Download Windows Installer</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="#preview-gallery">Preview Gallery</a>
+  <a href="https://josuazxz.github.io/Notchtiva/">Interactive Preview (15 Slides)</a>
   &nbsp;&middot;&nbsp;
   <a href="#features">Features</a>
   &nbsp;&middot;&nbsp;
@@ -31,7 +31,17 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/notchtiva-music.png" alt="Notchtiva music player with split synced lyrics and live album mesh" width="700" />
+  <a href="https://josuazxz.github.io/Notchtiva/">
+    <img src="docs/screenshots/notchtiva-showcase.webp" alt="Notchtiva interactive preview showcase across all 15 panels and modes" width="720" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://josuazxz.github.io/Notchtiva/#slide=15">&lsaquo;&nbsp;Prev</a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="https://josuazxz.github.io/Notchtiva/"><strong>Open Interactive Carousel (15 Slides &middot; Clickable Dots &amp; Buttons)</strong></a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="https://josuazxz.github.io/Notchtiva/#slide=2">Next&nbsp;&rsaquo;</a>
 </p>
 
 ---
@@ -43,87 +53,6 @@ Notchtiva sits at the top edge of your screen as either a floating **Capsule** p
 - **Non-intrusive Win32 layer:** Stays topmost (`WS_EX_TOOLWINDOW` + `WS_EX_NOACTIVATE`) with zero titlebar outline or hover flicker.
 - **Click-to-lock ergonomics:** Hover the pill to expand temporarily and move away to auto-fold, or click anywhere on the island to lock it open while clicks outside the card pass straight through to underlying apps.
 - **Native system backends:** Live playback, audio volume, mic mute, clipboard monitoring, and telemetry run natively in Rust on both Windows (`SMTC`, `WASAPI`, `GDI/DWM`) and Linux (`MPRIS2`, `PipeWire/PulseAudio`, `X11/Wayland`).
-
----
-
-## Preview Gallery
-
-> **Tip:** Scroll horizontally or swipe across the gallery strip below to browse all 10 panels, idle pill modes, optical Liquid Glass, and Settings without scrolling down the page.
-
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-idle-modes.png" alt="Collapsed idle modes: Sensor, Mascot, Clock" width="320" /><br/>
-      <strong>Idle&nbsp;Pill&nbsp;Modes</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sensor,&nbsp;Mascot,&nbsp;Clock&nbsp;&amp;&nbsp;Minimal&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-nav-dock.png" alt="Bottom hover dock navigation strip" width="320" /><br/>
-      <strong>Hover&nbsp;Dock&nbsp;&amp;&nbsp;Navigation</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10&nbsp;utility&nbsp;pages&nbsp;+&nbsp;Settings&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-glass-widgets.png" alt="Optical Liquid Glass widgets and Pomodoro timer" width="320" /><br/>
-      <strong>Liquid&nbsp;Glass&nbsp;&amp;&nbsp;Pomodoro</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Snell&nbsp;refraction&nbsp;+&nbsp;4&#8209;round&nbsp;focus&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-prayer.png" alt="Prayer times and interactive solar arc" width="320" /><br/>
-      <strong>Prayer&nbsp;Times&nbsp;&amp;&nbsp;Sun&nbsp;Arc</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Offline&nbsp;Subuh&nbsp;to&nbsp;Isya&nbsp;solar&nbsp;arc&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-water.png" alt="Daily hydration tracker" width="320" /><br/>
-      <strong>Hydration&nbsp;Tracker</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Hourly&nbsp;intake&nbsp;bars&nbsp;&amp;&nbsp;alerts&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-web-math.png" alt="Web drawer with quick currency and math evaluator" width="320" /><br/>
-      <strong>Web&nbsp;Drawer&nbsp;&amp;&nbsp;Quick&nbsp;FX</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Live&nbsp;math,&nbsp;currency&nbsp;&amp;&nbsp;pinned&nbsp;sites&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-reminders.png" alt="Quick reminders and alerts panel" width="320" /><br/>
-      <strong>Reminders&nbsp;&amp;&nbsp;Alerts</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Quick&nbsp;timers&nbsp;with&nbsp;snooze&nbsp;&amp;&nbsp;done&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-shelf.png" alt="Drag-and-drop file shelf with QR phone transfer" width="320" /><br/>
-      <strong>File&nbsp;Shelf&nbsp;&amp;&nbsp;Phone&nbsp;Drop</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Drop&nbsp;tray&nbsp;+&nbsp;local&nbsp;Wi&#8209;Fi&nbsp;QR&nbsp;share&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-clipboard.png" alt="Clipboard history with filter pills and pins" width="320" /><br/>
-      <strong>Clipboard&nbsp;History</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Search,&nbsp;pins&nbsp;&amp;&nbsp;image&nbsp;previews&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-controls.png" alt="System volume, brightness, Wi-Fi and Bluetooth quick controls" width="320" /><br/>
-      <strong>Quick&nbsp;Controls</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Volume,&nbsp;brightness,&nbsp;Wi&#8209;Fi,&nbsp;Bluetooth&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-launcher.png" alt="Capture tools and app launcher" width="320" /><br/>
-      <strong>Launcher&nbsp;&amp;&nbsp;Capture</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Screenshot,&nbsp;snip,&nbsp;color&nbsp;&amp;&nbsp;apps&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-calls.png" alt="Microphone status and speaker check" width="320" /><br/>
-      <strong>Calls&nbsp;&amp;&nbsp;Mic&nbsp;Mute</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Live&nbsp;call&nbsp;timer&nbsp;&amp;&nbsp;global&nbsp;mute&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-agents.png" alt="Local coding agents watcher and PC Remote Deck" width="320" /><br/>
-      <strong>AI&nbsp;Agents&nbsp;&amp;&nbsp;PC&nbsp;Deck</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLI&nbsp;agent&nbsp;status&nbsp;+&nbsp;phone&nbsp;remote&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/notchtiva-settings.png" alt="Notchtiva v0.5.0 standalone settings window" width="320" /><br/>
-      <strong>Settings&nbsp;Window</strong><br/>
-      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Presets,&nbsp;glass,&nbsp;page&nbsp;order&nbsp;&amp;&nbsp;startup&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
-    </td>
-  </tr>
-</table>
 
 ---
 
