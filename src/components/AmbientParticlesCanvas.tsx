@@ -53,6 +53,22 @@ export const AmbientParticlesCanvas: React.FC<Props> = ({
     let last = performance.now();
     let lastRender = 0;
 
+    // Pre-render soft orb sprite once per accentColor to avoid per-frame radial gradient allocations.
+    let glowSprite: HTMLCanvasElement | null = null;
+    if (ambience === 'glow') {
+      glowSprite = document.createElement('canvas');
+      glowSprite.width = 72;
+      glowSprite.height = 72;
+      const gctx = glowSprite.getContext('2d');
+      if (gctx) {
+        const rg = gctx.createRadialGradient(36, 36, 0, 36, 36, 36);
+        rg.addColorStop(0, accentColor);
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        gctx.fillStyle = rg;
+        gctx.fillRect(0, 0, 72, 72);
+      }
+    }
+
     const drawHeart = (x: number, y: number, r: number, a: number) => {
       ctx.save();
       ctx.translate(x, y);
@@ -89,6 +105,8 @@ export const AmbientParticlesCanvas: React.FC<Props> = ({
     };
 
     const draw = (now: number) => {
+      raf = 0;
+      if (document.hidden) return;
       if (particles.length > 0 && lastRender !== 0 && now - lastRender < 32 && !reducedMotion) {
         raf = requestAnimationFrame(draw);
         return;
@@ -149,27 +167,31 @@ export const AmbientParticlesCanvas: React.FC<Props> = ({
           ctx.ellipse(0, 0, p.size * 0.85, p.size * 0.45, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-        } else if (ambience === 'glow') {
-          const rg = ctx.createRadialGradient(px, py, 0, px, py, p.size * 3.4);
-          rg.addColorStop(0, accentColor);
-          rg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.save();
+        } else if (ambience === 'glow' && glowSprite) {
+          const rad = p.size * 3.4;
           ctx.globalAlpha = p.alpha * 0.45 * twinkle;
-          ctx.fillStyle = rg;
-          ctx.beginPath();
-          ctx.arc(px, py, p.size * 3.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          ctx.drawImage(glowSprite, px - rad, py - rad, rad * 2, rad * 2);
+          ctx.globalAlpha = 1;
         }
       }
 
-      if (!reducedMotion && particles.length > 0) {
+      if (!reducedMotion && particles.length > 0 && !document.hidden) {
         raf = requestAnimationFrame(draw);
       }
     };
 
+    const onVisibility = () => {
+      if (!document.hidden && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(draw);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [ambience, accentColor, width, height, reducedMotion, mascotGlow]);
 
   if (ambience === 'none' && !mascotGlow) return null;

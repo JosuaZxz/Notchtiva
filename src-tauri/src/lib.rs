@@ -58,13 +58,13 @@ struct AppState {
 }
 
 #[tauri::command]
-fn get_media_info(state: State<'_, AppState>) -> MediaInfo {
+fn get_media_info(state: State<'_, AppState>, known_artwork_key: Option<String>) -> MediaInfo {
     state
         .cache
         .media
         .lock()
         .map(|g| {
-            let mut m = g.0.clone();
+            let mut m = g.0.clone_for_client(known_artwork_key.as_deref());
             if m.is_playing {
                 let extra = g.1.elapsed().as_secs_f64();
                 if extra > 0.0 && extra < 30.0 {
@@ -575,8 +575,9 @@ fn start_background_loops(
     ignoring_cursor: Arc<Mutex<bool>>,
     pinned_open: Arc<Mutex<bool>>,
 ) {
-    // Dedicated MTA background worker: runs all WinRT SMTC, WASAPI Core Audio, and system telemetry off the UI thread.
+    // Dedicated MTA background worker: runs event-assisted SMTC, WASAPI Core Audio, and system telemetry off the UI thread.
     let trim_hitbox = hitbox.clone();
+    let media_app = app.clone();
     thread::spawn(move || {
         platform::init_background_mta();
         let mut last_media = Instant::now() - Duration::from_secs(10);
@@ -584,17 +585,36 @@ fn start_background_loops(
         let mut last_stats = Instant::now() - Duration::from_secs(10);
         let mut last_controls = Instant::now() - Duration::from_secs(30);
         let mut last_trim = Instant::now();
+        let mut last_media_sig = (false, false, String::new(), String::new(), String::new());
 
         loop {
-            if last_media.elapsed() >= Duration::from_millis(280) {
+            let media_due = platform::take_smtc_dirty()
+                || last_media.elapsed()
+                    >= if last_media_sig.1 {
+                        Duration::from_millis(900)
+                    } else {
+                        Duration::from_millis(2000)
+                    };
+            if media_due {
                 last_media = Instant::now();
                 let m = platform::query_media();
+                let next_sig = (
+                    m.has_session,
+                    m.is_playing,
+                    m.title.clone(),
+                    m.artist.clone(),
+                    m.artwork_key.clone(),
+                );
                 if let Ok(mut g) = cache.media.lock() {
                     *g = (m, Instant::now());
                 }
+                if next_sig != last_media_sig {
+                    last_media_sig = next_sig;
+                    let _ = media_app.emit("notchtiva://media-changed", ());
+                }
             }
 
-            if last_audio.elapsed() >= Duration::from_millis(1400) {
+            if last_audio.elapsed() >= Duration::from_millis(1800) {
                 last_audio = Instant::now();
                 let a = platform::get_audio_state();
                 if let Ok(mut g) = cache.audio.lock() {
@@ -622,11 +642,11 @@ fn start_background_loops(
                 }
             }
 
-            // Periodically trim cold standby pages only while collapsed idle so active interactions never hitch.
-            if last_trim.elapsed() >= Duration::from_secs(60) {
+            // Periodically trim cold standby pages only when completely idle (collapsed and not playing) so playback never hitches.
+            if last_trim.elapsed() >= Duration::from_secs(180) {
                 last_trim = Instant::now();
                 let is_collapsed = trim_hitbox.lock().map(|h| !h.expanded).unwrap_or(true);
-                if is_collapsed {
+                if is_collapsed && !last_media_sig.1 && !platform::is_media_playing() {
                     platform::trim_working_set_tree();
                 }
             }

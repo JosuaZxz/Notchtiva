@@ -1,6 +1,6 @@
 [package]
 name = "notchtiva"
-version = "0.5.0"
+version = "0.5.1"
 description = "Floating Dynamic Pill and Liquid Glass desktop overlay for Windows 11 and Linux"
 authors = ["JosuaZxz"]
 edition = "2021"
@@ -23,7 +23,7 @@ qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 tiny_http = "0.12"
 base64 = "0.22"
 sha2 = "0.10"
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows = { version = "0.58", features = [

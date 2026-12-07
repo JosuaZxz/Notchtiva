@@ -115,6 +115,28 @@ pub fn query_media() -> MediaInfo {
     }
 }
 
+pub fn take_smtc_dirty() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        windows::take_smtc_dirty()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        false
+    }
+}
+
+pub fn is_media_playing() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        windows::is_media_playing()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        false
+    }
+}
+
 pub fn media_action(action: &str, seek_sec: Option<f64>) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {

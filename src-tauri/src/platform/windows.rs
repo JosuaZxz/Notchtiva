@@ -1,13 +1,17 @@
 use crate::types::{AudioState, BackdropFrame, ControlsCapabilities, ControlsState, MediaInfo};
 use base64::Engine;
+use std::collections::HashMap;
+use std::io::Cursor;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 use sysinfo::{Pid, System};
 use tauri::WebviewWindow;
 use windows::core::{w, Interface, HSTRING};
+use windows::Foundation::{EventRegistrationToken, TypedEventHandler};
 use windows::Media::Control::{
-    GlobalSystemMediaTransportControlsSessionManager,
+    GlobalSystemMediaTransportControlsSession, GlobalSystemMediaTransportControlsSessionManager,
     GlobalSystemMediaTransportControlsSessionPlaybackStatus,
 };
 use windows::Storage::Streams::DataReader;
@@ -81,9 +85,101 @@ struct GdiBackdropCache {
 static GLASS_EXCLUDE_ACTIVE: AtomicBool = AtomicBool::new(false);
 static WDA_EXCLUDE_SUPPORTED: AtomicBool = AtomicBool::new(false);
 static ARTWORK_CACHE: OnceLock<Mutex<(String, Option<String>)>> = OnceLock::new();
-static AUDIO_PROC_SYS: OnceLock<Mutex<System>> = OnceLock::new();
+static AUDIO_PROC_SYS: OnceLock<Mutex<(System, HashMap<u32, String>)>> = OnceLock::new();
 static BACKDROP_CACHE: OnceLock<Mutex<GdiBackdropCache>> = OnceLock::new();
 static FOREGROUND_SNAPSHOT: OnceLock<Mutex<(isize, i32, i32, i32, i32, bool)>> = OnceLock::new();
+static SMTC_SESSION_DIRTY: AtomicBool = AtomicBool::new(true);
+static SMTC_PROPS_DIRTY: AtomicBool = AtomicBool::new(true);
+static SMTC_STATE_DIRTY: AtomicBool = AtomicBool::new(true);
+static SMTC_LAST_IS_PLAYING: AtomicBool = AtomicBool::new(false);
+
+struct SmtcTracker {
+    manager: Option<GlobalSystemMediaTransportControlsSessionManager>,
+    mgr_current_token: Option<EventRegistrationToken>,
+    mgr_sessions_token: Option<EventRegistrationToken>,
+    session: Option<GlobalSystemMediaTransportControlsSession>,
+    session_ptr: usize,
+    session_aumid: String,
+    props_token: Option<EventRegistrationToken>,
+    play_token: Option<EventRegistrationToken>,
+    time_token: Option<EventRegistrationToken>,
+    cached: MediaInfo,
+    last_session_check: Instant,
+    last_props_at: Instant,
+}
+
+impl Default for SmtcTracker {
+    fn default() -> Self {
+        let past = Instant::now() - Duration::from_secs(60);
+        Self {
+            manager: None,
+            mgr_current_token: None,
+            mgr_sessions_token: None,
+            session: None,
+            session_ptr: 0,
+            session_aumid: String::new(),
+            props_token: None,
+            play_token: None,
+            time_token: None,
+            cached: MediaInfo::default(),
+            last_session_check: past,
+            last_props_at: past,
+        }
+    }
+}
+
+static SMTC_TRACKER: OnceLock<Mutex<SmtcTracker>> = OnceLock::new();
+
+pub fn take_smtc_dirty() -> bool {
+    SMTC_SESSION_DIRTY.load(Ordering::Acquire)
+        || SMTC_PROPS_DIRTY.load(Ordering::Acquire)
+        || SMTC_STATE_DIRTY.load(Ordering::Acquire)
+}
+
+pub fn is_media_playing() -> bool {
+    SMTC_LAST_IS_PLAYING.load(Ordering::Relaxed)
+}
+
+fn mark_smtc_all_dirty() {
+    SMTC_SESSION_DIRTY.store(true, Ordering::Release);
+    SMTC_PROPS_DIRTY.store(true, Ordering::Release);
+    SMTC_STATE_DIRTY.store(true, Ordering::Release);
+}
+
+fn detach_session(tracker: &mut SmtcTracker) {
+    if let Some(sess) = tracker.session.take() {
+        if let Some(t) = tracker.props_token.take() {
+            let _ = sess.RemoveMediaPropertiesChanged(t);
+        }
+        if let Some(t) = tracker.play_token.take() {
+            let _ = sess.RemovePlaybackInfoChanged(t);
+        }
+        if let Some(t) = tracker.time_token.take() {
+            let _ = sess.RemoveTimelinePropertiesChanged(t);
+        }
+    } else {
+        tracker.props_token = None;
+        tracker.play_token = None;
+        tracker.time_token = None;
+    }
+    tracker.session_ptr = 0;
+    tracker.session_aumid.clear();
+}
+
+fn reset_manager(tracker: &mut SmtcTracker) {
+    detach_session(tracker);
+    if let Some(mgr) = tracker.manager.take() {
+        if let Some(t) = tracker.mgr_current_token.take() {
+            let _ = mgr.RemoveCurrentSessionChanged(t);
+        }
+        if let Some(t) = tracker.mgr_sessions_token.take() {
+            let _ = mgr.RemoveSessionsChanged(t);
+        }
+    } else {
+        tracker.mgr_current_token = None;
+        tracker.mgr_sessions_token = None;
+    }
+}
 
 pub fn init_background_mta() {
     ensure_com();
@@ -603,29 +699,113 @@ pub fn get_cursor_screen_pos() -> Option<(f64, f64)> {
 
 pub fn query_media() -> MediaInfo {
     ensure_com();
-    let Ok(op) = GlobalSystemMediaTransportControlsSessionManager::RequestAsync() else {
-        return MediaInfo::default();
-    };
-    let Ok(manager) = op.get() else {
-        return MediaInfo::default();
-    };
-    let Ok(session) = manager.GetCurrentSession() else {
+    let lock = SMTC_TRACKER.get_or_init(|| Mutex::new(SmtcTracker::default()));
+    let Ok(mut tracker) = lock.lock() else {
         return MediaInfo::default();
     };
 
-    let app_id = session
-        .SourceAppUserModelId()
-        .map(|s| s.to_string_lossy())
-        .unwrap_or_default();
-    let app_name = friendly_app_name(&app_id);
+    if tracker.manager.is_none() {
+        let Ok(op) = GlobalSystemMediaTransportControlsSessionManager::RequestAsync() else {
+            SMTC_LAST_IS_PLAYING.store(false, Ordering::Relaxed);
+            return MediaInfo::default();
+        };
+        let Ok(manager) = op.get() else {
+            SMTC_LAST_IS_PLAYING.store(false, Ordering::Relaxed);
+            return MediaInfo::default();
+        };
+        tracker.mgr_current_token = manager
+            .CurrentSessionChanged(&TypedEventHandler::new(|_, _| {
+                mark_smtc_all_dirty();
+                Ok(())
+            }))
+            .ok();
+        tracker.mgr_sessions_token = manager
+            .SessionsChanged(&TypedEventHandler::new(|_, _| {
+                mark_smtc_all_dirty();
+                Ok(())
+            }))
+            .ok();
+        tracker.manager = Some(manager);
+        SMTC_SESSION_DIRTY.store(true, Ordering::Release);
+    }
 
-    let (title, artist, album, artwork_data_url) = match session.TryGetMediaPropertiesAsync() {
-        Ok(prop_op) => match prop_op.get() {
-            Ok(props) => {
+    let check_session = SMTC_SESSION_DIRTY.swap(false, Ordering::AcqRel)
+        || tracker.session.is_none()
+        || tracker.last_session_check.elapsed() >= Duration::from_secs(4);
+
+    if check_session {
+        tracker.last_session_check = Instant::now();
+        let mgr_ref = tracker.manager.as_ref().unwrap();
+        match mgr_ref.GetCurrentSession() {
+            Ok(cur) => {
+                let ptr = cur.as_raw() as usize;
+                let aumid = cur
+                    .SourceAppUserModelId()
+                    .map(|s| s.to_string_lossy())
+                    .unwrap_or_default();
+                if tracker.session_ptr != ptr || tracker.session_aumid != aumid {
+                    detach_session(&mut tracker);
+                    tracker.props_token = cur
+                        .MediaPropertiesChanged(&TypedEventHandler::new(|_, _| {
+                            SMTC_PROPS_DIRTY.store(true, Ordering::Release);
+                            Ok(())
+                        }))
+                        .ok();
+                    tracker.play_token = cur
+                        .PlaybackInfoChanged(&TypedEventHandler::new(|_, _| {
+                            SMTC_STATE_DIRTY.store(true, Ordering::Release);
+                            Ok(())
+                        }))
+                        .ok();
+                    tracker.time_token = cur
+                        .TimelinePropertiesChanged(&TypedEventHandler::new(|_, _| {
+                            SMTC_STATE_DIRTY.store(true, Ordering::Release);
+                            Ok(())
+                        }))
+                        .ok();
+                    tracker.session_ptr = ptr;
+                    tracker.session_aumid = aumid.clone();
+                    tracker.session = Some(cur);
+                    tracker.cached = MediaInfo {
+                        app_name: friendly_app_name(&aumid),
+                        source: "Windows SMTC".to_string(),
+                        ..MediaInfo::default()
+                    };
+                    SMTC_PROPS_DIRTY.store(true, Ordering::Release);
+                    SMTC_STATE_DIRTY.store(true, Ordering::Release);
+                }
+            }
+            Err(e) => {
+                let code = e.code().0 as u32;
+                if code != 0 && code >= 0x8007_0600 {
+                    reset_manager(&mut tracker);
+                } else {
+                    detach_session(&mut tracker);
+                }
+                tracker.cached = MediaInfo::default();
+                SMTC_LAST_IS_PLAYING.store(false, Ordering::Relaxed);
+                return MediaInfo::default();
+            }
+        }
+    }
+
+    let Some(session) = tracker.session.clone() else {
+        SMTC_LAST_IS_PLAYING.store(false, Ordering::Relaxed);
+        return MediaInfo::default();
+    };
+
+    // Only call cross-process TryGetMediaPropertiesAsync when SMTC notifies a metadata change (or rare 20s safety sweep).
+    let need_props = SMTC_PROPS_DIRTY.swap(false, Ordering::AcqRel)
+        || tracker.last_props_at.elapsed() >= Duration::from_secs(20);
+
+    if need_props {
+        tracker.last_props_at = Instant::now();
+        if let Ok(prop_op) = session.TryGetMediaPropertiesAsync() {
+            if let Ok(props) = prop_op.get() {
                 let title = props.Title().map(|s| s.to_string_lossy()).unwrap_or_default();
                 let artist = props.Artist().map(|s| s.to_string_lossy()).unwrap_or_default();
                 let album = props.AlbumTitle().map(|s| s.to_string_lossy()).unwrap_or_default();
-                let cache_key = format!("{app_id}|{title}|{artist}|{album}");
+                let cache_key = format!("{}|{title}|{artist}|{album}", tracker.session_aumid);
                 let cache = ARTWORK_CACHE.get_or_init(|| Mutex::new((String::new(), None)));
                 let thumb = if let Ok(guard) = cache.lock() {
                     if guard.0 == cache_key {
@@ -634,20 +814,27 @@ pub fn query_media() -> MediaInfo {
                         drop(guard);
                         let fresh = read_thumbnail_data_url(&props);
                         if let Ok(mut wguard) = cache.lock() {
-                            *wguard = (cache_key, fresh.clone());
+                            *wguard = (cache_key.clone(), fresh.clone());
                         }
                         fresh
                     }
                 } else {
                     None
                 };
-                (title, artist, album, thumb)
-            }
-            Err(_) => (String::new(), String::new(), String::new(), None),
-        },
-        Err(_) => (String::new(), String::new(), String::new(), None),
-    };
 
+                tracker.cached.has_session = !title.is_empty() || !artist.is_empty();
+                tracker.cached.app_name = friendly_app_name(&tracker.session_aumid);
+                tracker.cached.title = title;
+                tracker.cached.artist = artist;
+                tracker.cached.album = album;
+                tracker.cached.artwork_key = if thumb.is_some() { cache_key } else { String::new() };
+                tracker.cached.artwork_data_url = thumb;
+                tracker.cached.source = "Windows SMTC".to_string();
+            }
+        }
+    }
+
+    SMTC_STATE_DIRTY.store(false, Ordering::Release);
     let playback_info = session.GetPlaybackInfo().ok();
     let is_playing = playback_info
         .as_ref()
@@ -685,19 +872,12 @@ pub fn query_media() -> MediaInfo {
         })
         .unwrap_or((0.0, 0.0));
 
-    MediaInfo {
-        has_session: !title.is_empty() || !artist.is_empty(),
-        app_name,
-        title,
-        artist,
-        album,
-        is_playing,
-        can_seek,
-        position_sec,
-        duration_sec,
-        artwork_data_url,
-        source: "Windows SMTC".to_string(),
-    }
+    tracker.cached.is_playing = is_playing;
+    tracker.cached.can_seek = can_seek;
+    tracker.cached.position_sec = position_sec;
+    tracker.cached.duration_sec = duration_sec;
+    SMTC_LAST_IS_PLAYING.store(is_playing, Ordering::Relaxed);
+    tracker.cached.clone()
 }
 
 fn sniff_image_mime(buf: &[u8], fallback: &str) -> String {
@@ -723,6 +903,27 @@ fn sniff_image_mime(buf: &[u8], fallback: &str) -> String {
     }
 }
 
+fn downscale_thumbnail_if_large(buf: &[u8]) -> Option<Vec<u8>> {
+    if buf.len() <= 24_000 {
+        return None;
+    }
+    let img = image::load_from_memory(buf).ok()?;
+    let (w, h) = (img.width(), img.height());
+    let resized = if w > 160 || h > 160 {
+        img.resize(160, 160, image::imageops::FilterType::Triangle)
+    } else {
+        img
+    };
+    let mut out = Cursor::new(Vec::with_capacity(16_384));
+    resized.write_to(&mut out, image::ImageFormat::Png).ok()?;
+    let png_bytes = out.into_inner();
+    if png_bytes.len() < buf.len() {
+        Some(png_bytes)
+    } else {
+        None
+    }
+}
+
 fn read_thumbnail_data_url(
     props: &windows::Media::Control::GlobalSystemMediaTransportControlsSessionMediaProperties,
 ) -> Option<String> {
@@ -744,6 +945,10 @@ fn read_thumbnail_data_url(
     }
     let mut buf = vec![0u8; loaded];
     reader.ReadBytes(&mut buf).ok()?;
+    if let Some(small_png) = downscale_thumbnail_if_large(&buf) {
+        let encoded = base64::engine::general_purpose::STANDARD.encode(&small_png);
+        return Some(format!("data:image/png;base64,{encoded}"));
+    }
     let mime = sniff_image_mime(&buf, &content_type);
     let encoded = base64::engine::general_purpose::STANDARD.encode(&buf);
     Some(format!("data:{mime};base64,{encoded}"))
@@ -831,42 +1036,61 @@ pub fn get_audio_state() -> AudioState {
     ensure_com();
     let mut state = AudioState::default();
     unsafe {
-        if let Ok(render) = endpoint_volume(eRender) {
-            state.master_volume = render.GetMasterVolumeLevelScalar().unwrap_or(0.5);
-            state.master_muted = render.GetMute().map(|b| b.as_bool()).unwrap_or(false);
+        let Ok(enumerator) =
+            CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)
+        else {
+            return state;
+        };
+        if let Ok(render_dev) = enumerator.GetDefaultAudioEndpoint(eRender, eConsole) {
+            if let Ok(render) = render_dev.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None) {
+                state.master_volume = render.GetMasterVolumeLevelScalar().unwrap_or(0.5);
+                state.master_muted = render.GetMute().map(|b| b.as_bool()).unwrap_or(false);
+            }
         }
-        if let Ok(capture) = endpoint_volume(eCapture) {
-            state.mic_supported = true;
-            state.mic_muted = capture.GetMute().map(|b| b.as_bool()).unwrap_or(false);
-        }
-        if let Ok(enumerator) = CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL) {
-            if let Ok(dev) = enumerator.GetDefaultAudioEndpoint(eCapture, eConsole) {
-                if let Ok(mgr) = dev.Activate::<IAudioSessionManager2>(CLSCTX_ALL, None) {
-                    if let Ok(sessions) = mgr.GetSessionEnumerator() {
-                        let count = sessions.GetCount().unwrap_or(0);
-                        let sys_lock = AUDIO_PROC_SYS.get_or_init(|| Mutex::new(System::new()));
-                        for i in 0..count {
-                            if let Ok(ctrl) = sessions.GetSession(i) {
-                                if let Ok(st) = ctrl.GetState() {
-                                    if st == AudioSessionStateActive {
-                                        if let Ok(ctrl2) = ctrl.cast::<IAudioSessionControl2>() {
-                                            let pid = ctrl2.GetProcessId().unwrap_or(0);
-                                            if pid > 4 {
-                                                let name = if let Ok(mut sys) = sys_lock.lock() {
-                                                    sys.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[Pid::from_u32(pid)]), true);
-                                                    sys.process(Pid::from_u32(pid))
-                                                        .map(|p| p.name().to_string_lossy().to_string())
-                                                        .unwrap_or_else(|| format!("PID {pid}"))
+        if let Ok(capture_dev) = enumerator.GetDefaultAudioEndpoint(eCapture, eConsole) {
+            if let Ok(capture) = capture_dev.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None) {
+                state.mic_supported = true;
+                state.mic_muted = capture.GetMute().map(|b| b.as_bool()).unwrap_or(false);
+            }
+            if let Ok(mgr) = capture_dev.Activate::<IAudioSessionManager2>(CLSCTX_ALL, None) {
+                if let Ok(sessions) = mgr.GetSessionEnumerator() {
+                    let count = sessions.GetCount().unwrap_or(0);
+                    let sys_lock = AUDIO_PROC_SYS.get_or_init(|| Mutex::new((System::new(), HashMap::new())));
+                    for i in 0..count {
+                        if let Ok(ctrl) = sessions.GetSession(i) {
+                            if let Ok(st) = ctrl.GetState() {
+                                if st == AudioSessionStateActive {
+                                    if let Ok(ctrl2) = ctrl.cast::<IAudioSessionControl2>() {
+                                        let pid = ctrl2.GetProcessId().unwrap_or(0);
+                                        if pid > 4 {
+                                            let name = if let Ok(mut guard) = sys_lock.lock() {
+                                                let (ref mut sys, ref mut pid_cache) = *guard;
+                                                if let Some(cached_name) = pid_cache.get(&pid) {
+                                                    cached_name.clone()
                                                 } else {
-                                                    format!("PID {pid}")
-                                                };
-                                                let lower = name.to_lowercase();
-                                                // Skip background Windows host processes so call timer triggers only for real apps.
-                                                if !lower.contains("svchost") && !lower.contains("audiodg") {
-                                                    state.mic_active = true;
-                                                    state.mic_app_name = Some(name);
-                                                    break;
+                                                    if pid_cache.len() > 64 {
+                                                        pid_cache.clear();
+                                                    }
+                                                    sys.refresh_processes(
+                                                        sysinfo::ProcessesToUpdate::Some(&[Pid::from_u32(pid)]),
+                                                        true,
+                                                    );
+                                                    let resolved = sys
+                                                        .process(Pid::from_u32(pid))
+                                                        .map(|p| p.name().to_string_lossy().to_string())
+                                                        .unwrap_or_else(|| format!("PID {pid}"));
+                                                    pid_cache.insert(pid, resolved.clone());
+                                                    resolved
                                                 }
+                                            } else {
+                                                format!("PID {pid}")
+                                            };
+                                            let lower = name.to_lowercase();
+                                            // Skip background Windows host processes so call timer triggers only for real apps.
+                                            if !lower.contains("svchost") && !lower.contains("audiodg") {
+                                                state.mic_active = true;
+                                                state.mic_app_name = Some(name);
+                                                break;
                                             }
                                         }
                                     }
@@ -1182,5 +1406,30 @@ pub fn trim_working_set_tree() {
                 let _ = CloseHandle(proc_handle);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repeated_media_and_audio_polls_stay_fast() {
+        init_background_mta();
+        let _ = query_media();
+        let _ = get_audio_state();
+        let t0 = Instant::now();
+        for _ in 0..40 {
+            let _ = query_media();
+        }
+        let media_elapsed = t0.elapsed();
+        let t1 = Instant::now();
+        for _ in 0..20 {
+            let _ = get_audio_state();
+        }
+        let audio_elapsed = t1.elapsed();
+        println!("40x query_media={media_elapsed:?}, 20x get_audio_state={audio_elapsed:?}");
+        assert!(media_elapsed < Duration::from_secs(2));
+        assert!(audio_elapsed < Duration::from_secs(2));
     }
 }

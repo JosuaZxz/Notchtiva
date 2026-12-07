@@ -979,7 +979,6 @@ select {
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.22));
   opacity: 1;
 }
 

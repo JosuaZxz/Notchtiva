@@ -13,7 +13,62 @@ pub struct MediaInfo {
     pub position_sec: f64,
     pub duration_sec: f64,
     pub artwork_data_url: Option<String>,
+    pub artwork_key: String,
     pub source: String,
+}
+
+impl MediaInfo {
+    pub fn clone_for_client(&self, known_artwork_key: Option<&str>) -> Self {
+        let skip_art = !self.artwork_key.is_empty()
+            && known_artwork_key == Some(self.artwork_key.as_str());
+        Self {
+            has_session: self.has_session,
+            app_name: self.app_name.clone(),
+            title: self.title.clone(),
+            artist: self.artist.clone(),
+            album: self.album.clone(),
+            is_playing: self.is_playing,
+            can_seek: self.can_seek,
+            position_sec: self.position_sec,
+            duration_sec: self.duration_sec,
+            artwork_data_url: if skip_art {
+                None
+            } else {
+                self.artwork_data_url.clone()
+            },
+            artwork_key: self.artwork_key.clone(),
+            source: self.source.clone(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MediaInfo;
+
+    #[test]
+    fn clone_for_client_omits_duplicate_artwork_when_key_matches() {
+        let info = MediaInfo {
+            has_session: true,
+            app_name: "Spotify".into(),
+            title: "Song".into(),
+            artist: "Artist".into(),
+            album: "Album".into(),
+            is_playing: true,
+            can_seek: true,
+            position_sec: 12.0,
+            duration_sec: 180.0,
+            artwork_data_url: Some("data:image/png;base64,AAAA".into()),
+            artwork_key: "spotify|Song|Artist|Album".into(),
+            source: "Windows SMTC".into(),
+        };
+        let hit = info.clone_for_client(Some("spotify|Song|Artist|Album"));
+        assert!(hit.artwork_data_url.is_none());
+        assert_eq!(hit.artwork_key, "spotify|Song|Artist|Album");
+
+        let miss = info.clone_for_client(Some("spotify|Other|Artist|Album"));
+        assert_eq!(miss.artwork_data_url.as_deref(), Some("data:image/png;base64,AAAA"));
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.0"><img src="https://img.shields.io/badge/release-v0.5.0-F2A93B?style=flat-square&labelColor=0B0B0D" alt="Release v0.5.0" /></a>
+  <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.1"><img src="https://img.shields.io/badge/release-v0.5.1-F2A93B?style=flat-square&labelColor=0B0B0D" alt="Release v0.5.1" /></a>
   <a href="https://github.com/JosuaZxz/Notchtiva/actions/workflows/release.yml"><img src="https://github.com/JosuaZxz/Notchtiva/actions/workflows/release.yml/badge.svg" alt="Build Status" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011%2F10%20%7C%20Linux-1C1C1F?style=flat-square&labelColor=0B0B0D" alt="Windows 11/10 and Linux" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Source--Available-EFEDE8?style=flat-square&labelColor=0B0B0D" alt="Source-Available License" /></a>
@@ -106,7 +106,7 @@
     </td>
     <td align="center" valign="top">
       <img src="docs/screenshots/notchtiva-settings.png" alt="15 Settings Window" width="640" /><br/>
-      <strong>15 / 15 &middot; Settings Window (v0.5.0)</strong><br/>
+      <strong>15 / 15 &middot; Settings Window (v0.5.1)</strong><br/>
       <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
     </td>
   </tr>
@@ -159,10 +159,10 @@ Notchtiva sits at the top edge of your screen as either a floating **Capsule** p
 ## Installation
 
 ### Windows 10 / 11
-1. Download **`Notchtiva_0.5.0_x64-setup.exe`** and `SHA256SUMS.txt` from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.0) page.
+1. Download **`Notchtiva_0.5.1_x64-setup.exe`** and `SHA256SUMS.txt` from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.1) page.
 2. *(Optional)* Verify checksum in PowerShell:
    ```powershell
-   Get-FileHash .\Notchtiva_0.5.0_x64-setup.exe -Algorithm SHA256
+   Get-FileHash .\Notchtiva_0.5.1_x64-setup.exe -Algorithm SHA256
    ```
 3. Run the UAC-free installer (installs per-user into `%LOCALAPPDATA%\Notchtiva` with no administrator prompt required).
 

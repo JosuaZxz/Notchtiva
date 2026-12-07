@@ -185,13 +185,14 @@ export const MusicPanel: React.FC<Props> = ({
 
   useEffect(() => {
     if (!media.hasSession || !media.isPlaying) return;
+    const stepMs = splitLyrics && fetchedLines.length > 0 ? 220 : 900;
     const id = window.setInterval(() => {
       const elapsed = (performance.now() - syncStampRef.current.atMs) / 1000;
       const next = syncStampRef.current.basePos + Math.max(0, elapsed);
       setLivePosSec(media.durationSec > 0 ? Math.min(media.durationSec, next) : next);
-    }, 40);
+    }, stepMs);
     return () => clearInterval(id);
-  }, [media.hasSession, media.isPlaying, media.durationSec]);
+  }, [media.hasSession, media.isPlaying, media.durationSec, splitLyrics, fetchedLines.length]);
 
   useEffect(() => {
     setArtFailed(false);
@@ -279,6 +280,10 @@ export const MusicPanel: React.FC<Props> = ({
 
     resolveLyrics().then((lines) => {
       if (ctrl.signal.aborted) return;
+      if (lyricsCacheRef.current.size >= 40) {
+        const oldestKey = lyricsCacheRef.current.keys().next().value;
+        if (oldestKey !== undefined) lyricsCacheRef.current.delete(oldestKey);
+      }
       lyricsCacheRef.current.set(cacheKey, lines);
       setFetchedLines(lines);
       setLyricsLoading(false);
@@ -437,6 +442,7 @@ export const MusicPanel: React.FC<Props> = ({
         <MusicProgressCanvas
           styleKind={barStyle}
           progress={progress}
+          ratePerMs={media.isPlaying && media.durationSec > 0 ? 1 / (media.durationSec * 1000) : 0}
           isPlaying={media.isPlaying}
           accentColor={strongAccent}
           seedKey={media.title}

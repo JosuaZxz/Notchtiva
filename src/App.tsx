@@ -101,9 +101,10 @@ function sameMedia(a: MediaInfo, b: MediaInfo, checkPos: boolean): boolean {
     a.title === b.title &&
     a.artist === b.artist &&
     a.album === b.album &&
+    (a.artworkKey || '') === (b.artworkKey || '') &&
     a.artworkDataUrl === b.artworkDataUrl &&
     a.durationSec === b.durationSec &&
-    (!checkPos || Math.abs(a.positionSec - b.positionSec) < 0.08)
+    (!checkPos || Math.abs(a.positionSec - b.positionSec) < 1.25)
   );
 }
 
@@ -168,8 +169,18 @@ export const App: React.FC = () => {
     positionSec: 0,
     durationSec: 0,
     artworkDataUrl: null,
+    artworkKey: '',
     source: '',
   });
+  const knownArtRef = React.useRef<{ key: string; url: string | null }>({ key: '', url: null });
+  const mergeMediaArtwork = useCallback((next: MediaInfo): MediaInfo => {
+    const nextKey = next.artworkKey || '';
+    if (nextKey && !next.artworkDataUrl && knownArtRef.current.key === nextKey) {
+      return { ...next, artworkDataUrl: knownArtRef.current.url };
+    }
+    knownArtRef.current = { key: nextKey, url: next.artworkDataUrl };
+    return next;
+  }, []);
   const [palette, setPalette] = useState<AlbumPalette | null>(null);
   const [audio, setAudio] = useState<AudioState>({
     masterVolume: 0.7,
@@ -309,7 +320,7 @@ export const App: React.FC = () => {
 
   const refreshAll = useCallback(async () => {
     const [m, a, c, s, cb, sf, ln, ag] = await Promise.all([
-      bridge.getMediaInfo(),
+      bridge.getMediaInfo(knownArtRef.current.key),
       bridge.getAudioState(),
       bridge.getControlsState(),
       bridge.getSystemStats(),
@@ -318,7 +329,7 @@ export const App: React.FC = () => {
       bridge.getLanShareState(),
       bridge.getAgentsStatus(),
     ]);
-    setMedia(m);
+    setMedia(mergeMediaArtwork(m));
     setAudio(a);
     setControls(c);
     setStats(s);
@@ -326,7 +337,7 @@ export const App: React.FC = () => {
     setShelfFiles(sf);
     setLanState(ln);
     setAgents(ag);
-  }, []);
+  }, [mergeMediaArtwork]);
 
   useEffect(() => {
     if (isSettingsView) {
@@ -342,13 +353,11 @@ export const App: React.FC = () => {
     const intervalMs =
       config.motion === 'battery'
         ? 2200
-        : checkPos && media.isPlaying
-          ? 280
-          : media.isPlaying
-            ? 950
-            : expanded
-              ? 1100
-              : 1600;
+        : media.isPlaying
+          ? 950
+          : expanded
+            ? 1200
+            : 1800;
     let lastAudioAt = 0;
     let lastStatsAt = 0;
     let lastExtraAt = 0;
@@ -356,17 +365,18 @@ export const App: React.FC = () => {
 
     const id = window.setInterval(async () => {
       const now = performance.now();
-      const pollAudio = now - lastAudioAt >= 1400;
+      const pollAudio = now - lastAudioAt >= 1800;
       const pollStats = now - lastStatsAt >= statsCadence;
       if (pollAudio) lastAudioAt = now;
       if (pollStats) lastStatsAt = now;
 
       const [m, a, s] = await Promise.all([
-        bridge.getMediaInfo(),
+        bridge.getMediaInfo(knownArtRef.current.key),
         pollAudio ? bridge.getAudioState() : Promise.resolve(null),
         pollStats ? bridge.getSystemStats() : Promise.resolve(null),
       ]);
-      setMedia((prev) => (sameMedia(prev, m, checkPos) ? prev : m));
+      const mergedMedia = mergeMediaArtwork(m);
+      setMedia((prev) => (sameMedia(prev, mergedMedia, checkPos) ? prev : mergedMedia));
       if (a) setAudio((prev) => (sameAudio(prev, a) ? prev : a));
       if (s) setStats((prev) => (sameStats(prev, s) ? prev : s));
 
@@ -382,7 +392,7 @@ export const App: React.FC = () => {
       }
     }, intervalMs);
     return () => clearInterval(id);
-  }, [config.motion, config.gameStrip, expanded, activeTab, media.isPlaying, lanState.running, isSettingsView]);
+  }, [config.motion, config.gameStrip, expanded, activeTab, media.isPlaying, lanState.running, isSettingsView, mergeMediaArtwork]);
 
   useEffect(() => {
     if (!media.artworkDataUrl) {
@@ -459,6 +469,7 @@ export const App: React.FC = () => {
     let u4: (() => void) | undefined;
 
     let u5: (() => void) | undefined;
+    let u6: (() => void) | undefined;
 
     bridge.listen<Partial<NotchtivaConfig>>('notchtiva://config-changed', (patch) => {
       if (!patch || typeof patch !== 'object') return;
@@ -509,9 +520,16 @@ export const App: React.FC = () => {
           setSettingsOpen(true);
         }
       } else if (cmd === 'play_pause') {
-        bridge.getMediaInfo().then(setMedia);
+        bridge.getMediaInfo(knownArtRef.current.key).then((m) => setMedia(mergeMediaArtwork(m)));
       }
     }).then((fn) => (u3 = fn));
+
+    bridge.listen<void>('notchtiva://media-changed', () => {
+      bridge.getMediaInfo(knownArtRef.current.key).then((m) => {
+        const merged = mergeMediaArtwork(m);
+        setMedia((prev) => (sameMedia(prev, merged, true) ? prev : merged));
+      });
+    }).then((fn) => (u6 = fn));
 
     bridge.listen<{ paths?: string[] }>('tauri://drag-drop', (payload) => {
       if (payload?.paths?.length) {
@@ -527,8 +545,9 @@ export const App: React.FC = () => {
       if (u3) u3();
       if (u4) u4();
       if (u5) u5();
+      if (u6) u6();
     };
-  }, [pushToast, desktop, isSettingsView]);
+  }, [pushToast, desktop, isSettingsView, mergeMediaArtwork]);
 
   useEffect(() => {
     bridge.setPinnedOpen(pinnedOpen || (!desktop && settingsOpen));

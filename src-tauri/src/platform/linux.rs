@@ -4,6 +4,9 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::sync::{Mutex, OnceLock};
+
+static LINUX_ARTWORK_CACHE: OnceLock<Mutex<(String, String, Option<String>)>> = OnceLock::new();
 use tauri::WebviewWindow;
 use x11rb::connection::Connection;
 use x11rb::protocol::shape;
@@ -134,18 +137,43 @@ pub fn query_media() -> MediaInfo {
         .unwrap_or(0);
     let art_url = metadata
         .get("mpris:artUrl")
-        .and_then(|v| String::try_from(v.clone()).ok());
-    let artwork_data_url = art_url.and_then(|u| {
-        if let Some(local) = u.strip_prefix("file://") {
-            let bytes = fs::read(local).ok()?;
-            let b64 = base64::engine::general_purpose::STANDARD.encode(bytes);
-            Some(format!("data:image/png;base64,{b64}"))
-        } else if u.starts_with("http://") || u.starts_with("https://") || u.starts_with("data:") {
-            Some(u)
+        .and_then(|v| String::try_from(v.clone()).ok())
+        .unwrap_or_default();
+    let cache_key = format!("{bus}|{title}|{artist}|{album}|{art_url}");
+    let artwork_data_url = if art_url.is_empty() {
+        None
+    } else {
+        let cache = LINUX_ARTWORK_CACHE.get_or_init(|| Mutex::new((String::new(), String::new(), None)));
+        if let Ok(guard) = cache.lock() {
+            if guard.0 == cache_key && guard.1 == art_url {
+                guard.2.clone()
+            } else {
+                drop(guard);
+                let fresh = if let Some(local) = art_url.strip_prefix("file://") {
+                    fs::read(local).ok().map(|bytes| {
+                        let b64 = base64::engine::general_purpose::STANDARD.encode(bytes);
+                        format!("data:image/png;base64,{b64}")
+                    })
+                } else if art_url.starts_with("http://") || art_url.starts_with("https://") || art_url.starts_with("data:") {
+                    Some(art_url.clone())
+                } else {
+                    None
+                };
+                if let Ok(mut wguard) = cache.lock() {
+                    *wguard = (cache_key.clone(), art_url.clone(), fresh.clone());
+                }
+                fresh
+            }
         } else {
             None
         }
-    });
+    };
+
+    let artwork_key = if artwork_data_url.is_some() {
+        cache_key
+    } else {
+        String::new()
+    };
 
     let app_name = bus
         .trim_start_matches("org.mpris.MediaPlayer2.")
@@ -167,6 +195,7 @@ pub fn query_media() -> MediaInfo {
         position_sec: (pos_us as f64 / 1_000_000.0).max(0.0),
         duration_sec,
         artwork_data_url,
+        artwork_key,
         source: "Linux MPRIS2".to_string(),
     }
 }

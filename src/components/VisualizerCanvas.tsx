@@ -30,9 +30,17 @@ export const VisualizerCanvas: React.FC<VisualizerProps> = ({
     let raf = 0;
     let t = 0;
     let last = performance.now();
+    let lastRender = 0;
 
     const draw = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      raf = 0;
+      if (document.hidden) return;
+      if (lastRender !== 0 && now - lastRender < 34 && isPlaying && !reducedMotion) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      lastRender = now;
+      const dt = Math.min(0.08, (now - last) / 1000);
       last = now;
       if (!reducedMotion && isPlaying) t += dt;
 
@@ -73,13 +81,23 @@ export const VisualizerCanvas: React.FC<VisualizerProps> = ({
       }
       ctx.globalAlpha = 1;
 
-      if (isPlaying && !reducedMotion) {
+      if (isPlaying && !reducedMotion && !document.hidden) {
         raf = requestAnimationFrame(draw);
       }
     };
 
+    const onVisibility = () => {
+      if (!document.hidden && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(draw);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [styleKind, isPlaying, accentColor, reducedMotion, variant, barCount, w, h]);
 
   return (

@@ -27,7 +27,7 @@ Copy-Item (Join-Path $root "src-tauri\icons\32x32.png") (Join-Path $stage "Asset
 
 $outFull = Join-Path $root $OutDir
 New-Item -ItemType Directory -Force -Path $outFull | Out-Null
-$msixPath = Join-Path $outFull "Notchtiva_0.5.0_x64.msix"
+$msixPath = Join-Path $outFull "Notchtiva_0.5.1_x64.msix"
 & $makeappx pack /d $stage /p $msixPath /o
 if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed" }
 Write-Host "MSIX package ready for Microsoft Partner Center upload: $msixPath"

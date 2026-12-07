@@ -95,6 +95,7 @@ function currentPreviewMedia(): MediaInfo {
       positionSec: 0,
       durationSec: 0,
       artworkDataUrl: null,
+      artworkKey: '',
       source: 'Browser Preview',
     };
   }
@@ -109,14 +110,15 @@ function currentPreviewMedia(): MediaInfo {
     positionSec: previewStore.posSec,
     durationSec: active.durationSec,
     artworkDataUrl: active.cover,
+    artworkKey: active.title,
     source: 'Browser Preview',
   };
 }
 
 export const bridge = {
-  async getMediaInfo(): Promise<MediaInfo> {
+  async getMediaInfo(knownArtworkKey?: string): Promise<MediaInfo> {
     if (!isTauriRuntime()) return currentPreviewMedia();
-    return invoke<MediaInfo>('get_media_info');
+    return invoke<MediaInfo>('get_media_info', { knownArtworkKey: knownArtworkKey ?? null });
   },
 
   async controlMedia(action: 'play_pause' | 'next' | 'previous' | 'seek', seekSec?: number): Promise<void> {

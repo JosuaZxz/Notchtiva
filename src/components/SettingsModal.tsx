@@ -149,7 +149,7 @@ export const SettingsModal: React.FC<Props> = ({
           }
         >
           <strong>Notchtiva</strong>
-          <span className="settings-ver">v0.5.0</span>
+          <span className="settings-ver">v0.5.1</span>
         </div>
         <nav className="settings-nav">
           {SECTIONS.map((s) => (

@@ -4,6 +4,7 @@ import { BarStyle } from '../types';
 interface Props {
   styleKind: BarStyle;
   progress: number;
+  ratePerMs?: number;
   isPlaying: boolean;
   accentColor: string;
   seedKey: string;
@@ -34,6 +35,7 @@ function buildSongShape(seed: string): number[] {
 export const MusicProgressCanvas: React.FC<Props> = ({
   styleKind,
   progress,
+  ratePerMs = 0,
   isPlaying,
   accentColor,
   seedKey,
@@ -44,13 +46,19 @@ export const MusicProgressCanvas: React.FC<Props> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const draggingRef = useRef(false);
   const progressRef = useRef(progress);
+  const progressSetAtRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
+  const ratePerMsRef = useRef(ratePerMs);
   const isPlayingRef = useRef(isPlaying);
   const phaseRef = useRef(0);
   const kickDrawRef = useRef<(() => void) | null>(null);
   const sparksRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number }>>([]);
   const shape = useMemo(() => buildSongShape(seedKey || 'notchtiva'), [seedKey]);
 
-  progressRef.current = progress;
+  if (Math.abs(progressRef.current - progress) > 0.0005) {
+    progressRef.current = progress;
+    progressSetAtRef.current = typeof performance !== 'undefined' ? performance.now() : 0;
+  }
+  ratePerMsRef.current = ratePerMs;
   isPlayingRef.current = isPlaying;
 
   useEffect(() => {
@@ -61,13 +69,20 @@ export const MusicProgressCanvas: React.FC<Props> = ({
 
     let raf = 0;
     let last = performance.now();
+    let lastDraw = 0;
     let sparkDue = 0;
 
     const render = (now: number) => {
       raf = 0;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+      if (document.hidden) return;
       const activePlay = isPlayingRef.current;
+      if (lastDraw !== 0 && now - lastDraw < 33 && activePlay && !reducedMotion) {
+        raf = requestAnimationFrame(render);
+        return;
+      }
+      lastDraw = now;
+      const dt = Math.min(0.08, (now - last) / 1000);
+      last = now;
       if (!reducedMotion && activePlay) phaseRef.current += dt;
       const t = phaseRef.current;
 
@@ -86,7 +101,8 @@ export const MusicProgressCanvas: React.FC<Props> = ({
       const left = pad;
       const width = Math.max(20, w - pad * 2);
       const cy = h / 2;
-      const p = Math.max(0, Math.min(1, progressRef.current));
+      const elapsedMs = activePlay && !reducedMotion ? Math.max(0, now - progressSetAtRef.current) : 0;
+      const p = Math.max(0, Math.min(1, progressRef.current + elapsedMs * ratePerMsRef.current));
       const head = left + width * p;
       const pk = activePlay && !reducedMotion ? 1 : 0;
 
@@ -133,35 +149,45 @@ export const MusicProgressCanvas: React.FC<Props> = ({
           ctx.fill();
         }
         if (pk > 0) {
-          sparkDue += dt * 22;
+          sparkDue += dt * 18;
           while (sparkDue > 1) {
             sparkDue -= 1;
-            sparksRef.current.push({
-              x: head - left,
-              y: 0,
-              vx: -(8 + Math.random() * 20),
-              vy: (Math.random() - 0.5) * 14,
-              life: 1,
-            });
+            if (sparksRef.current.length < 18) {
+              sparksRef.current.push({
+                x: head - left,
+                y: 0,
+                vx: -(8 + Math.random() * 20),
+                vy: (Math.random() - 0.5) * 14,
+                life: 1,
+              });
+            }
           }
         }
-        sparksRef.current = sparksRef.current.filter((s) => (s.life -= dt * 1.6) > 0);
-        for (const s of sparksRef.current) {
-          s.x += s.vx * dt;
-          s.y += s.vy * dt;
-          ctx.fillStyle = accentColor;
-          ctx.globalAlpha = s.life * 0.85;
-          ctx.fillRect(left + s.x, cy + s.y, 2, 2);
+        const sparks = sparksRef.current;
+        let writeIdx = 0;
+        for (let si = 0; si < sparks.length; si++) {
+          const s = sparks[si];
+          s.life -= dt * 1.6;
+          if (s.life > 0) {
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            ctx.fillStyle = accentColor;
+            ctx.globalAlpha = s.life * 0.85;
+            ctx.fillRect(left + s.x, cy + s.y, 2, 2);
+            sparks[writeIdx++] = s;
+          }
         }
+        sparks.length = writeIdx;
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = accentColor;
+        ctx.beginPath();
+        ctx.arc(head, cy, 6.2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.globalAlpha = 1;
-        ctx.save();
-        ctx.shadowColor = accentColor;
-        ctx.shadowBlur = 8;
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(head, cy, 3.6, 0, Math.PI * 2);
+        ctx.arc(head, cy, 3.4, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       } else if (styleKind === 'shape') {
         const cnt = shape.length;
         const step = width / cnt;
@@ -203,7 +229,7 @@ export const MusicProgressCanvas: React.FC<Props> = ({
         if (head > left + 1) {
           ctx.strokeStyle = accentColor;
           ctx.beginPath();
-          for (let wx = left; wx <= head; wx += 1) {
+          for (let wx = left; wx <= head; wx += 2) {
             const taper = Math.min(1, (head - wx) / 10);
             const wy = cy + Math.sin(((wx - left) / 20) * Math.PI * 2 - t * 4.4) * amp * taper;
             if (wx === left) ctx.moveTo(wx, wy);
@@ -220,19 +246,24 @@ export const MusicProgressCanvas: React.FC<Props> = ({
         ctx.fill();
       }
 
-      if (activePlay && !reducedMotion) {
+      if (activePlay && !reducedMotion && !document.hidden) {
         raf = requestAnimationFrame(render);
       }
     };
 
     const schedule = () => {
-      if (raf) return;
+      if (raf || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(render);
     };
+    const onVisibility = () => {
+      if (!document.hidden) schedule();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     kickDrawRef.current = schedule;
     schedule();
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       kickDrawRef.current = null;
       if (raf) cancelAnimationFrame(raf);
     };

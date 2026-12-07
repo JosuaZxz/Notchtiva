@@ -53,6 +53,7 @@ export interface MediaInfo {
   positionSec: number;
   durationSec: number;
   artworkDataUrl: string | null;
+  artworkKey?: string;
   source: string;
 }
 

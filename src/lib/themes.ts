@@ -145,10 +145,21 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   ];
 }
 
+const PALETTE_CACHE = new Map<string, AlbumPalette>();
+
 export async function extractAlbumPalette(dataUrl: string): Promise<AlbumPalette | null> {
+  const cacheKey = `${dataUrl.length}:${dataUrl.slice(0, 64)}:${dataUrl.slice(-32)}`;
+  const hit = PALETTE_CACHE.get(cacheKey);
+  if (hit) return hit;
+
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
+    const cleanup = () => {
+      img.onload = null;
+      img.onerror = null;
+      img.src = '';
+    };
     img.onload = () => {
       try {
         const c = document.createElement('canvas');
@@ -257,17 +268,28 @@ export async function extractAlbumPalette(dataUrl: string): Promise<AlbumPalette
         if (sctx) {
           sctx.drawImage(img, 0, 0, 6, 60);
         }
-        resolve({
+        const palette: AlbumPalette = {
           textRgb: hslToRgb(hue, Math.min(1, Math.max(0.45, sat * 1.12)), 0.78),
           strongRgb: hslToRgb(hue, Math.min(1, Math.max(0.5, sat * 1.22)), 0.66),
           meshColors: [baseAnchor, hero1, hero2, glow3],
           streakDataUrl: strip.toDataURL('image/png'),
-        });
+        };
+        if (PALETTE_CACHE.size >= 24) {
+          const oldest = PALETTE_CACHE.keys().next().value;
+          if (oldest !== undefined) PALETTE_CACHE.delete(oldest);
+        }
+        PALETTE_CACHE.set(cacheKey, palette);
+        cleanup();
+        resolve(palette);
       } catch {
+        cleanup();
         resolve(null);
       }
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      cleanup();
+      resolve(null);
+    };
     img.src = dataUrl;
   });
 }
