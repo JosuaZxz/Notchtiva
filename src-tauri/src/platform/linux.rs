@@ -38,7 +38,7 @@ pub fn sync_x11_input_region(window: &WebviewWindow, left: i32, top: i32, width:
     // Use X11 shape extension when running under X11 to restrict input hit-testing to the island rect.
     if let Ok((conn, screen_num)) = x11rb::connect(None) {
         let root = conn.setup().roots[screen_num].root;
-        if let Ok(tree) = conn.query_tree(root).and_then(|c| c.reply()) {
+        if let Some(tree) = conn.query_tree(root).ok().and_then(|c| c.reply().ok()) {
             let rect = Rectangle {
                 x: left.max(0) as i16,
                 y: top.max(0) as i16,
@@ -46,16 +46,17 @@ pub fn sync_x11_input_region(window: &WebviewWindow, left: i32, top: i32, width:
                 height: height.max(1) as u16,
             };
             let target_pid = std::process::id();
-            if let Ok(pid_atom) = conn.intern_atom(false, b"_NET_WM_PID").and_then(|c| c.reply()) {
+            if let Some(pid_atom) = conn.intern_atom(false, b"_NET_WM_PID").ok().and_then(|c| c.reply().ok()) {
                 for &win in &tree.children {
-                    if let Ok(prop) = conn
+                    if let Some(prop) = conn
                         .get_property(false, win, pid_atom.atom, xproto::AtomEnum::CARDINAL, 0, 1)
-                        .and_then(|c| c.reply())
+                        .ok()
+                        .and_then(|c| c.reply().ok())
                     {
                         if prop.value.len() >= 4 {
                             let wpid = u32::from_ne_bytes([prop.value[0], prop.value[1], prop.value[2], prop.value[3]]);
                             if wpid == target_pid {
-                                let _ = shape::rectangles(&conn, shape::SO::SET, shape::SK::INPUT, xproto::ClipOrdering::UNORDERED, win, 0, 0, &[rect]);
+                                let _ = shape::rectangles(&conn, shape::SO::SET, shape::SK::INPUT, xproto::ClipOrdering::UNSORTED, win, 0, 0, &[rect]);
                                 let _ = conn.flush();
                             }
                         }
@@ -153,6 +154,8 @@ pub fn query_media() -> MediaInfo {
         .unwrap_or("Media")
         .to_string();
 
+    let duration_sec = (length_us as f64 / 1_000_000.0).max(0.0);
+
     MediaInfo {
         has_session: !title.is_empty() || !artist.is_empty(),
         app_name,
@@ -160,8 +163,9 @@ pub fn query_media() -> MediaInfo {
         artist,
         album,
         is_playing,
+        can_seek: duration_sec > 0.0,
         position_sec: (pos_us as f64 / 1_000_000.0).max(0.0),
-        duration_sec: (length_us as f64 / 1_000_000.0).max(0.0),
+        duration_sec,
         artwork_data_url,
         source: "Linux MPRIS2".to_string(),
     }
