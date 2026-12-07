@@ -19,30 +19,98 @@
 <p align="center">
   <a href="https://github.com/JosuaZxz/Notchtiva/releases/latest"><strong>Download Windows Installer</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://josuazxz.github.io/Notchtiva/">Interactive Preview (15 Slides)</a>
-  &nbsp;&middot;&nbsp;
   <a href="#features">Features</a>
   &nbsp;&middot;&nbsp;
   <a href="#controls--shortcuts">Controls &amp; Shortcuts</a>
   &nbsp;&middot;&nbsp;
-  <a href="#build-from-source">Build</a>
+  <a href="#installation">Installation</a>
   &nbsp;&middot;&nbsp;
   <a href="#license--copyright">License</a>
 </p>
 
 <p align="center">
-  <a href="https://josuazxz.github.io/Notchtiva/">
-    <img src="docs/screenshots/notchtiva-showcase.webp" alt="Notchtiva interactive preview showcase across all 15 panels and modes" width="720" />
-  </a>
+  <sub>Swipe or scroll horizontally across the preview below to switch slides (01 &ndash; 15)</sub>
 </p>
 
-<p align="center">
-  <a href="https://josuazxz.github.io/Notchtiva/#slide=15">&lsaquo;&nbsp;Prev</a>
-  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
-  <a href="https://josuazxz.github.io/Notchtiva/"><strong>Open Interactive Carousel (15 Slides &middot; Clickable Dots &amp; Buttons)</strong></a>
-  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
-  <a href="https://josuazxz.github.io/Notchtiva/#slide=2">Next&nbsp;&rsaquo;</a>
-</p>
+<table>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-music.png" alt="01 Music + Split Synced Lyrics" width="640" /><br/>
+      <strong>01 / 15 &middot; Music + Split Synced Lyrics</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-idle-modes.png" alt="02 Idle Pill Modes: Sensor, Mascot, Clock" width="640" /><br/>
+      <strong>02 / 15 &middot; Idle Pill Modes (Sensor, Mascot, Clock &amp; Minimal)</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-nav-dock.png" alt="03 Hover Dock and Navigation" width="640" /><br/>
+      <strong>03 / 15 &middot; Hover Dock &amp; Navigation</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-glass-widgets.png" alt="04 Optical Liquid Glass and Pomodoro" width="640" /><br/>
+      <strong>04 / 15 &middot; Optical Liquid Glass &amp; Pomodoro</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-prayer.png" alt="05 Prayer Times and Solar Arc" width="640" /><br/>
+      <strong>05 / 15 &middot; Prayer Times &amp; Solar Arc</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-water.png" alt="06 Hydration Tracker" width="640" /><br/>
+      <strong>06 / 15 &middot; Hydration Tracker</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-web-math.png" alt="07 Web Drawer and Quick FX" width="640" /><br/>
+      <strong>07 / 15 &middot; Web Drawer &amp; Quick FX</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-reminders.png" alt="08 Reminders and Alerts" width="640" /><br/>
+      <strong>08 / 15 &middot; Reminders &amp; Alerts</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-shelf.png" alt="09 File Shelf and Phone Drop" width="640" /><br/>
+      <strong>09 / 15 &middot; File Shelf &amp; Phone Drop</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-clipboard.png" alt="10 Clipboard History" width="640" /><br/>
+      <strong>10 / 15 &middot; Clipboard History</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-controls.png" alt="11 Quick Controls" width="640" /><br/>
+      <strong>11 / 15 &middot; Quick Controls &amp; Game Strip</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-launcher.png" alt="12 Launcher and Capture" width="640" /><br/>
+      <strong>12 / 15 &middot; Launcher &amp; Capture Tools</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-calls.png" alt="13 Calls and Global Mic Mute" width="640" /><br/>
+      <strong>13 / 15 &middot; Calls &amp; Global Mic Mute</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-agents.png" alt="14 AI Agents and PC Remote Deck" width="640" /><br/>
+      <strong>14 / 15 &middot; AI Agents &amp; PC Remote Deck</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/notchtiva-settings.png" alt="15 Settings Window" width="640" /><br/>
+      <strong>15 / 15 &middot; Settings Window (v0.5.0)</strong><br/>
+      <sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9675;&nbsp;&nbsp;&#9679;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
