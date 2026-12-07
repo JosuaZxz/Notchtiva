@@ -1,0 +1,49 @@
+Notchtiva Source-Available License
+Copyright (c) 2026 JosuaZxz. All rights reserved.
+
+This license applies to Notchtiva (this repository, its source code, WebGL/GLSL
+shaders, scripts, configuration files, documentation, installer packages, and
+visual assets).
+
+The source code is published publicly so anyone can inspect how Notchtiva
+works, verify its behavior, and audit safety on their system. This is NOT
+open-source software.
+
+1. Permitted Uses
+   You may:
+   a) Read and study the source code in this repository to audit security and
+      verify how Notchtiva operates.
+   b) Download official releases or compile unmodified source code from
+      https://github.com/JosuaZxz/Notchtiva solely for your own personal,
+      non-commercial use on devices you own or control.
+   c) Fork this repository on GitHub solely as permitted by GitHub's Terms of
+      Service to submit pull requests back to Notchtiva.
+
+2. Prohibited Uses
+   Unless you obtain prior written permission from JosuaZxz, you may NOT:
+   a) Copy, extract, reuse, port, or adapt any file, function, module, WebGL/GLSL
+      shader, spring curve, SVG icon, stylesheet, or asset from Notchtiva into
+      any other software, repository, or project (whether commercial,
+      open-source, educational, or personal).
+   b) Redistribute, sell, sublicense, mirror, repack, or publish modified
+      versions, builds, or bundles of Notchtiva or its installers.
+   c) Use Notchtiva, or any part of it, in any commercial product or service.
+   d) Remove, alter, or obscure this license file or any copyright notice.
+
+3. Disclaimer of Warranty
+   NOTCHTIVA IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+   JOSUAZXZ BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM
+   THE USE OF THIS SOFTWARE.
+
+4. Termination
+   Any use outside these terms terminates your permission automatically.
+   Unauthorized copies or derivative works may be subject to copyright takedown
+   requests (including GitHub DMCA).
+
+5. Independent Project Notice
+   Notchtiva is an independent desktop utility built from scratch and is not
+   affiliated with, endorsed by, or sponsored by Apple Inc. or Microsoft
+   Corporation. All third-party product or service names remain the property of
+   their respective owners.

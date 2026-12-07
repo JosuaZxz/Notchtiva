@@ -1,0 +1,19 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+dist-ssr/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.local
+*.log
+.vscode/
+
+# Release / Signing scratch artifacts
+SHA256SUMS.txt
+*.pfx
+*.p12
+*.msix

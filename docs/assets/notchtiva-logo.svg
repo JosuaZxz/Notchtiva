@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Body machined obsidian surface -->
+    <linearGradient id="bodyFill" x1="80" y1="84" x2="432" y2="428" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22252E" />
+      <stop offset="48%" stop-color="#0E1015" />
+      <stop offset="100%" stop-color="#06070A" />
+    </linearGradient>
+
+    <!-- Optical glass rim highlight calibrated for light and pure-black taskbars -->
+    <linearGradient id="rimStroke" x1="256" y1="86" x2="256" y2="426" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62" />
+      <stop offset="32%" stop-color="#DCE4F2" stop-opacity="0.26" />
+      <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.34" />
+    </linearGradient>
+
+    <!-- Subtle top glass sheen -->
+    <linearGradient id="topSheen" x1="256" y1="92" x2="256" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0" />
+    </linearGradient>
+
+    <!-- Warm amber horizon wash inside right lens chamber -->
+    <radialGradient id="amberWash" cx="70%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#F2A93B" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#F2A93B" stop-opacity="0.0" />
+    </radialGradient>
+
+    <!-- Ivory bars gradient -->
+    <linearGradient id="barWhite" x1="0" y1="156" x2="0" y2="356" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCFBF8" />
+      <stop offset="100%" stop-color="#D6D2C9" />
+    </linearGradient>
+
+    <!-- Machined sensor housing ring -->
+    <linearGradient id="ringOuter" x1="312" y1="186" x2="408" y2="326" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#313542" />
+      <stop offset="100%" stop-color="#111319" />
+    </linearGradient>
+
+    <!-- Signal Amber optical core -->
+    <radialGradient id="amberCore" cx="38%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#FFE099" />
+      <stop offset="48%" stop-color="#F2A93B" />
+      <stop offset="100%" stop-color="#CA720E" />
+    </radialGradient>
+
+    <!-- Tight ambient contact shadow kept well inside transparent canvas bounds -->
+    <filter id="capsuleShadow" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000000" flood-opacity="0.34" />
+    </filter>
+  </defs>
+
+  <!-- Main sculpted pill monolith on 100% transparent background -->
+  <g filter="url(#capsuleShadow)">
+    <rect x="24" y="88" width="464" height="336" rx="148" fill="url(#bodyFill)" />
+    <rect x="24" y="88" width="464" height="336" rx="148" fill="url(#amberWash)" />
+    <rect x="25.75" y="89.75" width="460.5" height="332.5" rx="146.25" stroke="url(#rimStroke)" stroke-width="3.5" />
+  </g>
+
+  <!-- Inner top optical meniscus sheen -->
+  <path
+    d="M 172 98 H 340 C 406 98 456 138 468 194 C 440 156 396 140 338 140 H 174 C 116 140 72 156 44 194 C 56 138 106 98 172 98 Z"
+    fill="url(#topSheen)"
+  />
+
+  <!-- Left waveform cadence bars echoing live audio & telemetry -->
+  <rect x="108" y="204" width="32" height="104" rx="16" fill="url(#barWhite)" />
+  <rect x="162" y="160" width="32" height="192" rx="16" fill="url(#barWhite)" />
+  <rect x="216" y="186" width="32" height="140" rx="16" fill="url(#barWhite)" />
+
+  <!-- Subtle hair-thin optical divider between telemetry & lens -->
+  <rect x="272" y="188" width="2" height="136" rx="1" fill="#FFFFFF" fill-opacity="0.10" />
+
+  <!-- Right precision optical sensor iris in Signal Amber -->
+  <circle cx="356" cy="256" r="66" fill="url(#ringOuter)" stroke="#3D4250" stroke-width="2.2" />
+  <circle cx="356" cy="256" r="49" fill="#08090C" />
+  <circle cx="356" cy="256" r="36" fill="url(#amberCore)" />
+  <!-- Crisp glass specular glint inside lens -->
+  <ellipse cx="342" cy="241" rx="11" ry="7.5" transform="rotate(-28 342 241)" fill="#FFF9EB" fill-opacity="0.86" />
+</svg>

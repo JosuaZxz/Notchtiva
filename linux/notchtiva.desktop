@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Notchtiva
+Comment=Dynamic Island and top-edge notch utility for Linux and Windows
+Exec=notchtiva
+Icon=notchtiva
+Terminal=false
+Type=Application
+Categories=Utility;AudioVideo;
+StartupNotify=false
