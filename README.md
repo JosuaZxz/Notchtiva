@@ -118,9 +118,9 @@
 
 Notchtiva sits at the top edge of your screen as either a floating **Capsule** pill or a flush top-bezel **Notch**, without stealing focus, interrupting fullscreen windows, or appearing in `Alt+Tab` or the taskbar.
 
-- **Non-intrusive Win32 layer:** Stays topmost (`WS_EX_TOOLWINDOW` + `WS_EX_NOACTIVATE`) with zero titlebar outline or hover flicker.
+- **Non-intrusive Win32 layer:** Stays topmost (`WS_EX_TOOLWINDOW` + `WS_EX_NOACTIVATE`) without stealing app or game focus, zero titlebar outline, zero `explorer.exe` DLL hooks, and no `Alt+Tab` or taskbar clutter.
 - **Click-to-lock ergonomics:** Hover the pill to expand temporarily and move away to auto-fold, or click anywhere on the island to lock it open while clicks outside the card pass straight through to underlying apps.
-- **Native system backends:** Live playback, audio volume, mic mute, clipboard monitoring, and telemetry run natively in Rust on both Windows (`SMTC`, `WASAPI`, `GDI/DWM`) and Linux (`MPRIS2`, `PipeWire/PulseAudio`, `X11/Wayland`).
+- **Native system backends & low footprint:** Live playback, audio volume, mic mute, clipboard history, and telemetry run in Rust on Windows (`SMTC` event listeners, `WASAPI`, `GDI/DWM`) and Linux (`MPRIS2`, `PipeWire/PulseAudio`, `X11/Wayland`). Ships as a `2.01 MiB` Windows setup with `~15.8 MB` core process memory and zero telemetry servers.
 
 ---
 
@@ -159,12 +159,31 @@ Notchtiva sits at the top edge of your screen as either a floating **Capsule** p
 ## Installation
 
 ### Windows 10 / 11
+
+**Option 1: Direct UAC-Free Installer (`2.01 MiB`)**
 1. Download **`Notchtiva_0.5.1_x64-setup.exe`** and `SHA256SUMS.txt` from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.1) page.
 2. *(Optional)* Verify checksum in PowerShell:
    ```powershell
    Get-FileHash .\Notchtiva_0.5.1_x64-setup.exe -Algorithm SHA256
    ```
-3. Run the UAC-free installer (installs per-user into `%LOCALAPPDATA%\Notchtiva` with no administrator prompt required).
+3. Run the installer (installs per-user into `%LOCALAPPDATA%\Notchtiva` with no administrator UAC prompt required).
+
+**Option 2: Install via Scoop Bucket**
+```powershell
+scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva
+scoop install notchtiva
+```
+
+### Linux (`Ubuntu / Debian` &amp; `AppImage`)
+Download prebuilt `x86_64` packages from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.1) page:
+```bash
+# Debian / Ubuntu
+sudo apt install ./Notchtiva_0.5.1_amd64.deb
+
+# Portable AppImage
+chmod +x Notchtiva_0.5.1_amd64.AppImage
+./Notchtiva_0.5.1_amd64.AppImage
+```
 
 #### Windows SmartScreen Notice
 Community releases built without an EV/CA Authenticode certificate trigger a **Windows Protected Your PC (SmartScreen)** warning on first run because SmartScreen checks certificate reputation rather than file contents. Every source file is visible in this repository so you can inspect the Rust and TypeScript implementation before clicking **More info &rarr; Run anyway**, or compile locally yourself.

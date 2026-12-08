@@ -17,3 +17,6 @@ SHA256SUMS.txt
 *.pfx
 *.p12
 *.msix
+
+# Private local agent marketing context
+.agents/
