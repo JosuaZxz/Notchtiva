@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notchtiva | Dynamic Island &amp; Liquid Glass for Windows 11 and Linux</title>
+  <meta name="description" content="Lightweight 2.01 MiB top-edge Dynamic Island and WebGL2 optical Liquid Glass overlay for Windows 11/10 and Linux. Live media, synced lyrics, Pomodoro, offline prayer solar arc, clipboard history, and LAN phone remote." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Notchtiva: Top-Edge Dynamic Island for Windows 11 and Linux" />
+  <meta property="og:description" content="Built in Rust, Tauri v2, and WebGL2. Non-focus-stealing Win32 overlay with SMTC/MPRIS2 controls, synced lyrics, prayer arc, and LAN QR phone deck." />
+  <meta property="og:image" content="https://josuazxz.github.io/Notchtiva/screenshots/notchtiva-music.png" />
+  <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #141418;
+      --surface-alt: #1b1b21;
+      --ink: #efede8;
+      --muted: #b9b6ae;
+      --accent: #f2a93b;
+      --accent-ink: #0b0b0d;
+      --border: rgba(239, 237, 232, 0.14);
+      --border-strong: rgba(239, 237, 232, 0.28);
+      --sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+      --max-w: 1140px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      z-index: 200;
+    }
+    .skip-link:focus { left: 16px; }
+
+    /* Navigation */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 11, 13, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 14px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .nav-links a.nav-repo {
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      margin-left: 6px;
+    }
+
+    .menu-toggle {
+      display: none;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 24px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      text-decoration: none;
+      color: var(--ink);
+      padding: 11px 12px;
+      min-height: 44px;
+      border-radius: 8px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    /* Hero Split */
+    .hero {
+      padding: 56px 0 48px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-family: var(--display);
+      font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      margin: 0 0 26px;
+      font-size: clamp(1rem, 1.4vw, 1.14rem);
+      color: var(--muted);
+      max-width: 54ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--surface-alt); }
+
+    .hero-meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .hero-stage {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .hero-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .hero-tab {
+      min-height: 44px;
+      padding: 8px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .hero-tab[aria-selected="true"] {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    .hero-shot-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #08080a;
+    }
+    .hero-shot-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hero-caption {
+      margin: 10px 2px 2px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Section Spacing */
+    .section {
+      padding: 64px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.55rem, 2.7vw, 2.1rem);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .section-sub {
+      margin: 0;
+      color: var(--muted);
+      max-width: 58ch;
+      font-size: 15px;
+    }
+
+    /* Full Interactive 15-Slide Gallery */
+    .gallery-shell {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .gallery-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .gallery-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { background: var(--surface-alt); }
+
+    .gallery-frame {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #08080a;
+    }
+    .gallery-frame img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .gallery-desc {
+      margin: 12px 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .slide-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .slide-chip {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .slide-chip[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Asymmetric Architecture & Workflow Split */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 36px;
+    }
+
+    .arch-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .arch-panel h3 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      letter-spacing: -0.01em;
+    }
+
+    .arch-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      display: grid;
+      gap: 10px;
+      font-size: 15px;
+    }
+    .arch-list strong { color: var(--ink); }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .spec-table th,
+    .spec-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .spec-table th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+    }
+    .spec-table tr:last-child td { border-bottom: 0; }
+
+    .workflow-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .workflow-item h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .workflow-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Install Switcher + States */
+    .install-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .release-status {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .os-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .os-tab {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .os-tab[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .install-panel[hidden] { display: none; }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    .code-row pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-feedback {
+      font-size: 13px;
+      color: var(--accent);
+      min-height: 20px;
+      margin: 6px 0 0;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0;
+    }
+
+    .faq-item summary {
+      padding: 16px 18px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 52px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item p {
+      margin: 0;
+      padding: 0 18px 18px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a {
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-links a:hover { color: var(--ink); text-decoration: underline; }
+
+    /* Breakpoints driven by layout widths */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .arch-grid {
+        grid-template-columns: 1fr;
+      }
+      .workflow-columns {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container { padding: 0 16px; }
+      .hero { padding: 34px 0 36px; }
+      .section { padding: 42px 0; }
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .hero-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-actions { flex-direction: column; }
+      .btn-primary, .btn-secondary { width: 100%; }
+      .code-row { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top" id="top">
+        <img src="./assets/notchtiva-logo.png" alt="Notchtiva logo" width="28" height="28" />
+        <span>Notchtiva</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#showcase">Showcase</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#install">Download</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-repo" href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+    </div>
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+      <a href="#showcase">Showcase (15 Screens)</a>
+      <a href="#architecture">Architecture &amp; Modules</a>
+      <a href="#install">Download &amp; Install</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Your monitor's top edge, turned into a live cockpit.</h1>
+          <p class="hero-lead">
+            Notchtiva is a native top-edge Dynamic Island and optical Liquid Glass overlay for Windows 11/10 and Linux. Built with Rust, Tauri v2, and WebGL2 so it never enters Alt+Tab or steals focus from fullscreen apps and games.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" id="heroDownloadBtn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.1/Notchtiva_0.5.1_x64-setup.exe">
+              Download Windows Setup (2.01 MiB)
+            </a>
+            <a class="btn-secondary" href="#install">Scoop, WinGet &amp; Linux Builds</a>
+          </div>
+          <p class="hero-meta">v0.5.1 | Windows 11/10 &amp; Linux (X11/Wayland) | Source-Available</p>
+        </div>
+
+        <div class="hero-stage" aria-label="Interactive hero feature preview">
+          <div class="hero-tabs" role="tablist" aria-label="Preview states">
+            <button type="button" class="hero-tab" role="tab" aria-selected="true" data-img="./screenshots/notchtiva-music.png" data-cap="Live Windows SMTC / Linux MPRIS2 media deck with color-matched album mesh and synced LRCLIB lyrics.">Music &amp; Lyrics</button>
+            <button type="button" class="hero-tab" role="tab" aria-selected="false" data-img="./screenshots/notchtiva-glass-widgets.png" data-cap="Real-time WebGL2 optical Liquid Glass refracting live desktop pixels behind the pill using WDA_EXCLUDEFROMCAPTURE.">Liquid Glass</button>
+            <button type="button" class="hero-tab" role="tab" aria-selected="false" data-img="./screenshots/notchtiva-prayer.png" data-cap="Offline solar prayer arc supporting Kemenag, MWL, and ISNA methods with optional auto music pause.">Solar Prayer</button>
+            <button type="button" class="hero-tab" role="tab" aria-selected="false" data-img="./screenshots/notchtiva-agents.png" data-cap="Local Wi-Fi QR phone remote deck for playback, volume, and quick file drops with no cloud relay.">Phone Remote</button>
+          </div>
+          <div class="hero-shot-wrap">
+            <img id="heroPreviewImg" src="./screenshots/notchtiva-music.png" alt="Notchtiva desktop overlay preview showing music player and synced lyrics" />
+          </div>
+          <p class="hero-caption" id="heroPreviewCap">Live Windows SMTC / Linux MPRIS2 media deck with color-matched album mesh and synced LRCLIB lyrics.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="showcase">
+      <div class="container">
+        <div class="section-head">
+          <h2>All 15 real screenshots</h2>
+          <p class="section-sub">Swipe through every panel shipped in Notchtiva using the buttons, numbered chips, or left/right arrow keys.</p>
+        </div>
+
+        <div class="gallery-shell">
+          <div class="gallery-toolbar">
+            <p class="gallery-title" id="slideTitle">01 / 15 : Music &amp; Split Synced Lyrics</p>
+            <div class="gallery-controls">
+              <button type="button" class="ctrl-btn" id="prevSlide" aria-label="Previous screenshot">Prev</button>
+              <button type="button" class="ctrl-btn" id="nextSlide" aria-label="Next screenshot">Next</button>
+            </div>
+          </div>
+          <div class="gallery-frame">
+            <img id="slideImg" src="./screenshots/notchtiva-music.png" alt="01 Music and split synced lyrics" />
+          </div>
+          <p class="gallery-desc" id="slideDesc">Shows album art, custom WebGL2 album color mesh, 6-bar visualizer, 6 progress styles, volume slider, and click-to-seek LRCLIB synced lyrics.</p>
+          <div class="slide-chips" id="slideChips" role="tablist" aria-label="Screenshot selector"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built as a native Win32/Linux layer, not a skin pack</h2>
+          <p class="section-sub">No Rainmeter dependencies, no Explorer DLL injection, and no full shell replacement overriding your taskbar.</p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-panel">
+            <h3>Why v0.5.1 stays responsive during long listening sessions</h3>
+            <ul class="arch-list">
+              <li><strong>Non-intrusive popup chrome:</strong> Subclasses Win32 frames via <code>WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE</code> and toggles click-through flags directly without restoring white titlebar borders.</li>
+              <li><strong>Click-to-lock ergonomics:</strong> Hovering expands the pill temporarily and folds cleanly after <code>380ms</code>; clicking any non-control surface pins it open while outside clicks still hit apps underneath.</li>
+              <li><strong>Event-driven SMTC backend:</strong> Hooks native WinRT <code>MediaPropertiesChanged</code> and <code>PlaybackInfoChanged</code> handlers plus <code>artworkKey</code> IPC deduplication (<code>40x query_media = 22.5 us</code>, core Rust process around <code>15.8 MB</code> Private Memory).</li>
+              <li><strong>WebGL2 Liquid Glass shader:</strong> Captures desktop pixels behind the pill using <code>WDA_EXCLUDEFROMCAPTURE</code> and applies Snell refraction (<code>IOR 1.44</code>) with adaptive contrast.</li>
+            </ul>
+          </div>
+
+          <div class="table-wrap">
+            <table class="spec-table" aria-label="Supported operating system capabilities">
+              <thead>
+                <tr>
+                  <th>Subsystem</th>
+                  <th>Windows 11 / 10</th>
+                  <th>Linux (X11 &amp; Wayland)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Media Metadata &amp; Seek</td>
+                  <td>Windows SMTC events</td>
+                  <td>MPRIS2 over D-Bus</td>
+                </tr>
+                <tr>
+                  <td>Master Volume &amp; Mic Mute</td>
+                  <td>WASAPI Core Audio</td>
+                  <td>PipeWire (<code>wpctl</code>) / Pulse</td>
+                </tr>
+                <tr>
+                  <td>Click-Through Hitbox</td>
+                  <td>Win32 <code>GWL_EXSTYLE</code></td>
+                  <td>X11 Shape / Native</td>
+                </tr>
+                <tr>
+                  <td>Optical Desktop Glass</td>
+                  <td>GDI + WebGL2 Shader</td>
+                  <td>Soft Tonal Themes</td>
+                </tr>
+                <tr>
+                  <td>Package Formats</td>
+                  <td><code>2.01 MiB</code> NSIS, Scoop</td>
+                  <td><code>.deb</code>, <code>.AppImage</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="workflow-columns">
+          <div class="workflow-item">
+            <h3>Music, Lyrics &amp; 6 Progress Styles</h3>
+            <p>Pick Wave, Pixels, Comet, Shape, Simple, or Hearts progress rendering, choose Capsule or Top Notch framing, and read line-synced LRCLIB lyrics without Alt-Tabbing.</p>
+          </div>
+          <div class="workflow-item">
+            <h3>Offline Solar Prayer &amp; Pomodoro</h3>
+            <p>Computes 5 daily prayer times offline using Kemenag, MWL, or ISNA methods with a live solar arc and optional auto music pause, paired with 4-round focus sprints and daily water tracking.</p>
+          </div>
+          <div class="workflow-item">
+            <h3>Clipboard History &amp; Inline FX Math</h3>
+            <p>Captures text, links, images, and file paths locally with pin/filter controls, alongside instant math and currency lookup inside the web drawer (for example <code>100 usd to idr=</code>).</p>
+          </div>
+          <div class="workflow-item">
+            <h3>File Shelf &amp; Phone QR Deck</h3>
+            <p>Drop files onto the top screen edge to hold them ready, or start the token-protected local Wi-Fi server and scan the QR code to send photos or control PC volume from a phone.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-head">
+          <h2>Download &amp; install</h2>
+          <p class="section-sub">Choose your preferred Windows or Linux installation method below.</p>
+        </div>
+
+        <div class="install-box">
+          <div class="release-status" id="releaseStatus" aria-live="polite">
+            Loading latest GitHub release metadata...
+          </div>
+
+          <div class="os-tabs" role="tablist" aria-label="Installation methods">
+            <button type="button" class="os-tab" role="tab" aria-selected="true" data-panel="panel-win">Windows Installer (.exe)</button>
+            <button type="button" class="os-tab" role="tab" aria-selected="false" data-panel="panel-scoop">Scoop CLI</button>
+            <button type="button" class="os-tab" role="tab" aria-selected="false" data-panel="panel-linux">Linux (.deb / .AppImage)</button>
+            <button type="button" class="os-tab" role="tab" aria-selected="false" data-panel="panel-verify">Verify SHA256</button>
+          </div>
+
+          <div class="install-panel" id="panel-win" role="tabpanel">
+            <p>Downloads the UAC-free per-user installer directly from GitHub Releases (installs into <code>%LOCALAPPDATA%\Notchtiva</code> with zero administrator prompt).</p>
+            <p><a class="btn-primary" id="panelWinBtn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.1/Notchtiva_0.5.1_x64-setup.exe">Download Notchtiva_0.5.1_x64-setup.exe (2.01 MiB)</a></p>
+            <p class="section-sub">Releases are unsigned community builds right now. If Windows SmartScreen appears, click <strong>More info</strong> then <strong>Run anyway</strong> after checking the SHA256 hash.</p>
+          </div>
+
+          <div class="install-panel" id="panel-scoop" role="tabpanel" hidden>
+            <p>Add Notchtiva's built-in repository bucket to install and update directly via Scoop:</p>
+            <div class="code-row">
+              <pre id="scoopCmd">scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva
+scoop install notchtiva</pre>
+              <button type="button" class="ctrl-btn copy-btn" data-copy="scoopCmd">Copy</button>
+            </div>
+          </div>
+
+          <div class="install-panel" id="panel-linux" role="tabpanel" hidden>
+            <p>Grab prebuilt <code>x86_64</code> packages built by GitHub Actions on Ubuntu 24.04 from the Releases page:</p>
+            <div class="code-row">
+              <pre id="linuxCmd">sudo apt install ./Notchtiva_0.5.1_amd64.deb
+# Or portable AppImage:
+chmod +x Notchtiva_0.5.1_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.1_amd64.AppImage</pre>
+              <button type="button" class="ctrl-btn copy-btn" data-copy="linuxCmd">Copy</button>
+            </div>
+            <p><a class="btn-secondary" href="https://github.com/JosuaZxz/Notchtiva/releases/latest" target="_blank" rel="noopener noreferrer">Open GitHub Releases Page</a></p>
+          </div>
+
+          <div class="install-panel" id="panel-verify" role="tabpanel" hidden>
+            <p>Verify the exact CI-built Windows installer SHA256 checksum in PowerShell before running:</p>
+            <div class="code-row">
+              <pre id="hashCmd">Get-FileHash .\Notchtiva_0.5.1_x64-setup.exe -Algorithm SHA256
+# Expected v0.5.1: 542ad76f73eac2bac2f0ae425a416bac96756849c91a15d8e7952fbd8cc26f51</pre>
+              <button type="button" class="ctrl-btn copy-btn" data-copy="hashCmd">Copy</button>
+            </div>
+            <p><a class="btn-secondary" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.1/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">View SHA256SUMS.txt</a></p>
+          </div>
+          <p class="copy-feedback" id="copyStatus" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently asked questions</h2>
+          <p class="section-sub">Straight answers on SmartScreen, fullscreen games, Linux support, and privacy.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Why does Windows Defender SmartScreen show a warning on the installer?</summary>
+            <p>SmartScreen checks paid Authenticode certificate reputation, not source safety. Community builds ship without a paid EV certificate right now; every Rust and TypeScript file is readable on GitHub alongside published CI SHA256 checksums.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does Notchtiva steal focus during fullscreen games or lag while Spotify plays?</summary>
+            <p>No. On Windows, the overlay uses <code>WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE</code> and Win32 click-through bits so games retain focus. Version 0.5.1 also moved media detection to event-driven WinRT SMTC listeners with capped 30fps visualizers.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does the Phone Remote Deck connect without an external account?</summary>
+            <p>When started manually inside the island, Notchtiva runs an encrypted-token local HTTP server strictly on your Wi-Fi network and generates a QR code for your phone browser.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I inspect or build from source myself?</summary>
+            <p>Yes. The full codebase is published on GitHub under the Notchtiva Source-Available License for auditing and personal builds via Node.js 20+ and Rust.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Notchtiva by JosuaZxz. Built from scratch with Rust, Tauri v2, React, and WebGL2.</span>
+      <div class="footer-links">
+        <a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/JosuaZxz/Notchtiva/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/JosuaZxz/Notchtiva/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Mobile nav menu toggle
+      const menuBtn = document.getElementById('menuToggle');
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', () => {
+          const next = menuBtn.getAttribute('aria-expanded') !== 'true';
+          menuBtn.setAttribute('aria-expanded', String(next));
+          mobileMenu.classList.toggle('open', next);
+        });
+        mobileMenu.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            menuBtn.setAttribute('aria-expanded', 'false');
+            mobileMenu.classList.remove('open');
+          });
+        });
+      }
+
+      // Hero tab switcher
+      const heroTabs = document.querySelectorAll('.hero-tab');
+      const heroImg = document.getElementById('heroPreviewImg');
+      const heroCap = document.getElementById('heroPreviewCap');
+      heroTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          heroTabs.forEach((t) => t.setAttribute('aria-selected', 'false'));
+          tab.setAttribute('aria-selected', 'true');
+          heroImg.src = tab.getAttribute('data-img');
+          heroCap.textContent = tab.getAttribute('data-cap');
+        });
+      });
+
+      // 15-Slide real screenshot showcase
+      const slides = [
+        { title: '01 / 15 : Music & Split Synced Lyrics', src: './screenshots/notchtiva-music.png', desc: 'Album art, color-matched animated WebGL2 mesh, 6-bar visualizer, 6 progress bar styles, and click-to-seek LRCLIB lyrics.' },
+        { title: '02 / 15 : Idle Pill Modes (Sensor, Mascot, Clock)', src: './screenshots/notchtiva-idle-modes.png', desc: 'Switch between compact Sensor badge, interactive Mascot pill, clock, or minimal capsule frame.' },
+        { title: '03 / 15 : Hover Dock & Navigation', src: './screenshots/notchtiva-nav-dock.png', desc: 'Hover dock reveals utility panel icons cleanly and folds automatically after cursor exit unless click-locked.' },
+        { title: '04 / 15 : Optical Liquid Glass & Pomodoro', src: './screenshots/notchtiva-glass-widgets.png', desc: 'Real-time Snell refraction (IOR 1.44) sampling live desktop pixels behind the pill alongside 4-round focus timers.' },
+        { title: '05 / 15 : Prayer Times & Solar Arc', src: './screenshots/notchtiva-prayer.png', desc: 'Offline astronomical schedule (Kemenag, MWL, ISNA) with interactive solar curve and optional automatic media pause.' },
+        { title: '06 / 15 : Hydration Tracker', src: './screenshots/notchtiva-water.png', desc: 'Daily milliliter progress ring, quick add/undo buttons, and hourly hydration log.' },
+        { title: '07 / 15 : Web Drawer & Quick FX', src: './screenshots/notchtiva-web-math.png', desc: 'Pinned web shortcuts paired with inline calculator and currency converter expressions.' },
+        { title: '08 / 15 : Reminders & Alerts', src: './screenshots/notchtiva-reminders.png', desc: 'Quick timed alerts and daily checklist reminders inside the expanded deck.' },
+        { title: '09 / 15 : File Shelf & Phone Drop', src: './screenshots/notchtiva-shelf.png', desc: 'Drag files straight onto the top edge to hold or share directly with devices on the same Wi-Fi.' },
+        { title: '10 / 15 : Clipboard History', src: './screenshots/notchtiva-clipboard.png', desc: 'Captures text, links, images, and paths locally with search filters and one-click pinning.' },
+        { title: '11 / 15 : Quick Controls & Game Strip', src: './screenshots/notchtiva-controls.png', desc: 'Hardware controls and glanceable FPS/CPU telemetry strip for gaming or benchmark sessions.' },
+        { title: '12 / 15 : Launcher & Capture Tools', src: './screenshots/notchtiva-launcher.png', desc: 'One-click shortcuts to Windows color picker, screen snipping, and favorite programs.' },
+        { title: '13 / 15 : Calls & Global Mic Mute', src: './screenshots/notchtiva-calls.png', desc: 'Monitors active Windows capture audio sessions with live call timer and global mic mute hotkey.' },
+        { title: '14 / 15 : AI Agents & PC Remote Deck', src: './screenshots/notchtiva-agents.png', desc: 'Detects active local coding agents and hosts the QR-paired local Wi-Fi phone remote controller.' },
+        { title: '15 / 15 : Settings Window (v0.5.1)', src: './screenshots/notchtiva-settings.png', desc: 'Configure shape, monitor offset, 7 surface themes, 3 glass finishes, tab order, and global shortcuts.' }
+      ];
+
+      let activeIdx = 0;
+      const slideTitle = document.getElementById('slideTitle');
+      const slideImg = document.getElementById('slideImg');
+      const slideDesc = document.getElementById('slideDesc');
+      const slideChips = document.getElementById('slideChips');
+
+      function renderSlide(idx) {
+        activeIdx = (idx + slides.length) % slides.length;
+        const s = slides[activeIdx];
+        slideTitle.textContent = s.title;
+        slideImg.src = s.src;
+        slideImg.alt = s.title;
+        slideDesc.textContent = s.desc;
+        Array.from(slideChips.children).forEach((chip, i) => {
+          chip.setAttribute('aria-selected', String(i === activeIdx));
+        });
+      }
+
+      slides.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slide-chip';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(i === 0));
+        b.textContent = String(i + 1).padStart(2, '0');
+        b.title = s.title;
+        b.addEventListener('click', () => renderSlide(i));
+        slideChips.appendChild(b);
+      });
+
+      document.getElementById('prevSlide').addEventListener('click', () => renderSlide(activeIdx - 1));
+      document.getElementById('nextSlide').addEventListener('click', () => renderSlide(activeIdx + 1));
+
+      document.getElementById('showcase').addEventListener('keydown', (ev) => {
+        if (ev.key === 'ArrowLeft') renderSlide(activeIdx - 1);
+        else if (ev.key === 'ArrowRight') renderSlide(activeIdx + 1);
+      });
+
+      // OS Install Tabs
+      const osTabs = document.querySelectorAll('.os-tab');
+      const installPanels = document.querySelectorAll('.install-panel');
+      osTabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-panel');
+          osTabs.forEach((t) => t.setAttribute('aria-selected', String(t === btn)));
+          installPanels.forEach((p) => {
+            p.hidden = p.id !== targetId;
+          });
+        });
+      });
+
+      // Copy buttons with feedback and fallback error state
+      const copyStatus = document.getElementById('copyStatus');
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const targetEl = document.getElementById(btn.getAttribute('data-copy'));
+          if (!targetEl) return;
+          const prevLabel = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(targetEl.textContent);
+            btn.textContent = 'Copied';
+            if (copyStatus) copyStatus.textContent = 'Command copied to clipboard.';
+          } catch {
+            btn.textContent = 'Failed';
+            if (copyStatus) copyStatus.textContent = 'Clipboard permission denied; copy the command text manually above.';
+          }
+          setTimeout(() => { btn.textContent = prevLabel; }, 1800);
+        });
+      });
+
+      // Fetch live release status cleanly (loading -> live -> fallback error state)
+      const relStatus = document.getElementById('releaseStatus');
+      fetch('https://api.github.com/repos/JosuaZxz/Notchtiva/releases/latest')
+        .then((res) => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then((data) => {
+          const tag = data.tag_name || 'v0.5.1';
+          const exeAsset = (data.assets || []).find((a) => /setup\.exe$/i.test(a.name));
+          if (exeAsset) {
+            const mb = (exeAsset.size / (1024 * 1024)).toFixed(2);
+            const heroBtn = document.getElementById('heroDownloadBtn');
+            const panelBtn = document.getElementById('panelWinBtn');
+            if (heroBtn) {
+              heroBtn.href = exeAsset.browser_download_url;
+              heroBtn.textContent = 'Download Windows Setup (' + mb + ' MiB)';
+            }
+            if (panelBtn) {
+              panelBtn.href = exeAsset.browser_download_url;
+              panelBtn.textContent = 'Download ' + exeAsset.name + ' (' + mb + ' MiB)';
+            }
+            relStatus.textContent = 'Latest GitHub Release: ' + tag + ' | Verified asset: ' + exeAsset.name + ' (' + mb + ' MiB)';
+          } else {
+            relStatus.textContent = 'Latest GitHub Release: ' + tag;
+          }
+        })
+        .catch(() => {
+          relStatus.textContent = 'Live GitHub release check unavailable; showing direct v0.5.1 release links.';
+        });
+    })();
+  </script>
+</body>
+</html>
