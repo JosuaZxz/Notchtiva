@@ -348,12 +348,12 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
-    /* Fail-Safe Entrance Motion Vocabulary (rest state visible!) */
+    /* Fail-Safe Entrance Motion Vocabulary (fast, crisp entrance, never blank) */
     .appear {
-      animation-duration: 1.05s;
+      animation-duration: 0.72s;
       animation-fill-mode: both;
       animation-timing-function: var(--ease-expo);
-      animation-delay: var(--d, 0.06s);
+      animation-delay: var(--d, 0.02s);
     }
     .appear--pop { animation-name: inPop; }
     .appear--mask { animation-name: inMask; }
@@ -1364,7 +1364,7 @@
   <div class="page-grain" aria-hidden="true"></div>
 
   <!-- Floating Liquid-Glass Navigation Capsule -->
-  <div class="topbar-wrap appear appear--down" style="--d:0.06s">
+  <div class="topbar-wrap">
     <header class="topbar liquid-glass">
       <a href="#top" class="brand">
         <img src="./assets/notchtiva-logo.png" alt="Notchtiva logo">
@@ -1422,21 +1422,21 @@
       <div class="vhero__scrim" aria-hidden="true"></div>
 
       <div class="hero-center">
-        <div class="hero-pill liquid-glass appear appear--pop" style="--d:0.18s">
+        <div class="hero-pill liquid-glass appear appear--pop" style="--d:0.04s">
           <span class="hero-dot" aria-hidden="true"></span>
           <span class="mono-label" data-i18n="heroBadge">v0.5.1 · Windows 11 &amp; Linux · MIT Open Source</span>
         </div>
 
         <h1 class="hero-h1" id="heroHeadline">
-          <span class="headline-line appear appear--mask" style="--d:0.34s" data-i18n-html="heroLine1">A quiet <em>horizon</em></span>
-          <span class="headline-line appear appear--mask" style="--d:0.50s" data-i18n="heroLine2">above every window.</span>
+          <span class="headline-line appear appear--mask" style="--d:0.10s" data-i18n-html="heroLine1">A quiet <em>horizon</em></span>
+          <span class="headline-line appear appear--mask" style="--d:0.18s" data-i18n="heroLine2">above every window.</span>
         </h1>
 
-        <p class="hero-lede appear appear--soft" style="--d:0.68s" data-i18n="heroDesc">
+        <p class="hero-lede appear appear--soft" style="--d:0.26s" data-i18n="heroDesc">
           Synced LRCLIB lyrics, optical Liquid Glass widgets, solar prayer arc, clipboard vault, and QR phone shelf for Windows 11 and Linux.
         </p>
 
-        <div class="hero-actions appear appear--soft" style="--d:0.84s">
+        <div class="hero-actions appear appear--soft" style="--d:0.32s">
           <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.1/Notchtiva_0.5.1_x64-setup.exe" class="btn-halo">
             <span data-i18n="heroBtnWin">Download v0.5.1 (.exe)</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
@@ -1448,7 +1448,7 @@
         </div>
       </div>
 
-      <div class="hero-foot appear appear--soft" style="--d:1.0s">
+      <div class="hero-foot appear appear--soft" style="--d:0.38s">
         <div class="hero-specs">
           <div class="hero-spec-item">
             <strong>15.8 MB</strong>
