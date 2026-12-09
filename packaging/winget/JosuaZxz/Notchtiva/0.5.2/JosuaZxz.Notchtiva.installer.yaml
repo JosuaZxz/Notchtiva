@@ -15,6 +15,6 @@ AppsAndFeaturesEntries:
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe
-    InstallerSha256: 69828BDEE19D35F418F07002DE518A8268F6734E67093C2DEF0282AACAD2A041
+    InstallerSha256: 5FC325CD29FF09BF77D3C2073D14C99E51AE63BAD64B6CBC946B73B23CF0B9FD
 ManifestType: installer
 ManifestVersion: 1.28.0
