@@ -712,11 +712,10 @@
     }
     .cine-frame {
       position: relative;
-      width: 100%;
-      aspect-ratio: 76 / 53;
-      max-height: clamp(340px, 58vh, 560px);
+      width: min(100%, calc((100vh - 240px) * 76 / 53), 720px);
+      height: auto;
       border-radius: 26px;
-      padding: clamp(12px, 1.5vw, 20px);
+      padding: clamp(10px, 1.4vw, 18px);
       background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06), rgba(11, 12, 17, 0.94));
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 36px 90px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -730,7 +729,7 @@
     .cine-slides {
       position: relative;
       width: 100%;
-      height: 100%;
+      aspect-ratio: 76 / 53;
       border-radius: 16px;
       overflow: hidden;
       background: #07080C;
@@ -740,9 +739,10 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center top;
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.97);
       transition: opacity 0.45s var(--ease-expo), transform 0.55s var(--ease-expo);
     }
     .cine-slide.is-active {
@@ -992,8 +992,10 @@
     }
     .stack-shot img {
       width: 100%;
+      height: auto;
       aspect-ratio: 76 / 53;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center top;
       border-radius: 10px;
     }
     .stack-shot figcaption {
@@ -1095,8 +1097,10 @@
     }
     .thumb-btn img {
       width: 100%;
+      height: auto;
       aspect-ratio: 76 / 53;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center top;
       border-radius: 6px;
       background: #050507;
     }
@@ -1317,7 +1321,7 @@
       .stack-card,
       .install-grid,
       .faq-grid { grid-template-columns: 1fr; }
-      .cine-frame { max-height: none; }
+      .cine-frame { width: min(100%, 620px); }
       .arch-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stack-slot { position: relative; top: auto; }
       .stack-pair { grid-template-columns: 1fr; }
