@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: JosuaZxz.Notchtiva
+PackageVersion: 0.5.2
+InstallerType: nullsoft
+Scope: user
+UpgradeBehavior: install
+ProductCode: Notchtiva
+ReleaseDate: 2026-12-09
+AppsAndFeaturesEntries:
+  - DisplayName: Notchtiva
+    Publisher: JosuaZxz
+    DisplayVersion: 0.5.2
+    ProductCode: Notchtiva
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe
+    InstallerSha256: 69828BDEE19D35F418F07002DE518A8268F6734E67093C2DEF0282AACAD2A041
+ManifestType: installer
+ManifestVersion: 1.28.0

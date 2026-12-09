@@ -261,6 +261,22 @@ pub fn toggle_radio(kind: &str) -> Result<bool, String> {
     }
 }
 
+pub fn set_keep_awake(enabled: bool) -> Result<bool, String> {
+    #[cfg(target_os = "windows")]
+    {
+        windows::set_keep_awake(enabled)
+    }
+    #[cfg(target_os = "linux")]
+    {
+        linux::set_keep_awake(enabled)
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+    {
+        let _ = enabled;
+        Err("Unsupported OS".into())
+    }
+}
+
 pub fn battery_status() -> (Option<u8>, Option<bool>) {
     #[cfg(target_os = "windows")]
     {

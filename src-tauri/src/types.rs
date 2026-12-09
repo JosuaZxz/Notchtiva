@@ -90,6 +90,7 @@ pub struct ControlsCapabilities {
     pub bluetooth: bool,
     pub color_picker: bool,
     pub snip: bool,
+    pub keep_awake: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -100,6 +101,7 @@ pub struct ControlsState {
     pub brightness: Option<u8>,
     pub wifi_enabled: Option<bool>,
     pub bluetooth_enabled: Option<bool>,
+    pub keep_awake: bool,
     pub power_mode: String,
     pub capabilities: ControlsCapabilities,
 }

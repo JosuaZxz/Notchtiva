@@ -87,6 +87,7 @@ interface Props {
   onToggleMic: () => void;
   onBrightness: (b: number) => void;
   onToggleRadio: (kind: 'wifi' | 'bluetooth' | 'night_light' | 'power') => void;
+  onToggleKeepAwake: () => void;
   onAddSite: (name: string, url: string) => void;
   onRemoveSite: (id: string) => void;
   onCopyQuickResult: (val: string) => void;
@@ -121,26 +122,26 @@ interface Props {
 
 export const ALL_TABS: Array<{ id: PanelId; label: string; Icon: React.FC<{ size?: number }> }> = [
   { id: 'music', label: 'Music', Icon: MusicIcon },
-  { id: 'web', label: 'Web Drawer & Math', Icon: GlobeIcon },
+  { id: 'web', label: 'Calc, Notes & Web', Icon: GlobeIcon },
   { id: 'notifications', label: 'Reminders & Alerts', Icon: BellIcon },
   { id: 'widgets', label: 'Widgets, Prayer & Water', Icon: WidgetsIcon },
   { id: 'shelf', label: 'File Shelf', Icon: FolderIcon },
   { id: 'clipboard', label: 'Clipboard', Icon: ClipboardIcon },
   { id: 'controls', label: 'Quick Controls', Icon: SlidersIcon },
-  { id: 'launcher', label: 'Launcher & Capture', Icon: LauncherIcon },
+  { id: 'launcher', label: 'Snip, Color & Apps', Icon: LauncherIcon },
   { id: 'calls', label: 'Calls & Mic Mute', Icon: MicIcon },
-  { id: 'agents', label: 'AI Agents & PC Deck', Icon: TerminalIcon },
+  { id: 'agents', label: 'AI Agents & Remote', Icon: TerminalIcon },
 ];
 
 const PANEL_HEIGHTS: Record<PanelId, number> = {
   music: 184,
-  web: 206,
+  web: 236,
   notifications: 232,
   widgets: 274,
   shelf: 230,
   clipboard: 238,
-  controls: 228,
-  launcher: 226,
+  controls: 236,
+  launcher: 232,
   calls: 204,
   agents: 244,
 };
@@ -952,7 +953,9 @@ export const DynamicIsland: React.FC<Props> = (props) => {
                           ? `FOCUS ${focusRound}/4 · ${Math.floor(focusSecLeft / 60)}:${String(focusSecLeft % 60).padStart(2, '0')}`
                           : media.hasSession && media.isPlaying
                             ? 'MIC'
-                            : 'Notchtiva'}
+                            : props.controls.keepAwake
+                              ? 'AWAKE'
+                              : 'Notchtiva'}
                     </span>
                   </div>
 
@@ -1100,6 +1103,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
                     onToggleMute={props.onToggleMute}
                     onBrightness={props.onBrightness}
                     onToggleRadio={props.onToggleRadio}
+                    onToggleKeepAwake={props.onToggleKeepAwake}
                     onToggleGameStrip={() => props.onUpdateConfig({ gameStrip: !config.gameStrip })}
                   />
                 )}

@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notchtiva | Dynamic Island &amp; Liquid Glass for Windows 11 and Linux</title>
-  <meta name="description" content="Open-source Dynamic Island and Liquid Glass bar for Windows 11 and Linux. Synced lyrics, solar prayer times, hydration tracker, clipboard vault, LAN phone upload, and quick controls.">
+  <meta name="description" content="Source-Available Dynamic Island and Liquid Glass bar for Windows 11 and Linux. Synced lyrics, live FX math, Quick Note, Web Popups, Win32 Keep Awake, solar prayer horizon, clipboard vault, and QR phone upload.">
   <meta name="theme-color" content="#050507">
   <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png">
-  <meta property="og:title" content="Notchtiva v0.5.1 | Dynamic Island for Windows 11 and Linux">
-  <meta property="og:description" content="Cinematic scroll showcase and downloads for Notchtiva v0.5.1: synced music lyrics, optical Liquid Glass widgets, prayer horizon, clipboard vault, and PC-to-phone file shelf.">
+  <meta property="og:title" content="Notchtiva v0.5.2 | Dynamic Island for Windows 11 and Linux">
+  <meta property="og:description" content="Cinematic scroll showcase and downloads for Notchtiva v0.5.2: synced music lyrics, live FX & notes, Web Popups, optical Liquid Glass widgets, prayer horizon, clipboard vault, and PC-to-phone file shelf.">
   <meta property="og:image" content="./screenshots/notchtiva-music.png">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -713,8 +713,8 @@
     .cine-frame {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9.2;
-      max-height: clamp(340px, 56vh, 560px);
+      aspect-ratio: 76 / 53;
+      max-height: clamp(340px, 58vh, 560px);
       border-radius: 26px;
       padding: clamp(12px, 1.5vw, 20px);
       background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06), rgba(11, 12, 17, 0.94));
@@ -740,12 +740,10 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       opacity: 0;
-      transform: scale(0.95);
+      transform: scale(0.96);
       transition: opacity 0.45s var(--ease-expo), transform 0.55s var(--ease-expo);
-      -webkit-mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 76%, rgba(0, 0, 0, 0.72) 90%, transparent 100%);
-      mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 76%, rgba(0, 0, 0, 0.72) 90%, transparent 100%);
     }
     .cine-slide.is-active {
       opacity: 1;
@@ -994,8 +992,8 @@
     }
     .stack-shot img {
       width: 100%;
-      aspect-ratio: 16 / 9.2;
-      object-fit: contain;
+      aspect-ratio: 76 / 53;
+      object-fit: cover;
       border-radius: 10px;
     }
     .stack-shot figcaption {
@@ -1049,9 +1047,10 @@
       cursor: zoom-in;
     }
     .gal-cinema img {
-      max-height: clamp(220px, 42vh, 420px);
+      max-height: clamp(220px, 44vh, 430px);
       width: auto;
       max-width: 100%;
+      aspect-ratio: 76 / 53;
       object-fit: contain;
       border-radius: 14px;
     }
@@ -1096,8 +1095,8 @@
     }
     .thumb-btn img {
       width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: contain;
+      aspect-ratio: 76 / 53;
+      object-fit: cover;
       border-radius: 6px;
       background: #050507;
     }
@@ -1369,13 +1368,13 @@
       <a href="#top" class="brand">
         <img src="./assets/notchtiva-logo.png" alt="Notchtiva logo">
         <span>Notchtiva</span>
-        <span class="brand-ver">v0.5.1</span>
+        <span class="brand-ver">v0.5.2</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#stage" data-i18n="navStage">Showcase</a>
         <a href="#manifesto" data-i18n="navSpecs">Specs</a>
-        <a href="#gallery" data-i18n="navViews">15 Views</a>
+        <a href="#gallery" data-i18n="navViews">17 Views</a>
         <a href="./whats-new.html" data-i18n="navLog">Changelog</a>
       </nav>
 
@@ -1400,7 +1399,7 @@
   <nav class="drawer" id="mobileDrawer" aria-label="Mobile menu" aria-hidden="true">
     <a href="#stage" data-i18n="navStage">Showcase</a>
     <a href="#manifesto" data-i18n="navSpecs">Specs</a>
-    <a href="#gallery" data-i18n="navViews">15 Views</a>
+    <a href="#gallery" data-i18n="navViews">17 Views</a>
     <a href="./whats-new.html" data-i18n="navLog">Changelog</a>
     <a href="#install" data-i18n="navDl">Install</a>
   </nav>
@@ -1424,7 +1423,7 @@
       <div class="hero-center">
         <div class="hero-pill liquid-glass appear appear--pop" style="--d:0.04s">
           <span class="hero-dot" aria-hidden="true"></span>
-          <span class="mono-label" data-i18n="heroBadge">v0.5.1 · Windows 11 &amp; Linux · MIT Open Source</span>
+          <span class="mono-label" data-i18n="heroBadge">v0.5.2 · Windows 11 &amp; Linux · Source-Available</span>
         </div>
 
         <h1 class="hero-h1" id="heroHeadline">
@@ -1433,12 +1432,12 @@
         </h1>
 
         <p class="hero-lede appear appear--soft" style="--d:0.26s" data-i18n="heroDesc">
-          Synced LRCLIB lyrics, optical Liquid Glass widgets, solar prayer arc, clipboard vault, and QR phone shelf for Windows 11 and Linux.
+          Synced LRCLIB lyrics, live FX math &amp; Quick Note, native Web Popups, Win32 Keep Awake, optical Liquid Glass, and QR phone shelf.
         </p>
 
         <div class="hero-actions appear appear--soft" style="--d:0.32s">
-          <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.1/Notchtiva_0.5.1_x64-setup.exe" class="btn-halo">
-            <span data-i18n="heroBtnWin">Download v0.5.1 (.exe)</span>
+          <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" class="btn-halo">
+            <span data-i18n="heroBtnWin">Download v0.5.2 (.exe)</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
           </a>
           <a href="#stage" class="btn-glass">
@@ -1460,7 +1459,7 @@
           </div>
           <div class="hero-spec-item">
             <strong>100% Free</strong>
-            <span data-i18n="hsLic">MIT, zero paywall</span>
+            <span data-i18n="hsLic">Source-Available, zero paywall</span>
           </div>
         </div>
         <a href="#stage" class="scroll-cue">
@@ -1481,20 +1480,20 @@
               <div class="cine-chapter-nav" id="cineTabs" role="tablist" aria-label="Dynamic Island scroll chapters">
                 <button type="button" class="chap-pill" data-chap="0" aria-pressed="true" data-i18n="ch0Short">Idle</button>
                 <button type="button" class="chap-pill" data-chap="1" aria-pressed="false" data-i18n="ch1Short">Music</button>
-                <button type="button" class="chap-pill" data-chap="2" aria-pressed="false" data-i18n="ch2Short">Liquid Glass</button>
-                <button type="button" class="chap-pill" data-chap="3" aria-pressed="false" data-i18n="ch3Short">AI &amp; Deck</button>
+                <button type="button" class="chap-pill" data-chap="2" aria-pressed="false" data-i18n="ch2Short">Today &amp; Focus</button>
+                <button type="button" class="chap-pill" data-chap="3" aria-pressed="false" data-i18n="ch3Short">Calc &amp; FX</button>
                 <button type="button" class="chap-pill" data-chap="4" aria-pressed="false" data-i18n="ch4Short">Prayer Arc</button>
-                <button type="button" class="chap-pill" data-chap="5" aria-pressed="false" data-i18n="ch5Short">FX &amp; Controls</button>
+                <button type="button" class="chap-pill" data-chap="5" aria-pressed="false" data-i18n="ch5Short">Controls</button>
               </div>
             </div>
 
             <div class="cine-grid">
               <div class="cine-copy" id="cineCopyBox">
-                <span class="mono-label cine-kicker" id="cineKicker">v0.5.1 · IDLE STATES</span>
+                <span class="mono-label cine-kicker" id="cineKicker">v0.5.2 · IDLE STATES</span>
                 <h2 class="cine-title" id="cineTitle">Quiet until <em>you reach</em> for it.</h2>
-                <p class="cine-desc" id="cineDesc">Rests cleanly at the top edge as a compact clock pill with an optical iris lens, subtle blinking eyes, or ambient capsule.</p>
+                <p class="cine-desc" id="cineDesc">Rests cleanly at the top edge as an optical clock pill, glowing status capsule, blinking mascot eyes, or minimal notch bar.</p>
                 <div class="cine-tags" id="cineTags">
-                  <span class="cine-tag">3 Idle Styles</span>
+                  <span class="cine-tag">4 Idle Styles</span>
                   <span class="cine-tag">Capsule &amp; Top Notch</span>
                 </div>
               </div>
@@ -1502,12 +1501,12 @@
               <div class="cine-frame-outer">
                 <div class="cine-frame" id="cineFrame">
                   <div class="cine-slides" id="cineSlides">
-                    <img class="cine-slide is-active" src="./screenshots/notchtiva-idle-modes.png" alt="Notchtiva idle capsule modes: clock with iris lens, minimal blinking eyes, and compact status bar">
-                    <img class="cine-slide" src="./screenshots/notchtiva-music.png" alt="Notchtiva adaptive green music card with wavy progress bar and synced LRCLIB lyrics">
-                    <img class="cine-slide" src="./screenshots/notchtiva-glass-widgets.png" alt="Notchtiva Liquid Glass translucent desktop widgets with Pomodoro focus timer and live weather">
-                    <img class="cine-slide" src="./screenshots/notchtiva-agents.png" alt="Notchtiva local AI coding agent monitor and PC Deck LAN phone trigger">
+                    <img class="cine-slide is-active" src="./screenshots/notchtiva-idle-capsule.png" alt="Notchtiva idle status capsule floating at top edge">
+                    <img class="cine-slide" src="./screenshots/notchtiva-music.png" alt="Notchtiva adaptive cover gradient music card with wavy progress bar and synced LRCLIB lyrics">
+                    <img class="cine-slide" src="./screenshots/notchtiva-glass-widgets.png" alt="Notchtiva Today and Focus panel with Pomodoro focus clock and live system telemetry">
+                    <img class="cine-slide" src="./screenshots/notchtiva-web-math.png" alt="Notchtiva Calc and Live FX converter alongside Quick Note and Web Popups">
                     <img class="cine-slide" src="./screenshots/notchtiva-prayer.png" alt="Notchtiva Solar Prayer Horizon Tracker showing Subuh through Isya timings">
-                    <img class="cine-slide" src="./screenshots/notchtiva-controls.png" alt="Notchtiva Quick Controls panel with volume, brightness, Wi-Fi, Bluetooth, and Game Strip toggles">
+                    <img class="cine-slide" src="./screenshots/notchtiva-controls.png" alt="Notchtiva Quick Controls panel with Keep Awake, mute audio, sliders, Wi-Fi, Bluetooth, and Game Strip toggles">
                   </div>
                 </div>
               </div>
@@ -1550,20 +1549,20 @@
 
         <div class="arch-ledger">
           <div class="arch-cell">
-            <strong>2.01 MiB</strong>
+            <strong>2.02 MiB</strong>
             <span data-i18n="ac1">Signed-less Windows x64 NSIS setup</span>
           </div>
           <div class="arch-cell">
             <strong>15.8 MB</strong>
-            <span data-i18n="ac2">Idle RAM after v0.5.1 leak fix</span>
+            <span data-i18n="ac2">Idle RAM with bounded media cache</span>
           </div>
           <div class="arch-cell">
             <strong>22.5 us</strong>
             <span data-i18n="ac3">Passive runtime loop tick</span>
           </div>
           <div class="arch-cell">
-            <strong>MIT</strong>
-            <span data-i18n="ac4">100% open source, zero telemetry</span>
+            <strong>Free</strong>
+            <span data-i18n="ac4">Source-available, zero telemetry</span>
           </div>
         </div>
       </div>
@@ -1583,12 +1582,12 @@
         <div class="stack-slot" style="--i:0">
           <article class="stack-card">
             <div class="stack-copy">
-              <span class="mono-label" style="color:var(--champagne);">01 · MEDIA &amp; DOCK</span>
+              <span class="mono-label" style="color:var(--champagne);">01 · MEDIA &amp; IDLE</span>
               <h3 data-i18n-html="st1T">Synced lyrics inside an <em>adaptive card</em>.</h3>
               <p data-i18n="st1D">Bridges native Windows SMTC and Linux MPRIS D-Bus sessions. Pulls real album gradients, animates a wavy progress scrubber, and streams LRCLIB synced lyrics.</p>
               <ul class="stack-pts">
-                <li data-i18n="st1p1">Bounded album-art cache eliminates multi-hour lag (v0.5.1)</li>
-                <li data-i18n="st1p2">10-tool bottom dock jumps straight between modules</li>
+                <li data-i18n="st1p1">Bounded album-art cache eliminates multi-hour lag</li>
+                <li data-i18n="st1p2">4 crisp idle pill styles ready before you hover</li>
               </ul>
             </div>
             <div class="stack-pair">
@@ -1597,8 +1596,8 @@
                 <figcaption data-i18n="figMus">Synced LRCLIB Lyrics View</figcaption>
               </figure>
               <figure class="stack-shot" style="margin:0;">
-                <img src="./screenshots/notchtiva-nav-dock.png" alt="Notchtiva Compact Navigation Dock" loading="lazy">
-                <figcaption data-i18n="figDock">Unified Bottom Dock Bar</figcaption>
+                <img src="./screenshots/notchtiva-idle-clock.png" alt="Notchtiva Optical Clock Idle Pill" loading="lazy">
+                <figcaption data-i18n="figDock">Optical Clock Idle Presence</figcaption>
               </figure>
             </div>
           </article>
@@ -1608,21 +1607,21 @@
           <article class="stack-card">
             <div class="stack-copy">
               <span class="mono-label" style="color:var(--champagne);">02 · OPTICS &amp; CONTROLS</span>
-              <h3 data-i18n-html="st2T">Optical <em>Liquid Glass</em> &amp; instant toggles.</h3>
-              <p data-i18n="st2D">Switch presets seamlessly between Solid Obsidian, Crystal, Frosted, or Smoked Glass alongside volume, brightness, Game Strip, Wi-Fi, Bluetooth, and global Ctrl+Alt+M mic mute.</p>
+              <h3 data-i18n-html="st2T">Focus widgets &amp; <em>Win32 Keep Awake</em>.</h3>
+              <p data-i18n="st2D">Run Pomodoro sprints, watch CPU/RAM telemetry, drag brightness and volume, keep your screen awake via Win32 execution state, or mute audio and mic via Ctrl+Alt+M.</p>
               <ul class="stack-pts">
                 <li data-i18n="st2p1">Pomodoro focus clock + opt-in city weather</li>
-                <li data-i18n="st2p2">7 curated themes unlocked with zero paywalls</li>
+                <li data-i18n="st2p2">Real Win32 Keep Awake display lock &amp; AWAKE badge</li>
               </ul>
             </div>
             <div class="stack-pair">
               <figure class="stack-shot" style="margin:0;">
-                <img src="./screenshots/notchtiva-glass-widgets.png" alt="Notchtiva Liquid Glass surface mode" loading="lazy">
-                <figcaption data-i18n="figGlass">Optical Liquid Glass Finish</figcaption>
+                <img src="./screenshots/notchtiva-glass-widgets.png" alt="Notchtiva Today Focus and Telemetry Panel" loading="lazy">
+                <figcaption data-i18n="figGlass">Today &amp; Focus Widget Card</figcaption>
               </figure>
               <figure class="stack-shot" style="margin:0;">
-                <img src="./screenshots/notchtiva-controls.png" alt="Notchtiva Quick Controls panel" loading="lazy">
-                <figcaption data-i18n="figCtrl">Hardware Sliders &amp; Toggles</figcaption>
+                <img src="./screenshots/notchtiva-controls.png" alt="Notchtiva Quick Controls panel with Keep Awake" loading="lazy">
+                <figcaption data-i18n="figCtrl">Sliders, Keep Awake &amp; Toggles</figcaption>
               </figure>
             </div>
           </article>
@@ -1631,21 +1630,21 @@
         <div class="stack-slot" style="--i:2">
           <article class="stack-card">
             <div class="stack-copy">
-              <span class="mono-label" style="color:var(--champagne);">03 · WORKFLOW &amp; AI</span>
-              <h3 data-i18n-html="st3T">Local agents, <em>FX math</em>, &amp; LAN shelf.</h3>
-              <p data-i18n="st3D">Track running AI coding CLIs, compute currency conversions inline (100 usd to idr=), search local clipboard history, and pair phones strictly over local Wi-Fi QR.</p>
+              <span class="mono-label" style="color:var(--champagne);">03 · CALC, NOTES &amp; VAULT</span>
+              <h3 data-i18n-html="st3T">Live <em>FX math</em>, notes &amp; native popups.</h3>
+              <p data-i18n="st3D">Calculate tax percentages (250k + 11%), convert 12 live currencies and timezones, jot quick notes, open sites in native Tauri Web Popups, and search image thumbnails in Clipboard Vault.</p>
               <ul class="stack-pts">
-                <li data-i18n="st3p1">Monitors Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes</li>
-                <li data-i18n="st3p2">PC Deck LAN remote + Drag-and-drop File Shelf</li>
+                <li data-i18n="st3p1">6h cached Live FX rates + persistent Quick Note tab</li>
+                <li data-i18n="st3p2">AI Agents monitor, LAN Phone Deck &amp; File Shelf</li>
               </ul>
             </div>
             <div class="stack-pair">
               <figure class="stack-shot" style="margin:0;">
-                <img src="./screenshots/notchtiva-agents.png" alt="Notchtiva local AI coding agent monitor" loading="lazy">
-                <figcaption data-i18n="figAi">AI Agents &amp; PC Deck</figcaption>
+                <img src="./screenshots/notchtiva-web-math.png" alt="Notchtiva Calc Live FX and Web Popups Panel" loading="lazy">
+                <figcaption data-i18n="figAi">Calc &amp; Live FX, Notes &amp; Web Popups</figcaption>
               </figure>
               <figure class="stack-shot" style="margin:0;">
-                <img src="./screenshots/notchtiva-clipboard.png" alt="Notchtiva searchable Clipboard Vault" loading="lazy">
+                <img src="./screenshots/notchtiva-clipboard.png" alt="Notchtiva searchable Clipboard Vault with image thumbnails" loading="lazy">
                 <figcaption data-i18n="figClip">Filterable Clipboard Vault</figcaption>
               </figure>
             </div>
@@ -1654,12 +1653,12 @@
       </div>
     </section>
 
-    <!-- ACT V: ALL 15 REAL SCREENSHOTS ARCHIVE CINEMA -->
+    <!-- ACT V: ALL 17 REAL SCREENSHOTS ARCHIVE CINEMA -->
     <section class="gallery-sec wrap" id="gallery">
       <div class="sec-head">
         <div>
           <span class="mono-label" style="color:var(--accent);" data-i18n="galEyebrow">COMPLETE ARCHIVE</span>
-          <h2 class="sec-title" data-i18n-html="galTitle">All <em>15 real screens</em>, uncropped.</h2>
+          <h2 class="sec-title" data-i18n-html="galTitle">All <em>17 real screens</em>, uniformly framed.</h2>
         </div>
         <p class="sec-sub" data-i18n="galSub">Filter by workflow category or click any frame to inspect it in fullscreen clarity.</p>
       </div>
@@ -1667,15 +1666,15 @@
       <div class="gal-shell">
         <div class="gal-bar">
           <div class="gal-tabs" role="group" aria-label="Gallery category filter">
-            <button type="button" class="chap-pill" data-filter="all" aria-pressed="true" data-i18n="fAll">All (15)</button>
-            <button type="button" class="chap-pill" data-filter="media" aria-pressed="false" data-i18n="fMedia">Media &amp; Glass</button>
-            <button type="button" class="chap-pill" data-filter="daily" aria-pressed="false" data-i18n="fDaily">Daily &amp; Web</button>
+            <button type="button" class="chap-pill" data-filter="all" aria-pressed="true" data-i18n="fAll">All (17)</button>
+            <button type="button" class="chap-pill" data-filter="media" aria-pressed="false" data-i18n="fMedia">Media &amp; Idle</button>
+            <button type="button" class="chap-pill" data-filter="daily" aria-pressed="false" data-i18n="fDaily">Daily &amp; Calc</button>
             <button type="button" class="chap-pill" data-filter="system" aria-pressed="false" data-i18n="fSys">System &amp; AI</button>
           </div>
           <div class="gal-actions">
             <button type="button" class="chap-pill" id="galOpenLb" data-i18n="galZoom">Fullscreen</button>
             <button type="button" class="circle-btn" id="galPrev" aria-label="Previous view">&lt;</button>
-            <span class="mono-label" id="galCounter" style="color:var(--mu);padding:0 6px;">1 / 15</span>
+            <span class="mono-label" id="galCounter" style="color:var(--mu);padding:0 6px;">1 / 17</span>
             <button type="button" class="circle-btn" id="galNext" aria-label="Next view">&gt;</button>
           </div>
         </div>
@@ -1687,9 +1686,9 @@
         <div class="gal-meta">
           <div>
             <h3 id="galTitle">Music &amp; Synced Lyrics</h3>
-            <p id="galDesc">Adaptive green artwork gradient, wavy progress bar, and line-highlighted LRCLIB lyrics.</p>
+            <p id="galDesc">Adaptive album cover gradient, wavy progress bar, and line-highlighted LRCLIB lyrics.</p>
           </div>
-          <span class="mono-label" style="color:var(--champagne);">REAL CAPTURE · v0.5.1</span>
+          <span class="mono-label" style="color:var(--champagne);">REAL CAPTURE · v0.5.2</span>
         </div>
 
         <div class="thumb-strip" id="thumbStrip"></div>
@@ -1712,12 +1711,12 @@
       <div class="wrap">
         <div class="install-grid">
           <div class="inst-cta-col">
-            <span class="mono-label" style="color:var(--accent);" data-i18n="instEyebrow">OPEN-SOURCE DISTRIBUTION</span>
+            <span class="mono-label" style="color:var(--accent);" data-i18n="instEyebrow">SOURCE-AVAILABLE DISTRIBUTION</span>
             <h2 class="sec-title" data-i18n-html="instTitle">Own your <em>horizon</em> today.</h2>
-            <p data-i18n="instDesc">Lightweight 2.01 MiB Windows installer, direct Scoop CLI packaging, Linux .AppImage &amp; .deb builds, and verifiable SHA-256 checksums.</p>
+            <p data-i18n="instDesc">Lightweight 2.02 MiB Windows installer, direct Scoop CLI packaging, Linux .AppImage &amp; .deb builds, and verifiable SHA-256 checksums.</p>
             <div class="hero-actions" style="justify-content:flex-start;">
-              <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.1/Notchtiva_0.5.1_x64-setup.exe" class="btn-halo">
-                <span data-i18n="inWinBtn">Download Windows .exe (2.01 MiB)</span>
+              <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" class="btn-halo">
+                <span data-i18n="inWinBtn">Download Windows .exe (2.02 MiB)</span>
               </a>
               <a href="https://github.com/JosuaZxz/Notchtiva/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-glass" data-i18n="linuxLink">All Release Assets &gt;</a>
             </div>
@@ -1741,11 +1740,11 @@ scoop install notchtiva</code></pre>
 
         <div class="sha-bar">
           <div class="sha-code">
-            <strong>SHA256 (.exe v0.5.1):</strong> 542ad76f73eac2bac2f0ae425a416bac96756849c91a15d8e7952fbd8cc26f51
+            <strong>SHA256 (.exe v0.5.2):</strong> 69828bdee19d35f418f07002de518a8268f6734e67093c2def0282aacad2a041
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="chap-pill" data-copy="542ad76f73eac2bac2f0ae425a416bac96756849c91a15d8e7952fbd8cc26f51" data-i18n="copySha">Copy SHA256</button>
-            <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.1/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer" class="chap-pill" style="display:inline-flex;align-items:center;">SHA256SUMS.txt</a>
+            <button type="button" class="chap-pill" data-copy="69828bdee19d35f418f07002de518a8268f6734e67093c2def0282aacad2a041" data-i18n="copySha">Copy SHA256</button>
+            <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer" class="chap-pill" style="display:inline-flex;align-items:center;">SHA256SUMS.txt</a>
           </div>
         </div>
 
@@ -1760,14 +1759,14 @@ scoop install notchtiva</code></pre>
                 <span data-i18n="fq1">Why does Windows SmartScreen prompt on first launch?</span>
                 <span class="faq-plus" aria-hidden="true">+</span>
               </summary>
-              <p data-i18n="fa1">Notchtiva is an independent free MIT open-source project without a paid commercial Authenticode certificate yet. Click "More info" then "Run anyway", or verify the SHA-256 digest against SHA256SUMS.txt above.</p>
+              <p data-i18n="fa1">Notchtiva is an independent free Source-Available project without a paid commercial Authenticode certificate yet. Every line of Rust and TypeScript code is visible on GitHub before clicking "More info" then "Run anyway", or verify SHA256SUMS.txt above.</p>
             </details>
             <details class="faq-item">
               <summary>
-                <span data-i18n="fq2">Is the long-session music memory bug fixed in v0.5.1?</span>
+                <span data-i18n="fq2">What changed in v0.5.2 and is the music memory bug fixed?</span>
                 <span class="faq-plus" aria-hidden="true">+</span>
               </summary>
-              <p data-i18n="fa2">Yes. Release v0.5.1 bounded album artwork caches and stopped cumulative SMTC/MPRIS polling snapshots, holding idle memory near 15.8 MB across multi-hour Spotify and YouTube Music listening.</p>
+              <p data-i18n="fa2">Release v0.5.2 builds on the bounded SMTC/MPRIS media caches (keeping idle RAM near 15.8 MB), adds Calc &amp; Live FX, persistent Quick Note, native Web Popups, Win32 Keep Awake display lock, and a 2-second delayed color eyedropper.</p>
             </details>
             <details class="faq-item">
               <summary>
@@ -1791,7 +1790,7 @@ scoop install notchtiva</code></pre>
 
   <footer>
     <div class="wrap foot-in">
-      <div data-i18n="footCopy">© 2026 Notchtiva · MIT License · Synced lyrics by LRCLIB</div>
+      <div data-i18n="footCopy">© 2026 Notchtiva · Source-Available License · Synced lyrics by LRCLIB</div>
       <div class="foot-links">
         <a href="#stage" data-i18n="navStage">Showcase</a>
         <a href="./whats-new.html" data-i18n="navLog">Changelog</a>
@@ -1876,10 +1875,10 @@ scoop install notchtiva</code></pre>
           kicker: { en: 'AMBIENT CAPSULE', id: 'KAPSUL AMBANG LAYAR' },
           titleHtml: { en: 'Quiet until <em>you reach</em> for it.', id: 'Tenang hingga <em>disentuh</em> kursor.' },
           desc: {
-            en: 'Rests cleanly at the top edge as a compact clock pill with an optical iris lens, subtle blinking eyes, or ambient capsule.',
-            id: 'Bertengger rapi di tepi atas layar sebagai kapsul jam minimalis, lensa iris optikal, atau mata berkedip yang halus.'
+            en: 'Rests cleanly at the top edge as an optical clock pill, glowing status capsule, blinking mascot eyes, or minimal notch bar.',
+            id: 'Bertengger rapi di tepi atas layar sebagai kapsul jam optikal, kapsul status bercahaya, mata maskot berkedip, atau notch minimal.'
           },
-          tags: { en: ['3 Idle Styles', 'Capsule or Top Notch'], id: ['3 Gaya Diam', 'Bentuk Kapsul atau Notch'] },
+          tags: { en: ['4 Idle Styles', 'Capsule or Top Notch'], id: ['4 Gaya Diam', 'Bentuk Kapsul atau Notch'] },
           glow: 'rgba(244, 166, 42, 0.16)'
         },
         {
@@ -1887,32 +1886,32 @@ scoop install notchtiva</code></pre>
           kicker: { en: 'SMTC + MPRIS BRIDGE', id: 'JEMBATAN SMTC + MPRIS' },
           titleHtml: { en: 'Music wrapped in <em>live gradients</em>.', id: 'Musik berbalut <em>lirik sinkron</em>.' },
           desc: {
-            en: 'Pulls real cover palettes, animates a wavy progress scrubber, and streams LRCLIB line-by-line synced lyrics without session memory creep.',
-            id: 'Menarik gradien sampul album nyata, progress bar bergelombang, dan lirik sinkron LRCLIB bebas penumpukan memori di v0.5.1.'
+            en: 'Pulls live album cover gradients, animates a wavy progress scrubber, and streams LRCLIB line-by-line synced lyrics without session memory creep.',
+            id: 'Menarik gradien sampul album nyata, progress bar bergelombang, dan lirik sinkron LRCLIB bebas penumpukan memori.'
           },
-          tags: { en: ['Bounded v0.5.1 Cache', 'LRCLIB Sync'], id: ['Cache Aman v0.5.1', 'Lirik LRCLIB'] },
-          glow: 'rgba(34, 197, 94, 0.18)'
+          tags: { en: ['Bounded v0.5.2 Cache', 'LRCLIB Sync'], id: ['Cache Aman v0.5.2', 'Lirik LRCLIB'] },
+          glow: 'rgba(225, 29, 72, 0.20)'
         },
         {
-          meta: { en: '03 / 06 · OPTICAL GLASS', id: '03 / 06 · LIQUID GLASS' },
-          kicker: { en: 'TRANSLUCENT FINISHES', id: 'EFEK KACA OPTIKAL' },
-          titleHtml: { en: 'Frosted depth, <em>pomodoro</em> &amp; stats.', id: 'Kaca buram optik, <em>fokus</em> &amp; sistem.' },
+          meta: { en: '03 / 06 · TODAY & FOCUS', id: '03 / 06 · HARI INI & FOKUS' },
+          kicker: { en: 'POMODORO & TELEMETRY', id: 'FOKUS & TELEMETRI' },
+          titleHtml: { en: 'Focus clock, <em>CPU &amp; battery</em> at a glance.', id: 'Timer fokus, <em>CPU &amp; baterai</em> sekejap.' },
           desc: {
-            en: 'Layer Crystal, Frosted, or Smoked translucency behind an integrated Pomodoro focus clock, CPU/RAM metrics, and city weather.',
-            id: 'Pilih sentuhan Crystal, Frosted, atau Smoked Glass yang memadukan timer Pomodoro, status CPU/RAM, dan cuaca kota.'
+            en: 'Run 4-round Pomodoro sprints next to live CPU, RAM, and battery stats plus opt-in city weather inside Obsidian or Liquid Glass.',
+            id: 'Jalankan timer Pomodoro 4 ronde berdampingan dengan info CPU, RAM, baterai, dan cuaca kota pilihan di tema Obsidian atau Liquid Glass.'
           },
-          tags: { en: ['Crystal · Frosted · Smoked', '7 Surface Presets'], id: ['Crystal · Frosted · Smoked', '7 Tema Warna'] },
+          tags: { en: ['4-Round Pomodoro', 'CPU · RAM · Battery'], id: ['Pomodoro 4 Sesi', 'CPU · RAM · Baterai'] },
           glow: 'rgba(96, 165, 250, 0.18)'
         },
         {
-          meta: { en: '04 / 06 · LOCAL AI &amp; DECK', id: '04 / 06 · AI CLI &amp; DECK' },
-          kicker: { en: 'DEVELOPER WORKSPACE', id: 'MONITOR AGENT LOKAL' },
-          titleHtml: { en: 'Live CLI agents &amp; <em>LAN phone</em> deck.', id: 'Pantau agent AI &amp; <em>remote HP</em> LAN.' },
+          meta: { en: '04 / 06 · CALC & LIVE FX', id: '04 / 06 · KURS & CATATAN' },
+          kicker: { en: 'UTILITY WORKSPACE', id: 'UTILITAS HARIAN' },
+          titleHtml: { en: 'Live FX math, <em>notes</em> &amp; Web Popups.', id: 'Hitung kurs, <em>catatan</em> &amp; jendela web.' },
           desc: {
-            en: 'Automatically detects running Claude Code, Codex, Gemini CLI, OpenCode, Aider, or Hermes processes alongside a PC Deck phone remote.',
-            id: 'Mendeteksi proses aktif Claude Code, Codex, Gemini CLI, OpenCode, Aider, dan Hermes lengkap dengan remote PC Deck via LAN.'
+            en: 'Convert 12 live currencies, compute k/jt percentages (250k + 11%), translate timezones (UTC to WIB), save quick notes, or launch native Web Popups.',
+            id: 'Konversi 12 mata uang live, hitung singkatan k/jt + PPN 11%, ubah zona waktu, simpan catatan cepat, atau buka jendela Web Popups native.'
           },
-          tags: { en: ['6 CLI Agents Supported', 'Local Network Deck'], id: ['6 Agent CLI Lokal', 'Koneksi LAN Privat'] },
+          tags: { en: ['Live 12-Currency FX', 'Quick Note & Web Popups'], id: ['Kurs Live 12 Mata Uang', 'Quick Note & Popups'] },
           glow: 'rgba(216, 197, 160, 0.16)'
         },
         {
@@ -1920,21 +1919,21 @@ scoop install notchtiva</code></pre>
           kicker: { en: 'DAILY HORIZON', id: 'KURVA MATAHARI HARIAN' },
           titleHtml: { en: 'Daily prayer arc from <em>Subuh to Isya</em>.', id: 'Pantau kurva sholat <em>Subuh hingga Isya</em>.' },
           desc: {
-            en: 'Track remaining minutes along a live luminous solar arc tuned to your city, paired with a +250 ml hydration log.',
-            id: 'Lihat sisa waktu sholat berikutnya pada kurva matahari kota Anda, berdampingan dengan catatan minum harian +250 ml.'
+            en: 'Track remaining minutes along a live luminous solar arc tuned to your city, paired with a +250 ml hydration log and soft chime alerts.',
+            id: 'Lihat sisa waktu sholat berikutnya pada kurva matahari kota Anda, berdampingan dengan catatan minum +250 ml serta pengingat suara lembut.'
           },
           tags: { en: ['City Solar Arc', '+250 ml Hydration'], id: ['Jadwal Kota Akurat', 'Tracker Air Minum'] },
           glow: 'rgba(244, 166, 42, 0.18)'
         },
         {
-          meta: { en: '06 / 06 · HARDWARE CONTROLS', id: '06 / 06 · KONTROL CEPAT' },
-          kicker: { en: 'SYSTEM MIXER', id: 'SLIDER &amp; PINTASAN' },
-          titleHtml: { en: 'Sliders, global mic mute &amp; <em>Wi-Fi</em>.', id: 'Atur suara, kecerahan &amp; <em>mute mic</em>.' },
+          meta: { en: '06 / 06 · WIN32 CONTROLS', id: '06 / 06 · KONTROL WIN32' },
+          kicker: { en: 'SYSTEM MIXER', id: 'SLIDER & KEEP AWAKE' },
+          titleHtml: { en: 'Keep Awake, <em>sliders</em> &amp; instant toggles.', id: 'Keep Awake, <em>slider</em> &amp; kontrol cepat.' },
           desc: {
-            en: 'Adjust master volume, screen brightness, Wi-Fi, Bluetooth, Game Strip mode, and Ctrl+Alt+M mic mute without hunting tray menus.',
-            id: 'Ubah volume, brightness, Wi-Fi, Bluetooth, mode Game Strip, dan Ctrl+Alt+M mute mikrofon instan tanpa membuka Settings Windows.'
+            en: 'Prevent screen sleep via real Win32 Keep Awake, adjust master volume and brightness, mute audio, toggle Game Strip, or launch Wi-Fi &amp; Bluetooth.',
+            id: 'Cegah layar tidur lewat Win32 Keep Awake, atur suara dan kecerahan, bisukan audio, atur Game Strip, maupun buka Wi-Fi serta Bluetooth seketika.'
           },
-          tags: { en: ['Ctrl+Alt+M Mic Mute', 'Instant Toggles'], id: ['Pintasan Ctrl+Alt+M', 'Toggle Sistem Instan'] },
+          tags: { en: ['Win32 Keep Awake', 'Ctrl+Alt+M Mic Mute'], id: ['Win32 Keep Awake', 'Pintasan Ctrl+Alt+M'] },
           glow: 'rgba(99, 102, 241, 0.18)'
         }
       ];
@@ -2122,23 +2121,25 @@ scoop install notchtiva</code></pre>
       addEventListener('resize', updateStack);
       updateStack();
 
-      /* 7. Full 15-View Screenshot Archive + Lightbox */
+      /* 7. Full 17-View Screenshot Archive + Lightbox */
       const shots = [
-        { src: './screenshots/notchtiva-music.png', cat: 'media', t: { en: 'Music & Synced Lyrics', id: 'Pemutar Musik & Lirik' }, d: { en: 'Adaptive green artwork gradient, wavy progress bar, and line-highlighted LRCLIB lyrics.', id: 'Gradien sampul album otomatis, slider gelombang, dan lirik sinkron LRCLIB.' } },
-        { src: './screenshots/notchtiva-glass-widgets.png', cat: 'media', t: { en: 'Liquid Glass Widgets', id: 'Widget Liquid Glass' }, d: { en: 'Optical frosted translucency over live wallpapers with Pomodoro timer and opt-in city weather.', id: 'Efek kaca transparan di atas wallpaper bersama timer Pomodoro dan info cuaca.' } },
-        { src: './screenshots/notchtiva-idle-modes.png', cat: 'media', t: { en: 'Idle Capsule Modes', id: '3 Gaya Kapsul Diam' }, d: { en: 'Clock + optical iris lens, subtle blinking eye companion, and minimal standby status bar.', id: 'Jam dengan lensa iris, kapsul mata berkedip, dan bilah status ringkas.' } },
-        { src: './screenshots/notchtiva-nav-dock.png', cat: 'media', t: { en: 'Compact Bottom Dock', id: 'Dock Navigasi Bawah' }, d: { en: 'One-row icon bar for 1-click navigation between every panel without opening extra submenus.', id: 'Baris ikon ringkas untuk berpindah antar panel dalam satu klik.' } },
+        { src: './screenshots/notchtiva-music.png', cat: 'media', t: { en: 'Music & Synced Lyrics', id: 'Pemutar Musik & Lirik' }, d: { en: 'Adaptive album cover gradient, wavy progress bar, and line-highlighted LRCLIB lyrics.', id: 'Gradien sampul album adaptif, slider gelombang, dan lirik sinkron LRCLIB.' } },
+        { src: './screenshots/notchtiva-idle-clock.png', cat: 'media', t: { en: 'Idle: Optical Clock', id: 'Diam: Jam Optikal' }, d: { en: 'Clean standby clock capsule paired with an ambient camera-lens optical ring.', id: 'Kapsul jam siaga yang bersih dengan cincin optikal halus di tepi layar.' } },
+        { src: './screenshots/notchtiva-idle-capsule.png', cat: 'media', t: { en: 'Idle: Status Capsule', id: 'Diam: Kapsul Status' }, d: { en: 'Live emerald ring status indicator with current time waiting silently at screen top.', id: 'Indikator cincin status menyala bersama penunjuk waktu di posisi atas layar.' } },
+        { src: './screenshots/notchtiva-idle-eyes.png', cat: 'media', t: { en: 'Idle: Mascot Eyes', id: 'Diam: Mata Maskot' }, d: { en: 'Expressive subtle blinking eye companion resting quietly above every app window.', id: 'Sepasang mata maskot hidup yang menemani diam-diam di atas tiap jendela aplikasi.' } },
+        { src: './screenshots/notchtiva-idle-minimal.png', cat: 'media', t: { en: 'Idle: Minimal Bar', id: 'Diam: Bilah Minimal' }, d: { en: 'Ultra-thin unobtrusive top capsule pill until hovered or tapped to unlock.', id: 'Kapsul tipis super ringkas tanpa gangguan visual sebelum disentuh kursor.' } },
+        { src: './screenshots/notchtiva-glass-widgets.png', cat: 'daily', t: { en: 'Today & Focus', id: 'Hari Ini & Fokus' }, d: { en: '4-round Pomodoro timer, live CPU/RAM/battery readout, and opt-in city weather.', id: 'Timer Pomodoro 4 ronde, pantauan CPU/RAM/baterai, dan info cuaca kota.' } },
         { src: './screenshots/notchtiva-prayer.png', cat: 'daily', t: { en: 'Solar Prayer Horizon', id: 'Jadwal Sholat Kurva Surya' }, d: { en: 'Visual Subuh-to-Isya arc with live countdown for Jakarta and selectable cities.', id: 'Kurva waktu sholat Subuh hingga Isya lengkap dengan hitungan mundur kota Anda.' } },
         { src: './screenshots/notchtiva-water.png', cat: 'daily', t: { en: 'Hydration Tracker', id: 'Penghitung Minum Harian' }, d: { en: 'Log +250 ml drinks with undo support and view hourly distribution toward a 1.5 L goal.', id: 'Catat asupan +250 ml per jam beserta grafik target minum harian 1,5 L.' } },
-        { src: './screenshots/notchtiva-web-math.png', cat: 'daily', t: { en: 'Web Drawer & FX Math', id: 'Web Drawer & Kalkulator Kurs' }, d: { en: 'Pin quick sites like YT Music and run inline conversions such as 100 usd to idr= directly.', id: 'Pin situs harian dan hitung kurs mata uang seketika seperti 100 usd to idr=.' } },
-        { src: './screenshots/notchtiva-reminders.png', cat: 'daily', t: { en: 'Reminders & Alerts', id: 'Pengingat & Timer Cepat' }, d: { en: 'Set lightweight 15-minute focus reminders directly at the top edge.', id: 'Buat alarm atau timer singkat 15 menit langsung dari kapsul atas.' } },
-        { src: './screenshots/notchtiva-controls.png', cat: 'system', t: { en: 'Quick System Controls', id: 'Kontrol Cepat Sistem' }, d: { en: 'Adjust volume and brightness, toggle Wi-Fi, Bluetooth, Game Strip mode, or mute audio.', id: 'Atur volume, kecerahan, Wi-Fi, Bluetooth, Game Strip, dan bisukan audio seketika.' } },
-        { src: './screenshots/notchtiva-agents.png', cat: 'system', t: { en: 'Local AI Agents & PC Deck', id: 'Monitor Agent AI & PC Deck' }, d: { en: 'Monitors Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes and provides PC Deck LAN trigger.', id: 'Pantau agent CLI lokal (Claude, Codex, Gemini, OpenCode, Aider, Hermes) plus PC Deck LAN.' } },
-        { src: './screenshots/notchtiva-clipboard.png', cat: 'system', t: { en: 'Clipboard Vault', id: 'Brankas Clipboard Lokal' }, d: { en: 'Search, pin, and filter local copy history across Text, Links, Images, and Files.', id: 'Cari, sematkan, dan saring riwayat salinan lokal tanpa mengirim data ke cloud.' } },
-        { src: './screenshots/notchtiva-shelf.png', cat: 'system', t: { en: 'File Shelf & Send to Phone', id: 'Rak File & Kirim ke HP' }, d: { en: 'Drag files onto the island or launch the LAN QR bridge to exchange files with mobile.', id: 'Tarik file ke kapsul atau pindai QR LAN untuk berbagi berkas langsung ke HP.' } },
-        { src: './screenshots/notchtiva-launcher.png', cat: 'system', t: { en: 'Instant Launcher & Snip', id: 'Launcher, Snip & Eyedropper' }, d: { en: 'Screenshot, region snip, color eyedropper, and custom application/URL runner.', id: 'Ambil tangkapan layar, pipet warna (eyedropper), dan pintasan aplikasi cepat.' } },
+        { src: './screenshots/notchtiva-web-math.png', cat: 'daily', t: { en: 'Calc, Notes & Web Popups', id: 'Kalkulator Live FX & Catatan' }, d: { en: 'Live 12-currency FX rates, k/jt tax math, timezone converter, Quick Note, and native Web Popups.', id: 'Kurs 12 mata uang live, hitung singkatan k/jt + PPN 11%, zona waktu, Quick Note, dan Web Popups.' } },
+        { src: './screenshots/notchtiva-reminders.png', cat: 'daily', t: { en: 'Reminders & Alerts', id: 'Pengingat & Timer Cepat' }, d: { en: 'Set lightweight 15-minute focus timers with gentle soft chime alerts at screen top.', id: 'Pasang alarm atau pengingat cepat 15 menit lengkap dengan denting lembut di atas layar.' } },
+        { src: './screenshots/notchtiva-controls.png', cat: 'system', t: { en: 'Quick Controls & Keep Awake', id: 'Kontrol Cepat & Keep Awake' }, d: { en: 'Volume and brightness sliders, real Win32 Keep Awake, Mute Audio, Wi-Fi, Bluetooth, Night Light, and Game Strip.', id: 'Slider suara & layar, Win32 Keep Awake penahan tidur, Mute Audio, Wi-Fi, Bluetooth, Night Light, dan Game Strip.' } },
+        { src: './screenshots/notchtiva-clipboard.png', cat: 'system', t: { en: 'Clipboard Vault', id: 'Brankas Clipboard Lokal' }, d: { en: 'Search, pin, and filter local copy history with live image thumbnails across Text, Links, Images, and Files.', id: 'Cari, sematkan, dan saring riwayat salinan teks, tautan, file, serta pratinjau gambar lokal.' } },
+        { src: './screenshots/notchtiva-launcher.png', cat: 'system', t: { en: 'Launcher, Snip & Color Picker', id: 'Launcher, Snip & Pipet Warna' }, d: { en: 'Launch Snip Screen, Game Bar, 2-second delayed RGB Pick Color eyedropper, or custom commands.', id: 'Buka Snip Screen, Game Bar, pipet warna Pick Color tunda 2 detik, atau pintasan aplikasi kustom.' } },
         { src: './screenshots/notchtiva-calls.png', cat: 'system', t: { en: 'Calls & Global Mic Mute', id: 'Panggilan & Mute Mikrofon' }, d: { en: 'ON AIR live indicator, Ctrl+Alt+M global mic mute shortcut, and 587 Hz speaker check.', id: 'Indikator ON AIR mikrofon aktif, pintasan Ctrl+Alt+M, dan tes speaker 587 Hz.' } },
-        { src: './screenshots/notchtiva-settings.png', cat: 'media', t: { en: 'Appearance & Liquid Presets', id: 'Setelan Tema & Kaca Optikal' }, d: { en: 'Customize Obsidian, Graphite, Liquid Glass, Rose, Lavender, Peach, and Sakura surfaces.', id: 'Sesuaikan tema Obsidian, Graphite, Liquid Glass, Rose, Lavender, Peach, atau Sakura.' } }
+        { src: './screenshots/notchtiva-shelf.png', cat: 'system', t: { en: 'File Shelf & Send to Phone', id: 'Rak File & Kirim ke HP' }, d: { en: 'Drag files onto the island or launch the LAN QR bridge to exchange files with mobile.', id: 'Tarik file ke kapsul atau pindai QR LAN untuk berbagi berkas langsung ke HP.' } },
+        { src: './screenshots/notchtiva-agents.png', cat: 'system', t: { en: 'Local AI Agents & PC Deck', id: 'Monitor Agent AI & PC Deck' }, d: { en: 'Monitors Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes and provides PC Deck LAN trigger.', id: 'Pantau agent CLI lokal (Claude, Codex, Gemini, OpenCode, Aider, Hermes) plus PC Deck LAN.' } },
+        { src: './screenshots/notchtiva-settings.png', cat: 'media', t: { en: 'Appearance & Liquid Presets', id: 'Setelan Tema & Kaca Optikal' }, d: { en: 'Customize Capsule Pill, Liquid Glass, Top Notch, Obsidian, Graphite, Rose, Lavender, Peach, and Sakura surfaces.', id: 'Sesuaikan Capsule, Liquid Glass, Notch, serta 7 tema Obsidian hingga Sakura.' } }
       ];
 
       let galFilter = 'all';
@@ -2283,105 +2284,105 @@ scoop install notchtiva</code></pre>
       /* 9. Bilingual Dictionary (EN / ID) */
       const i18n = {
         en: {
-          navStage: 'Showcase', navSpecs: 'Specs', navViews: '15 Views', navLog: 'Changelog', navDl: 'Install',
-          heroBadge: 'v0.5.1 · Windows 11 & Linux · MIT Open Source',
+          navStage: 'Showcase', navSpecs: 'Specs', navViews: '17 Views', navLog: 'Changelog', navDl: 'Install',
+          heroBadge: 'v0.5.2 · Windows 11 & Linux · Source-Available',
           heroLine1: 'A quiet <em>horizon</em>', heroLine2: 'above every window.',
-          heroDesc: 'Synced LRCLIB lyrics, optical Liquid Glass widgets, solar prayer arc, clipboard vault, and QR phone shelf for Windows 11 and Linux.',
-          heroBtnWin: 'Download v0.5.1 (.exe)', heroBtnTour: 'Enter the scroll stage',
-          hsRam: 'Idle RAM', hsTick: 'Idle tick', hsLic: 'MIT, zero paywall',
+          heroDesc: 'Synced LRCLIB lyrics, live FX math & Quick Note, native Web Popups, Win32 Keep Awake, optical Liquid Glass, and QR phone shelf.',
+          heroBtnWin: 'Download v0.5.2 (.exe)', heroBtnTour: 'Enter the scroll stage',
+          hsRam: 'Idle RAM', hsTick: 'Idle tick', hsLic: 'Source-Available, zero paywall',
           scrollCue: 'Scroll into the island',
-          ch0Short: 'Idle', ch1Short: 'Music', ch2Short: 'Liquid Glass', ch3Short: 'AI & Deck', ch4Short: 'Prayer Arc', ch5Short: 'FX & Controls',
+          ch0Short: 'Idle', ch1Short: 'Music', ch2Short: 'Today & Focus', ch3Short: 'Calc & FX', ch4Short: 'Prayer Arc', ch5Short: 'Controls',
           manEyebrow: 'ARCHITECTURE & CRAFT',
           manCopy: 'Engineered in Rust and WebView2 so a <em>15.8 MB</em> background island feels weightless during hours of <em>music, code, and focus</em> without subscriptions or bloat.',
-          ac1: 'Signed-less Windows x64 NSIS setup', ac2: 'Idle RAM after v0.5.1 leak fix', ac3: 'Passive runtime loop tick', ac4: '100% open source, zero telemetry',
+          ac1: 'Signed-less Windows x64 NSIS setup', ac2: 'Idle RAM with bounded media cache', ac3: 'Passive runtime loop tick', ac4: 'Source-available, zero telemetry',
           stackEyebrow: 'THREE PILLARS',
           stackTitle: 'Every panel built for <em>daily speed</em>.',
           stackSub: 'Hover or tap once at the top edge of your screen to control tracks, copy snippets, mute your mic, or send files to your phone.',
           st1T: 'Synced lyrics inside an <em>adaptive card</em>.',
           st1D: 'Bridges native Windows SMTC and Linux MPRIS D-Bus sessions. Pulls real album gradients, animates a wavy progress scrubber, and streams LRCLIB synced lyrics.',
-          st1p1: 'Bounded album-art cache eliminates multi-hour lag (v0.5.1)',
-          st1p2: '10-tool bottom dock jumps straight between modules',
-          figMus: 'Synced LRCLIB Lyrics View', figDock: 'Unified Bottom Dock Bar',
-          st2T: 'Optical <em>Liquid Glass</em> &amp; instant toggles.',
-          st2D: 'Switch presets seamlessly between Solid Obsidian, Crystal, Frosted, or Smoked Glass alongside volume, brightness, Game Strip, Wi-Fi, Bluetooth, and global Ctrl+Alt+M mic mute.',
+          st1p1: 'Bounded album-art cache eliminates multi-hour lag',
+          st1p2: '4 crisp idle pill styles ready before you hover',
+          figMus: 'Synced LRCLIB Lyrics View', figDock: 'Optical Clock Idle Presence',
+          st2T: 'Focus widgets &amp; <em>Win32 Keep Awake</em>.',
+          st2D: 'Run Pomodoro sprints, watch CPU/RAM telemetry, drag brightness and volume, keep your screen awake via Win32 execution state, or mute audio and mic via Ctrl+Alt+M.',
           st2p1: 'Pomodoro focus clock + opt-in city weather',
-          st2p2: '7 curated themes unlocked with zero paywalls',
-          figGlass: 'Optical Liquid Glass Finish', figCtrl: 'Hardware Sliders & Toggles',
-          st3T: 'Local agents, <em>FX math</em>, &amp; LAN shelf.',
-          st3D: 'Track running AI coding CLIs, compute currency conversions inline (100 usd to idr=), search local clipboard history, and pair phones strictly over local Wi-Fi QR.',
-          st3p1: 'Monitors Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes',
-          st3p2: 'PC Deck LAN remote + Drag-and-drop File Shelf',
-          figAi: 'AI Agents & PC Deck', figClip: 'Filterable Clipboard Vault',
+          st2p2: 'Real Win32 Keep Awake display lock & AWAKE badge',
+          figGlass: 'Today & Focus Widget Card', figCtrl: 'Sliders, Keep Awake & Toggles',
+          st3T: 'Live <em>FX math</em>, notes &amp; native popups.',
+          st3D: 'Calculate tax percentages (250k + 11%), convert 12 live currencies and timezones, jot quick notes, open sites in native Tauri Web Popups, and search image thumbnails in Clipboard Vault.',
+          st3p1: '6h cached Live FX rates + persistent Quick Note tab',
+          st3p2: 'AI Agents monitor, LAN Phone Deck & File Shelf',
+          figAi: 'Calc & Live FX, Notes & Web Popups', figClip: 'Filterable Clipboard Vault',
           galEyebrow: 'COMPLETE ARCHIVE',
-          galTitle: 'All <em>15 real screens</em>, uncropped.',
+          galTitle: 'All <em>17 real screens</em>, uniformly framed.',
           galSub: 'Filter by workflow category or click any frame to inspect it in fullscreen clarity.',
-          fAll: 'All (15)', fMedia: 'Media & Glass', fDaily: 'Daily & Web', fSys: 'System & AI', galZoom: 'Fullscreen',
-          instEyebrow: 'OPEN-SOURCE DISTRIBUTION',
+          fAll: 'All (17)', fMedia: 'Media & Idle', fDaily: 'Daily & Calc', fSys: 'System & AI', galZoom: 'Fullscreen',
+          instEyebrow: 'SOURCE-AVAILABLE DISTRIBUTION',
           instTitle: 'Own your <em>horizon</em> today.',
-          instDesc: 'Lightweight 2.01 MiB Windows installer, direct Scoop CLI packaging, Linux .AppImage & .deb builds, and verifiable SHA-256 checksums.',
-          inWinBtn: 'Download Windows .exe (2.01 MiB)', linuxLink: 'All Release Assets >',
+          instDesc: 'Lightweight 2.02 MiB Windows installer, direct Scoop CLI packaging, Linux .AppImage & .deb builds, and verifiable SHA-256 checksums.',
+          inWinBtn: 'Download Windows .exe (2.02 MiB)', linuxLink: 'All Release Assets >',
           copyCmd: 'Copy Command', copySha: 'Copy SHA256',
           faqEyebrow: 'TRANSPARENCY', faqTitle: 'Plain <em>answers</em>.',
           fq1: 'Why does Windows SmartScreen prompt on first launch?',
-          fa1: 'Notchtiva is an independent free MIT open-source project without a paid commercial Authenticode certificate yet. Click "More info" then "Run anyway", or verify the SHA-256 digest against SHA256SUMS.txt above.',
-          fq2: 'Is the long-session music memory bug fixed in v0.5.1?',
-          fa2: 'Yes. Release v0.5.1 bounded album artwork caches and stopped cumulative SMTC/MPRIS polling snapshots, holding idle memory near 15.8 MB across multi-hour Spotify and YouTube Music listening.',
+          fa1: 'Notchtiva is an independent free Source-Available project without a paid commercial Authenticode certificate yet. Every line of Rust and TypeScript code is visible on GitHub before clicking "More info" then "Run anyway", or verify SHA256SUMS.txt above.',
+          fq2: 'What changed in v0.5.2 and is the music memory bug fixed?',
+          fa2: 'Release v0.5.2 builds on the bounded SMTC/MPRIS media caches (keeping idle RAM near 15.8 MB), adds Calc & Live FX, persistent Quick Note, native Web Popups, Win32 Keep Awake display lock, and a 2-second delayed color eyedropper.',
           fq3: 'Which platforms and media bridges work out of the box?',
           fa3: 'Windows 11 and Windows 10 (x64) via native Windows SMTC, plus Debian/Ubuntu (.deb) and Linux (.AppImage) via MPRIS D-Bus across both X11 and Wayland desktops.',
           fq4: 'What traffic leaves my machine?',
-          fa4: 'Zero analytics or account telemetry. Internet calls occur only when you request LRCLIB lyrics or city weather; Clipboard Vault and Send to Phone QR uploads remain strictly inside your local computer and Wi-Fi LAN.',
-          footCopy: '© 2026 Notchtiva · MIT License · Synced lyrics by LRCLIB',
+          fa4: 'Zero analytics or account telemetry. Internet calls occur only when you request LRCLIB lyrics, 6h FX rates, or city weather; Clipboard Vault, Quick Note, and Send to Phone QR uploads remain strictly inside your computer and Wi-Fi LAN.',
+          footCopy: '© 2026 Notchtiva · Source-Available License · Synced lyrics by LRCLIB',
           lbClose: 'Close (Esc)'
         },
         id: {
-          navStage: 'Showcase', navSpecs: 'Spesifikasi', navViews: '15 Tampilan', navLog: 'Changelog', navDl: 'Install',
-          heroBadge: 'v0.5.1 · Windows 11 & Linux · Open-Source MIT',
+          navStage: 'Showcase', navSpecs: 'Spesifikasi', navViews: '17 Tampilan', navLog: 'Changelog', navDl: 'Install',
+          heroBadge: 'v0.5.2 · Windows 11 & Linux · Source-Available',
           heroLine1: 'Satu <em>cakrawala</em> tenang', heroLine2: 'di atas tiap jendela.',
-          heroDesc: 'Lirik sinkron LRCLIB, widget kaca Liquid Glass, kurva sholat harian, riwayat clipboard, dan kirim file ke HP via QR untuk Windows 11 serta Linux.',
-          heroBtnWin: 'Unduh v0.5.1 (.exe)', heroBtnTour: 'Lihat animasi scroll',
-          hsRam: 'RAM saat diam', hsTick: 'Tick loop', hsLic: 'MIT tanpa langganan',
+          heroDesc: 'Lirik sinkron LRCLIB, kalkulator kurs Live FX & Quick Note, jendela Web Popups, Win32 Keep Awake, kaca Liquid Glass, dan kirim file ke HP via QR.',
+          heroBtnWin: 'Unduh v0.5.2 (.exe)', heroBtnTour: 'Lihat animasi scroll',
+          hsRam: 'RAM saat diam', hsTick: 'Tick loop', hsLic: 'Source-Available tanpa langganan',
           scrollCue: 'Scroll masuk ke island',
-          ch0Short: 'Diam', ch1Short: 'Musik', ch2Short: 'Liquid Glass', ch3Short: 'AI & Deck', ch4Short: 'Sholat', ch5Short: 'Kontrol',
+          ch0Short: 'Diam', ch1Short: 'Musik', ch2Short: 'Fokus', ch3Short: 'Kurs & Catatan', ch4Short: 'Sholat', ch5Short: 'Kontrol',
           manEyebrow: 'ARSITEKTUR RINGAN',
           manCopy: 'Dibangun di atas Rust dan WebView2 agar dynamic island <em>15.8 MB</em> tetap terasa sehalus sutra saat memutar <em>musik, ngoding, dan fokus</em> tanpa iklan atau bloat.',
-          ac1: 'Installer NSIS Windows x64 ringkas', ac2: 'RAM saat diam usai fix memori v0.5.1', ac3: 'Tick runtime pasif ultra hemat', ac4: '100% open-source, nol telemetri',
+          ac1: 'Installer NSIS Windows x64 ringkas', ac2: 'RAM diam dengan cache media terbatas', ac3: 'Tick runtime pasif ultra hemat', ac4: 'Source-available, nol telemetri',
           stackEyebrow: 'TIGA PILAR',
           stackTitle: 'Setiap panel siap untuk <em>kerja cepat</em>.',
           stackSub: 'Arahkan kursor atau klik kapsul atas layar untuk kendali lagu, salin riwayat, bisukan mikrofon, maupun kirim berkas via Wi-Fi lokal.',
           st1T: 'Lirik sinkron dalam <em>kartu adaptif</em>.',
           st1D: 'Terhubung langsung ke Windows SMTC serta Linux MPRIS D-Bus. Menarik warna sampul album asli, progress bar bergelombang, dan lirik sinkron LRCLIB.',
-          st1p1: 'Cache sampul lagu terbatas menghilangkan lag jangka panjang (v0.5.1)',
-          st1p2: 'Dock satu klik berpindah cepat ke 10 panel utilitas',
-          figMus: 'Tampilan Musik & Lirik LRCLIB', figDock: 'Dock Navigasi Satu Baris',
-          st2T: 'Efek kaca <em>Liquid Glass</em> &amp; kontrol cepat.',
-          st2D: 'Beralih mulus antara tema Obsidian solid hingga Crystal, Frosted, atau Smoked Glass berikut kontrol volume, brightness, Game Strip, Wi-Fi, Bluetooth, dan Ctrl+Alt+M.',
+          st1p1: 'Cache sampul lagu terbatas menghilangkan lag jangka panjang',
+          st1p2: '4 gaya kapsul diam siap pakai sebelum disentuh kursor',
+          figMus: 'Tampilan Musik & Lirik LRCLIB', figDock: 'Mode Diam Jam Optikal',
+          st2T: 'Widget fokus &amp; <em>Win32 Keep Awake</em>.',
+          st2D: 'Jalankan timer Pomodoro, pantau CPU/RAM/baterai, geser suara serta kecerahan layar, tahan layar tetap menyala lewat Win32 Keep Awake, atau mute mic Ctrl+Alt+M.',
           st2p1: 'Timer fokus Pomodoro + info cuaca kota pilihan',
-          st2p2: 'Semua 7 preset tampilan terbuka gratis selamanya',
-          figGlass: 'Preset Kaca Optikal Liquid Glass', figCtrl: 'Slider Suara & Kecerahan',
-          st3T: 'Pantau agent AI, <em>hitung kurs</em>, &amp; QR LAN.',
-          st3D: 'Deteksi otomatis CLI AI lokal yang berjalan, konversi kurs instan (100 usd to idr=), cari clipboard lokal, serta unggah berkas ke HP lewat QR LAN.',
-          st3p1: 'Mendukung Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes',
-          st3p2: 'Remote HP PC Deck + Rak File drag-and-drop',
-          figAi: 'Monitor Agent AI & PC Deck', figClip: 'Brankas Clipboard Lokal',
+          st2p2: 'Win32 Keep Awake asli dengan lencana AWAKE',
+          figGlass: 'Panel Hari Ini & Timer Fokus', figCtrl: 'Slider Suara, Keep Awake & Toggle',
+          st3T: 'Hitung <em>kurs live</em>, catatan &amp; popup web.',
+          st3D: 'Hitung persen PPN (250k + 11%), konversi 12 kurs mata uang & zona waktu, simpan Quick Note, buka situs lewat Web Popups native, dan cari gambar di Clipboard Vault.',
+          st3p1: 'Kurs Live FX cache 6 jam + papan catatan Quick Note',
+          st3p2: 'Monitor agent AI, Remote HP LAN & Rak File',
+          figAi: 'Calc Live FX, Catatan & Web Popups', figClip: 'Brankas Clipboard Lokal',
           galEyebrow: 'ARSIP LENGKAP',
-          galTitle: 'Semua <em>15 tampilan asli</em>, utuh tanpa crop.',
+          galTitle: 'Semua <em>17 tampilan asli</em>, rapi tanpa bergeser.',
           galSub: 'Saring berdasarkan kebutuhan atau klik gambar untuk melihat pratinjau ukuran penuh.',
-          fAll: 'Semua (15)', fMedia: 'Media & Kaca', fDaily: 'Harian & Web', fSys: 'Sistem & AI', galZoom: 'Layar Penuh',
+          fAll: 'Semua (17)', fMedia: 'Media & Diam', fDaily: 'Harian & Kurs', fSys: 'Sistem & AI', galZoom: 'Layar Penuh',
           instEyebrow: 'DISTRIBUSI TERBUKA',
           instTitle: 'Pasang <em>cakrawala</em> baru sekarang.',
-          instDesc: 'Installer Windows ringkas 2.01 MiB, paket Scoop CLI resmi, rilis Linux .AppImage & .deb, serta checksum SHA-256 terbuka.',
-          inWinBtn: 'Unduh Installer Windows (2.01 MiB)', linuxLink: 'Semua File Rilis >',
+          instDesc: 'Installer Windows ringkas 2.02 MiB, paket Scoop CLI resmi, rilis Linux .AppImage & .deb, serta checksum SHA-256 terbuka.',
+          inWinBtn: 'Unduh Installer Windows (2.02 MiB)', linuxLink: 'Semua File Rilis >',
           copyCmd: 'Salin Perintah', copySha: 'Salin SHA256',
           faqEyebrow: 'TRANSPARANSI', faqTitle: 'Jawaban <em>jujur</em>.',
           fq1: 'Mengapa Windows SmartScreen muncul saat pertama dibuka?',
-          fa1: 'Karena Notchtiva adalah proyek open-source MIT gratis tanpa sertifikat berbayar komersial. Klik "More info" lalu "Run anyway", atau verifikasi hash SHA-256 pada file SHA256SUMS.txt.',
-          fq2: 'Apakah bug memori menumpuk saat memutar musik lama sudah beres?',
-          fa2: 'Sudah. Versi 0.5.1 membatasi ukuran cache sampul album dan mencegah penumpukan event IPC SMTC/MPRIS sehingga RAM stabil di ~15.8 MB selama pemutaran berjam-jam.',
+          fa1: 'Karena Notchtiva proyek mandiri gratis tanpa sertifikat berbayar komersial. Seluruh kode Rust dan TypeScript terbuka untuk diaudit di GitHub sebelum menekan "More info" lalu "Run anyway", atau verifikasi SHA256SUMS.txt.',
+          fq2: 'Apa pembaruan v0.5.2 dan apakah bug memori musik sudah beres?',
+          fa2: 'Rilis v0.5.2 tetap memakai cache SMTC/MPRIS terbatas (~15.8 MB RAM), menambah Calc & Live FX, papan catatan Quick Note, Web Popups native, Win32 Keep Awake, dan pipet warna tunda 2 detik.',
           fq3: 'Platform dan pemutar musik apa saja yang didukung?',
           fa3: 'Windows 11 dan Windows 10 64-bit lewat Windows SMTC (Spotify, Apple Music, browser), serta Debian/Ubuntu (.deb) & .AppImage di Linux X11/Wayland lewat MPRIS.',
           fq4: 'Data apa saja yang keluar dari perangkat saya?',
-          fa4: 'Zero analitik maupun akun login. Koneksi internet hanya dipakai ketika Anda meminta lirik LRCLIB atau cuaca kota; riwayat clipboard dan QR Send to Phone tetap murni di jaringan Wi-Fi lokal Anda.',
-          footCopy: '© 2026 Notchtiva · Lisensi MIT · Lirik oleh LRCLIB',
+          fa4: 'Zero analitik maupun akun login. Internet hanya dipakai saat meminta lirik LRCLIB, kurs FX, atau cuaca kota; Clipboard Vault, Quick Note, dan QR Send to Phone tetap murni di komputer dan Wi-Fi lokal.',
+          footCopy: '© 2026 Notchtiva · Lisensi Source-Available · Lirik oleh LRCLIB',
           lbClose: 'Tutup (Esc)'
         }
       };

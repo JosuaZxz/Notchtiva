@@ -62,6 +62,34 @@ function todayDateKey(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function playSoftAlertChime(): void {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const t = ctx.currentTime;
+    [587.33, 880].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = t + idx * 0.14;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.055, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.36);
+    });
+    window.setTimeout(() => {
+      ctx.close().catch(() => {});
+    }, 800);
+  } catch {
+    // Ignore blocked audio contexts before user gesture.
+  }
+}
+
 function loadJson<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -196,8 +224,16 @@ export const App: React.FC = () => {
     brightness: null,
     wifiEnabled: null,
     bluetoothEnabled: null,
+    keepAwake: false,
     powerMode: 'Balanced',
-    capabilities: { brightness: false, wifi: false, bluetooth: false, colorPicker: false, snip: true },
+    capabilities: {
+      brightness: false,
+      wifi: false,
+      bluetooth: false,
+      colorPicker: false,
+      snip: true,
+      keepAwake: desktop,
+    },
   });
   const [stats, setStats] = useState<SystemStats>({
     cpuPercent: 0,
@@ -417,6 +453,7 @@ export const App: React.FC = () => {
       setFocusSecLeft((prev) => {
         if (prev <= 1) {
           setFocusRunning(false);
+          playSoftAlertChime();
           pushToast(`Focus round ${focusRound} complete`, '#F2A93B');
           return 0;
         }
@@ -433,6 +470,7 @@ export const App: React.FC = () => {
       const nowMs = Date.now();
       reminders.forEach((r) => {
         if (!r.done && r.dueAtMs <= nowMs && r.dueAtMs > nowMs - 5500) {
+          playSoftAlertChime();
           pushToast(`Reminder: ${r.title}`, '#F2A93B');
           setActiveTab('notifications');
           setExpanded(true);
@@ -753,6 +791,12 @@ export const App: React.FC = () => {
         onToggleRadio={async (kind) => {
           await bridge.toggleRadio(kind);
           setControls(await bridge.getControlsState());
+        }}
+        onToggleKeepAwake={async () => {
+          const next = !controls.keepAwake;
+          await bridge.setKeepAwake(next);
+          setControls(await bridge.getControlsState());
+          pushToast(next ? 'Keep Awake locked on' : 'Screen sleep timer restored', next ? '#F4A62A' : undefined);
         }}
         onAddSite={(name, url) =>
           setPinnedSites((prev) => [...prev, { id: `site_${Date.now()}`, name, url }])

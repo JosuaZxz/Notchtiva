@@ -72,6 +72,7 @@ export interface ControlsCapabilities {
   bluetooth: boolean;
   colorPicker: boolean;
   snip: boolean;
+  keepAwake: boolean;
 }
 
 export interface ControlsState {
@@ -80,6 +81,7 @@ export interface ControlsState {
   brightness: number | null;
   wifiEnabled: boolean | null;
   bluetoothEnabled: boolean | null;
+  keepAwake: boolean;
   powerMode: string;
   capabilities: ControlsCapabilities;
 }

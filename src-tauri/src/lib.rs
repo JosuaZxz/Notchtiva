@@ -190,6 +190,25 @@ async fn toggle_radio(kind: String) -> Result<bool, String> {
 }
 
 #[tauri::command]
+async fn set_keep_awake(state: State<'_, AppState>, enabled: bool) -> Result<bool, String> {
+    let ctrl_cache = state.cache.controls.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let active = platform::set_keep_awake(enabled)?;
+        if let Ok(mut c) = ctrl_cache.lock() {
+            c.keep_awake = active;
+            c.power_mode = if active {
+                "Awake Locked".to_string()
+            } else {
+                "Balanced".to_string()
+            };
+        }
+        Ok(active)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 fn get_system_stats(state: State<'_, AppState>) -> SystemStats {
     state.cache.stats.lock().map(|g| g.clone()).unwrap_or_default()
 }
@@ -459,6 +478,43 @@ fn close_settings_window(app: AppHandle) -> Result<(), String> {
     if let Some(win) = app.get_webview_window("settings") {
         let _ = win.close();
     }
+    Ok(())
+}
+
+#[tauri::command]
+async fn open_web_window(app: AppHandle, url: String, title: Option<String>) -> Result<(), String> {
+    let parsed = tauri::Url::parse(url.trim()).map_err(|e| format!("Invalid URL: {e}"))?;
+    let scheme = parsed.scheme();
+    if scheme != "http" && scheme != "https" {
+        return Err("Only http:// or https:// URLs are supported".to_string());
+    }
+    let win_title = title
+        .filter(|t| !t.trim().is_empty())
+        .unwrap_or_else(|| parsed.host_str().unwrap_or("Notchtiva Web").to_string());
+
+    if let Some(existing) = app.get_webview_window("web_drawer") {
+        let _ = existing.navigate(parsed);
+        let _ = existing.set_title(&win_title);
+        let _ = existing.show();
+        let _ = existing.set_focus();
+        return Ok(());
+    }
+
+    let win = tauri::WebviewWindowBuilder::new(
+        &app,
+        "web_drawer",
+        tauri::WebviewUrl::External(parsed),
+    )
+    .title(&win_title)
+    .inner_size(480.0, 640.0)
+    .min_inner_size(340.0, 420.0)
+    .decorations(true)
+    .resizable(true)
+    .always_on_top(true)
+    .center()
+    .build()
+    .map_err(|e| e.to_string())?;
+    let _ = win.set_focus();
     Ok(())
 }
 
@@ -941,6 +997,8 @@ pub fn run() {
             get_controls_state,
             set_brightness,
             toggle_radio,
+            set_keep_awake,
+            open_web_window,
             get_system_stats,
             get_clipboard_history,
             toggle_clipboard_pin,

@@ -9,6 +9,7 @@ interface Props {
   onToggleMute: () => void;
   onBrightness: (b: number) => void;
   onToggleRadio: (kind: 'wifi' | 'bluetooth' | 'night_light' | 'power') => void;
+  onToggleKeepAwake: () => void;
   onToggleGameStrip: () => void;
 }
 
@@ -20,6 +21,7 @@ export const ControlsPanel: React.FC<Props> = ({
   onToggleMute,
   onBrightness,
   onToggleRadio,
+  onToggleKeepAwake,
   onToggleGameStrip,
 }) => {
   const [notice, setNotice] = useState<string | null>(null);
@@ -60,10 +62,26 @@ export const ControlsPanel: React.FC<Props> = ({
         </label>
       </div>
 
-      <div className="controls-grid">
+      <div className="controls-grid controls-grid-v2">
+        <button
+          type="button"
+          className={`ctrl-tile ${controls.keepAwake ? 'active awake' : ''}`}
+          aria-pressed={controls.keepAwake}
+          onClick={() => {
+            onToggleKeepAwake();
+            setNotice(
+              controls.keepAwake
+                ? 'Screen sleep policy restored to system timer.'
+                : 'Keep Awake locked: display and PC will stay awake.',
+            );
+          }}
+        >
+          {controls.keepAwake ? 'Keep Awake: On' : 'Keep Awake'}
+        </button>
         <button
           type="button"
           className={`ctrl-tile ${controls.muted ? 'active' : ''}`}
+          aria-pressed={controls.muted}
           onClick={onToggleMute}
         >
           {controls.muted ? 'Unmute Audio' : 'Mute Audio'}
@@ -73,24 +91,35 @@ export const ControlsPanel: React.FC<Props> = ({
           className={`ctrl-tile ${controls.wifiEnabled ? 'active' : ''}`}
           onClick={() => {
             onToggleRadio('wifi');
-            if (!controls.capabilities.wifi) setNotice('Opened system Wi-Fi settings.');
+            if (!controls.capabilities.wifi) setNotice('Opened Windows Wi-Fi settings.');
           }}
         >
-          Wi-Fi
+          {controls.capabilities.wifi ? 'Wi-Fi' : 'Wi-Fi ↗'}
         </button>
         <button
           type="button"
           className={`ctrl-tile ${controls.bluetoothEnabled ? 'active' : ''}`}
           onClick={() => {
             onToggleRadio('bluetooth');
-            if (!controls.capabilities.bluetooth) setNotice('Opened system Bluetooth settings.');
+            if (!controls.capabilities.bluetooth) setNotice('Opened Windows Bluetooth settings.');
           }}
         >
-          Bluetooth
+          {controls.capabilities.bluetooth ? 'Bluetooth' : 'Bluetooth ↗'}
+        </button>
+        <button
+          type="button"
+          className="ctrl-tile"
+          onClick={() => {
+            onToggleRadio('night_light');
+            setNotice('Opened display Night Light settings.');
+          }}
+        >
+          Night Light ↗
         </button>
         <button
           type="button"
           className={`ctrl-tile ${gameStrip ? 'active' : ''}`}
+          aria-pressed={gameStrip}
           onClick={onToggleGameStrip}
         >
           Game Strip {gameStrip ? 'On' : 'Off'}
@@ -99,7 +128,7 @@ export const ControlsPanel: React.FC<Props> = ({
 
       {!controls.capabilities.brightness && (
         <p className="panel-hint">
-          Direct display brightness requires a laptop panel, DDC/CI monitor, or brightnessctl on Linux.
+          Direct brightness requires a laptop panel or DDC/CI external monitor.
         </p>
       )}
       {notice && <p className="panel-hint">{notice}</p>}

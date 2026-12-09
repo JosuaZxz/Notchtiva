@@ -339,12 +339,12 @@
       <a href="./" class="brand">
         <img src="./assets/notchtiva-logo.png" alt="Notchtiva logo">
         <span>Notchtiva</span>
-        <span class="brand-ver">v0.5.1</span>
+        <span class="brand-ver">v0.5.2</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="./#stage" data-i18n="navStage">Showcase</a>
         <a href="./#manifesto" data-i18n="navSpecs">Specs</a>
-        <a href="./#gallery" data-i18n="navViews">15 Views</a>
+        <a href="./#gallery" data-i18n="navViews">17 Views</a>
         <a href="./whats-new.html" class="active" data-i18n="navLog">Changelog</a>
       </nav>
       <div class="nav-right">
@@ -365,9 +365,21 @@
     </header>
 
     <section class="rel-list-wrap" aria-label="Version history">
-      <article class="rel-row" id="v051">
+      <article class="rel-row" id="v052">
         <div class="rel-meta">
           <span class="rel-tag" data-i18n="latestBadge">LATEST BUILD</span>
+          <h2>v0.5.2</h2>
+          <p class="rel-sub" data-i18n="r052sub">Live FX Math, Quick Note, Web Popups, Keep Awake &amp; Color Picker</p>
+        </div>
+        <ul class="rel-items">
+          <li data-i18n="r052a">Upgraded Math Drawer into Calc &amp; Live FX (12 live currencies, k/rb/jt shorthands, tax math like 250k + 11%, timezone conversion) plus persistent Quick Note scratchpad.</li>
+          <li data-i18n="r052b">Replaced iframe-blocked Web Drawer with native Tauri Web Popups (open_web_window) and added real Win32 Keep Awake display lock with compact AWAKE badge.</li>
+          <li data-i18n="r052c">Added 2-second delayed Pick Color RGB eyedropper with 5-swatch history beside Snip Screen and Game Bar, plus soft alert chimes for due reminders.</li>
+        </ul>
+      </article>
+
+      <article class="rel-row" id="v051">
+        <div class="rel-meta">
           <h2>v0.5.1</h2>
           <p class="rel-sub" data-i18n="r051sub">Windows 11 (.exe, Scoop, WinGet PR #500426) &amp; Linux</p>
         </div>
@@ -396,7 +408,7 @@
           <p class="rel-sub" data-i18n="r040sub">Notchtiva Rebrand, Prayer Horizon &amp; Daily Utilities</p>
         </div>
         <ul class="rel-items">
-          <li data-i18n="r040a">Rebranded cleanly to Notchtiva with custom transparent-background acoustic orb mark and MIT open-source repository.</li>
+          <li data-i18n="r040a">Rebranded cleanly to Notchtiva with custom transparent-background acoustic orb mark and Source-Available GitHub repository.</li>
           <li data-i18n="r040b">Added Solar Prayer Horizon Tracker (Subuh through Isya), +250 ml Hydration Counter with hourly bar chart, and Pomodoro focus timer.</li>
           <li data-i18n="r040c">Built Web Drawer with instant FX math (100 usd to idr=), filterable Clipboard Vault, Send-to-Phone LAN QR upload, and Ctrl+Alt+M mic mute.</li>
         </ul>
@@ -406,7 +418,7 @@
 
   <footer class="wrap">
     <div class="foot-in">
-      <div>© 2026 Notchtiva · MIT License · Synced lyrics by LRCLIB</div>
+      <div>© 2026 Notchtiva · Source-Available License · Synced lyrics by LRCLIB</div>
       <div class="foot-links">
         <a href="./" data-i18n="backHome">Home</a>
         <a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -419,10 +431,15 @@
     (function () {
       const i18n = {
         en: {
-          navStage: 'Showcase', navSpecs: 'Specs', navViews: '15 Views', navLog: 'Changelog', navDl: 'Install',
+          navStage: 'Showcase', navSpecs: 'Specs', navViews: '17 Views', navLog: 'Changelog', navDl: 'Install',
           eyebrow: 'RELEASE ARCHIVE', title: 'Release <em>changelog</em>.',
           lede: 'Real fixes and panel additions shipped in each Notchtiva build.',
-          latestBadge: 'LATEST BUILD', r051sub: 'Windows 11 (.exe, Scoop, WinGet PR #500426) & Linux',
+          latestBadge: 'LATEST BUILD',
+          r052sub: 'Live FX Math, Quick Note, Web Popups, Keep Awake & Color Picker',
+          r052a: 'Upgraded Math Drawer into Calc & Live FX (12 live currencies, k/rb/jt shorthands, tax math like 250k + 11%, timezone conversion) plus persistent Quick Note scratchpad.',
+          r052b: 'Replaced iframe-blocked Web Drawer with native Tauri Web Popups (open_web_window) and added real Win32 Keep Awake display lock with compact AWAKE badge.',
+          r052c: 'Added 2-second delayed Pick Color RGB eyedropper with 5-swatch history beside Snip Screen and Game Bar, plus soft alert chimes for due reminders.',
+          r051sub: 'Windows 11 (.exe, Scoop, WinGet PR #500426) & Linux',
           r051a: 'Eliminated multi-hour music memory and polling buildup by bounding album art caches and snapshot IPC emissions across SMTC and MPRIS.',
           r051b: 'Added direct Scoop bucket packaging (bucket/notchtiva.json) and submitted WinGet v0.5.1 manifests (#500426, CLA approved).',
           r051c: 'Maintained lightweight runtime profile around 15.8 MB idle RAM and 22.5 us idle loop tick.',
@@ -431,16 +448,21 @@
           r050b: 'Introduced unified compact bottom dock bar for instant 1-click navigation between all 10 island tools.',
           r050c: 'Added local AI coding agents detector (Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes) plus LAN PC Deck mobile remote trigger.',
           r040sub: 'Notchtiva Rebrand, Prayer Horizon & Daily Utilities',
-          r040a: 'Rebranded cleanly to Notchtiva with custom transparent-background acoustic orb mark and MIT open-source repository.',
+          r040a: 'Rebranded cleanly to Notchtiva with custom transparent-background acoustic orb mark and Source-Available GitHub repository.',
           r040b: 'Added Solar Prayer Horizon Tracker (Subuh through Isya), +250 ml Hydration Counter with hourly bar chart, and Pomodoro focus timer.',
           r040c: 'Built Web Drawer with instant FX math (100 usd to idr=), filterable Clipboard Vault, Send-to-Phone LAN QR upload, and Ctrl+Alt+M mic mute.',
           backHome: 'Home'
         },
         id: {
-          navStage: 'Showcase', navSpecs: 'Spesifikasi', navViews: '15 Tampilan', navLog: 'Changelog', navDl: 'Install',
+          navStage: 'Showcase', navSpecs: 'Spesifikasi', navViews: '17 Tampilan', navLog: 'Changelog', navDl: 'Install',
           eyebrow: 'ARSIP RILIS', title: 'Catatan <em>rilis</em>.',
           lede: 'Perbaikan dan panel nyata di setiap versi Notchtiva.',
-          latestBadge: 'RILIS TERBARU', r051sub: 'Windows 11 (.exe, Scoop, WinGet PR #500426) & Linux',
+          latestBadge: 'RILIS TERBARU',
+          r052sub: 'Live FX, Catatan Cepat, Web Popups, Keep Awake & Pipet Warna',
+          r052a: 'Meningkatkan Kalkulator menjadi Calc & Live FX (12 kurs aktif, singkatan k/rb/jt, hitung PPN 250k + 11%, konversi zona waktu) plus papan tulis Quick Note.',
+          r052b: 'Mengganti Web Drawer berbasis iframe dengan jendela native Web Popups agar tidak diblokir situs, serta menghadirkan Win32 Keep Awake penahan layar tidur.',
+          r052c: 'Menambah pipet warna Pick Color tunda 2 detik dengan riwayat 5 swatch di samping Snip Screen dan Game Bar, plus suara lonceng lembut saat timer/pengingat habis.',
+          r051sub: 'Windows 11 (.exe, Scoop, WinGet PR #500426) & Linux',
           r051a: 'Menghilangkan penumpukan memori saat memutar musik lama dengan membatasi cache sampul lagu serta frekuensi snapshot IPC di SMTC dan MPRIS.',
           r051b: 'Menambahkan manifest Scoop bucket (bucket/notchtiva.json) serta mendaftarkan paket WinGet v0.5.1 (#500426, CLA disetujui).',
           r051c: 'Menjaga penggunaan daya ringan di kisaran 15.8 MB RAM saat diam dan 22.5 us tick loop.',
@@ -449,7 +471,7 @@
           r050b: 'Menyematkan dock satu baris di bagian bawah kapsul untuk berpindah antar 10 utilitas cukup sekali klik.',
           r050c: 'Menambahkan pendeteksi agent CLI lokal (Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes) plus kontrol PC Deck via LAN.',
           r040sub: 'Rebrand Notchtiva, Jadwal Sholat & Utilitas Harian',
-          r040a: 'Rebrand bersih ke Notchtiva dengan ikon orisinal latar transparan dan repositori terbuka MIT.',
+          r040a: 'Rebrand bersih ke Notchtiva dengan ikon orisinal latar transparan dan repositori publik Source-Available.',
           r040b: 'Menghadirkan pelacak jadwal sholat kurva matahari (Subuh hingga Isya), penghitung minum +250 ml per jam, dan timer Pomodoro.',
           r040c: 'Menambahkan Web Drawer dengan kalkulator kurs (100 usd to idr=), Clipboard Vault, unggah file lewat QR ke HP, dan pintasan mic Ctrl+Alt+M.',
           backHome: 'Beranda'

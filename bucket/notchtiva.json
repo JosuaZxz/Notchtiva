@@ -1,5 +1,5 @@
 {
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Top-edge Dynamic Island and optical Liquid Glass overlay for Windows 11/10.",
   "homepage": "https://github.com/JosuaZxz/Notchtiva",
   "license": {
@@ -8,8 +8,8 @@
   },
   "architecture": {
     "64bit": {
-      "url": "https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.1/Notchtiva_0.5.1_x64-setup.exe#/dl.7z",
-      "hash": "542ad76f73eac2bac2f0ae425a416bac96756849c91a15d8e7952fbd8cc26f51",
+      "url": "https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe#/dl.7z",
+      "hash": "69828bdee19d35f418f07002de518a8268f6734e67093c2def0282aacad2a041",
       "pre_install": "Remove-Item \"$dir\\`$PLUGINSDIR\" -Recurse -Force -ErrorAction SilentlyContinue"
     }
   },

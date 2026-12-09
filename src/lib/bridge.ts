@@ -64,6 +64,7 @@ const previewStore = {
   brightness: 82 as number | null,
   wifi: true,
   bluetooth: true,
+  keepAwake: false,
   clipboard: [] as ClipboardEntry[],
   shelf: [] as ShelfFile[],
   lanRunning: false,
@@ -185,17 +186,35 @@ export const bridge = {
         brightness: previewStore.brightness,
         wifiEnabled: previewStore.wifi,
         bluetoothEnabled: previewStore.bluetooth,
-        powerMode: 'Balanced',
+        keepAwake: previewStore.keepAwake,
+        powerMode: previewStore.keepAwake ? 'Awake Locked' : 'Balanced',
         capabilities: {
           brightness: true,
           wifi: true,
           bluetooth: true,
           colorPicker: true,
           snip: true,
+          keepAwake: true,
         },
       };
     }
     return invoke<ControlsState>('get_controls_state');
+  },
+
+  async setKeepAwake(enabled: boolean): Promise<boolean> {
+    if (!isTauriRuntime()) {
+      previewStore.keepAwake = enabled;
+      return enabled;
+    }
+    return invoke<boolean>('set_keep_awake', { enabled });
+  },
+
+  async openWebWindow(url: string, title?: string): Promise<void> {
+    if (!isTauriRuntime()) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    await invoke('open_web_window', { url, title: title ?? null });
   },
 
   async setBrightness(percent: number): Promise<void> {

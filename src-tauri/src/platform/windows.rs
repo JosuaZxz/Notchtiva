@@ -48,7 +48,10 @@ use windows::Win32::System::Com::{
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
 };
-use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+use windows::Win32::System::Power::{
+    GetSystemPowerStatus, SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED,
+    ES_SYSTEM_REQUIRED, SYSTEM_POWER_STATUS,
+};
 use windows::Win32::System::ProcessStatus::EmptyWorkingSet;
 use windows::Win32::System::Registry::{
     RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegOpenKeyExW, RegQueryValueExW,
@@ -1147,15 +1150,52 @@ pub fn get_controls_state() -> ControlsState {
         brightness,
         wifi_enabled: None,
         bluetooth_enabled: None,
-        power_mode: "Balanced".to_string(),
+        keep_awake: is_keep_awake_active(),
+        power_mode: if is_keep_awake_active() {
+            "Awake Locked".to_string()
+        } else {
+            "Balanced".to_string()
+        },
         capabilities: ControlsCapabilities {
             brightness: brightness.is_some(),
             wifi: false,
             bluetooth: false,
             color_picker: true,
             snip: true,
+            keep_awake: true,
         },
     }
+}
+
+static KEEP_AWAKE_ACTIVE: AtomicBool = AtomicBool::new(false);
+static KEEP_AWAKE_TX: OnceLock<std::sync::mpsc::Sender<bool>> = OnceLock::new();
+
+pub fn is_keep_awake_active() -> bool {
+    KEEP_AWAKE_ACTIVE.load(Ordering::Relaxed)
+}
+
+pub fn set_keep_awake(enabled: bool) -> Result<bool, String> {
+    let tx = KEEP_AWAKE_TX.get_or_init(|| {
+        let (sender, rx) = std::sync::mpsc::channel::<bool>();
+        // SetThreadExecutionState applies per thread, so keep one dedicated power-state thread alive.
+        let _ = std::thread::Builder::new()
+            .name("notchtiva-keep-awake".into())
+            .spawn(move || unsafe {
+                while let Ok(next) = rx.recv() {
+                    let flags = if next {
+                        ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED
+                    } else {
+                        ES_CONTINUOUS
+                    };
+                    let prev = SetThreadExecutionState(flags);
+                    KEEP_AWAKE_ACTIVE.store(next && prev.0 != 0, Ordering::Relaxed);
+                }
+            });
+        sender
+    });
+    tx.send(enabled).map_err(|e| e.to_string())?;
+    KEEP_AWAKE_ACTIVE.store(enabled, Ordering::Relaxed);
+    Ok(enabled)
 }
 
 const IOCTL_VIDEO_QUERY_DISPLAY_BRIGHTNESS: u32 = 0x0023_0498;

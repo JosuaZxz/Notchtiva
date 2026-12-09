@@ -315,21 +315,39 @@ pub fn get_controls_state() -> ControlsState {
         .filter(|o| o.status.success())
         .map(|o| !String::from_utf8_lossy(&o.stdout).contains("Soft blocked: yes"));
 
+    let keep_awake = is_keep_awake_active();
     ControlsState {
         volume: audio.master_volume,
         muted: audio.master_muted,
         brightness,
         wifi_enabled,
         bluetooth_enabled,
-        power_mode: "Balanced".to_string(),
+        keep_awake,
+        power_mode: if keep_awake {
+            "Awake Locked".to_string()
+        } else {
+            "Balanced".to_string()
+        },
         capabilities: ControlsCapabilities {
             brightness: brightness.is_some(),
             wifi: wifi_enabled.is_some(),
             bluetooth: bluetooth_enabled.is_some(),
             color_picker: false,
             snip: true,
+            keep_awake: false,
         },
     }
+}
+
+static KEEP_AWAKE_LINUX: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn is_keep_awake_active() -> bool {
+    KEEP_AWAKE_LINUX.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+pub fn set_keep_awake(enabled: bool) -> Result<bool, String> {
+    KEEP_AWAKE_LINUX.store(enabled, std::sync::atomic::Ordering::Relaxed);
+    Ok(enabled)
 }
 
 fn read_linux_brightness() -> Option<u8> {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AppShortcut } from '../../types';
 import { bridge } from '../../lib/bridge';
 
@@ -8,13 +8,31 @@ interface Props {
   onRemoveShortcut: (id: string) => void;
 }
 
+function hexToRgbLabel(hex: string): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return hex;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 export const LauncherPanel: React.FC<Props> = ({ shortcuts, onAddShortcut, onRemoveShortcut }) => {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [pickedHex, setPickedHex] = useState<string | null>(null);
+  const [swatchHistory, setSwatchHistory] = useState<string[]>([]);
+  const [pickerCountdown, setPickerCountdown] = useState<number | null>(null);
+  const timerRef = useRef<number | null>(null);
 
-  const runCapture = async (mode: 'screenshot' | 'snip' | 'record') => {
+  useEffect(() => {
+    return () => {
+      if (timerRef.current != null) window.clearInterval(timerRef.current);
+    };
+  }, []);
+
+  const runCapture = async (mode: 'snip' | 'record') => {
     try {
       const msg = await bridge.triggerCapture(mode);
       setFeedback(msg);
@@ -23,36 +41,89 @@ export const LauncherPanel: React.FC<Props> = ({ shortcuts, onAddShortcut, onRem
     }
   };
 
-  const runColorPicker = async () => {
-    try {
-      const hex = await bridge.pickColorAtCursor();
-      if (hex.startsWith('#')) setPickedHex(hex);
-      setFeedback(`Sampled ${hex}`);
-    } catch (e) {
-      setFeedback(String(e));
+  const startDelayedColorPicker = () => {
+    if (pickerCountdown != null) {
+      if (timerRef.current != null) window.clearInterval(timerRef.current);
+      timerRef.current = null;
+      setPickerCountdown(null);
+      setFeedback('Color sampling cancelled');
+      return;
     }
+
+    setPickerCountdown(2);
+    setFeedback('Point your cursor at any color on screen...');
+    let left = 2;
+    timerRef.current = window.setInterval(async () => {
+      left -= 1;
+      if (left > 0) {
+        setPickerCountdown(left);
+        return;
+      }
+      if (timerRef.current != null) window.clearInterval(timerRef.current);
+      timerRef.current = null;
+      setPickerCountdown(null);
+      try {
+        const hex = await bridge.pickColorAtCursor();
+        if (hex.startsWith('#')) {
+          setPickedHex(hex);
+          setSwatchHistory((prev) => [hex, ...prev.filter((h) => h !== hex)].slice(0, 5));
+          setFeedback(`Copied ${hex} (${hexToRgbLabel(hex)})`);
+        } else {
+          setFeedback(hex);
+        }
+      } catch (e) {
+        setFeedback(String(e));
+      }
+    }, 950);
   };
 
   return (
     <div className="panel-stack">
       <div className="capture-row">
-        <button type="button" className="capture-btn" onClick={() => runCapture('screenshot')}>
-          Screenshot
-        </button>
         <button type="button" className="capture-btn" onClick={() => runCapture('snip')}>
-          Snip
+          Snip Screen
         </button>
-        <button type="button" className="capture-btn" onClick={runColorPicker}>
-          {pickedHex ? (
+        <button type="button" className="capture-btn" onClick={() => runCapture('record')}>
+          Game Bar
+        </button>
+        <button
+          type="button"
+          className={`capture-btn ${pickerCountdown != null ? 'picking' : ''}`}
+          onClick={startDelayedColorPicker}
+          title="Gives a 2-second countdown so you can point anywhere before sampling pixel HEX"
+        >
+          {pickerCountdown != null ? (
+            `Point (${pickerCountdown}s)...`
+          ) : pickedHex ? (
             <span className="hex-inline">
               <span className="swatch-dot" style={{ background: pickedHex }} />
               {pickedHex}
             </span>
           ) : (
-            'Eyedropper'
+            'Pick Color (2s)'
           )}
         </button>
       </div>
+
+      {swatchHistory.length > 0 && (
+        <div className="swatch-history-row" aria-label="Recent sampled colors">
+          {swatchHistory.map((hex) => (
+            <button
+              key={hex}
+              type="button"
+              className="swatch-pill"
+              onClick={() => {
+                if (navigator.clipboard?.writeText) navigator.clipboard.writeText(hex).catch(() => {});
+                setFeedback(`Copied ${hex}`);
+              }}
+              title={`Copy ${hex}`}
+            >
+              <span className="swatch-dot" style={{ background: hex }} />
+              <span>{hex}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="site-grid">
         {shortcuts.slice(0, 6).map((sc) => (

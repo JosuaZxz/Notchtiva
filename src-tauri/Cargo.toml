@@ -1,6 +1,6 @@
 [package]
 name = "notchtiva"
-version = "0.5.1"
+version = "0.5.2"
 description = "Floating Dynamic Pill and Liquid Glass desktop overlay for Windows 11 and Linux"
 authors = ["JosuaZxz"]
 edition = "2021"
