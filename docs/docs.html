@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notchtiva Docs | Complete Architecture, Modules &amp; Reference</title>
+  <meta name="description" content="Complete technical guide and user reference for Notchtiva on Windows 10/11 and Linux (X11/Wayland). Modules, shortcuts, Calc/FX syntax, SmartScreen, and privacy." />
+  <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js');
+  </script>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --bg-alt: #111114;
+      --surface: #17171b;
+      --surface-2: #202026;
+      --bezel: #0d0d10;
+      --ink-1: #f5f5f4;
+      --ink-2: #a8a8b2;
+      --ink-3: #8c8c96;
+      --btn-bg: #ffffff;
+      --btn-ink: #0f0f12;
+      --accent: #e89b3c;
+      --ok: #34d399;
+      --radius-lg: 18px;
+      --f-display: 'Newsreader', Georgia, serif;
+      --f-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --max-w: 1220px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink-1);
+      overflow-x: clip;
+      scroll-padding-top: 96px;
+    }
+
+    body {
+      font-family: var(--f-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      background-color: var(--bg);
+      color: var(--ink-1);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    code, pre, kbd {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: none;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink-1);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 80;
+      background-color: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    /* Progressive Flush-to-Pill Navbar */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 0;
+      pointer-events: none;
+      transition: padding 0.45s var(--ease-expo);
+    }
+
+    .nav-pill {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 100%;
+      margin-inline: auto;
+      height: 76px;
+      padding: 0 max(1.5rem, calc((100vw - var(--max-w)) / 2));
+      border-radius: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+      background: rgba(10, 10, 12, 0.01);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+      box-shadow: none;
+      transition: max-width 0.45s var(--ease-expo), height 0.4s var(--ease-expo), padding 0.45s var(--ease-expo), border-radius 0.45s var(--ease-expo), background-color 0.4s ease-out, box-shadow 0.4s ease-out;
+    }
+
+    .nav-pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.16) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      transition: opacity 0.35s ease-out;
+    }
+
+    .site-header.is-scrolled {
+      padding: 14px 1.25rem 0;
+    }
+
+    .site-header.is-scrolled .nav-pill {
+      max-width: var(--max-w);
+      height: 58px;
+      padding: 0 10px 0 18px;
+      border-radius: 999px;
+      background: rgba(18, 18, 22, 0.78);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .site-header.is-scrolled .nav-pill::before {
+      opacity: 1;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: start;
+      min-height: 44px;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #dcdcd8 100%);
+      color: var(--btn-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      padding: 8px 4px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.2s ease-out;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.is-current {
+      color: var(--ink-1);
+    }
+
+    .nav-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      align-items: center;
+      background-color: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .lang-btn {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: var(--ink-1);
+    }
+
+    .btn-chrome {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--btn-ink);
+      background: linear-gradient(180deg, #ffffff 0%, #ebebea 60%, #dadad7 100%);
+      white-space: nowrap;
+      transition: transform 0.25s var(--ease-expo);
+    }
+
+    .btn-chrome:hover {
+      transform: translateY(-2px);
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.08);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 82px;
+      left: 1.25rem;
+      right: 1.25rem;
+      z-index: 48;
+      background-color: rgba(18, 18, 22, 0.96);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .mobile-drawer.is-open {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .mobile-drawer a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 0.85rem;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    /* Docs Shell Layout */
+    .docs-shell {
+      width: min(100% - 2.5rem, var(--max-w));
+      margin-inline: auto;
+      padding: 6.5rem 0 5rem;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: clamp(2rem, 4vw, 3.75rem);
+      align-items: start;
+    }
+
+    .docs-sidebar {
+      position: sticky;
+      top: 96px;
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background-color: var(--surface);
+      border-radius: 12px;
+      padding: 0 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--ink-1);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-3);
+    }
+
+    .search-kbd {
+      font-size: 12px;
+      color: var(--ink-3);
+      background-color: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .toc-nav {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .toc-group-label {
+      margin-top: 0.75rem;
+      margin-bottom: 0.25rem;
+      padding-inline: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .toc-link {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--ink-2);
+      transition: background-color 0.18s ease-out, color 0.18s ease-out;
+    }
+
+    .toc-link:hover {
+      background-color: var(--surface);
+      color: var(--ink-1);
+    }
+
+    .toc-link.is-active {
+      background-color: var(--surface-2);
+      color: var(--ink-1);
+      font-weight: 600;
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    .search-empty {
+      padding: 1rem;
+      border-radius: 12px;
+      background-color: var(--surface);
+      color: var(--ink-2);
+      font-size: 14px;
+    }
+
+    /* Main Content Canvas */
+    .docs-main {
+      display: grid;
+      gap: 2.5rem;
+      min-width: 0;
+    }
+
+    .docs-hero {
+      padding-bottom: 1.5rem;
+    }
+
+    .docs-title {
+      font-family: var(--f-display);
+      font-size: clamp(2.4rem, 5vw, 3.9rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+    }
+
+    .docs-lead {
+      margin-top: 0.9rem;
+      font-size: 17px;
+      color: var(--ink-2);
+      max-width: 60ch;
+    }
+
+    .docs-meta-pills {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .meta-pill {
+      font-size: 13px;
+      color: var(--ink-2);
+      background-color: var(--surface);
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .meta-pill strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .doc-section {
+      background-color: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      display: grid;
+      gap: 1.15rem;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .doc-kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .doc-h2 {
+      font-family: var(--f-display);
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      font-weight: 400;
+      line-height: 1.12;
+      color: var(--ink-1);
+    }
+
+    .doc-h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-1);
+      margin-top: 0.45rem;
+    }
+
+    .doc-p {
+      font-size: 15px;
+      color: var(--ink-2);
+      line-height: 1.7;
+    }
+
+    .doc-list {
+      list-style: disc;
+      padding-left: 1.35rem;
+      display: grid;
+      gap: 0.55rem;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    .doc-list strong {
+      color: var(--ink-1);
+    }
+
+    .doc-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      background-color: var(--bezel);
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .doc-table th {
+      padding: 0.85rem 1rem;
+      color: var(--ink-1);
+      font-weight: 600;
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .doc-table td {
+      padding: 0.8rem 1rem;
+      color: var(--ink-2);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top;
+    }
+
+    .doc-table code {
+      background-color: var(--surface-2);
+      color: var(--ink-1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .code-snippet {
+      background-color: var(--bezel);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .code-snippet pre {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-1);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .copy-mini {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background-color: var(--surface-2);
+      color: var(--ink-1);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.2s ease-out;
+    }
+
+    .copy-mini:hover {
+      background-color: #32323c;
+    }
+
+    .copy-msg {
+      font-size: 13px;
+      color: var(--ok);
+    }
+
+    .callout {
+      background-color: rgba(232, 155, 60, 0.09);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 1rem 1.15rem;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .callout strong {
+      color: var(--ink-1);
+    }
+
+    .mobile-toc-wrap {
+      display: none;
+    }
+
+    .site-footer {
+      background-color: var(--bg-alt);
+      padding: 2rem 0;
+    }
+
+    .footer-inner {
+      width: min(100% - 2.5rem, var(--max-w));
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .nav-pill {
+        grid-template-columns: auto auto;
+        justify-content: space-between;
+        padding: 0 1.25rem;
+      }
+
+      .site-header.is-scrolled .nav-pill {
+        padding: 0 10px 0 14px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .docs-shell {
+        grid-template-columns: 1fr;
+        padding-top: 6rem;
+      }
+
+      .docs-sidebar {
+        position: static;
+      }
+
+      .toc-nav {
+        display: none;
+      }
+
+      .mobile-toc-wrap {
+        display: block;
+      }
+
+      .mobile-toc-select {
+        width: 100%;
+        min-height: 46px;
+        border-radius: 12px;
+        border: 0;
+        background-color: var(--surface);
+        color: var(--ink-1);
+        padding: 0 14px;
+        font-family: inherit;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-cta-desktop {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="nav-pill">
+      <a class="brand" href="./index.html" aria-label="Notchtiva home">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-name">Notchtiva</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html" data-i18n="nav_home">Showcase</a>
+        <a href="./index.html#views" data-i18n="nav_views">Views</a>
+        <a href="./docs.html" class="is-current" data-i18n="nav_docs">Docs</a>
+        <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-group" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
+        </div>
+        <a class="btn-chrome nav-cta-desktop" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Download v0.5.2</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <a href="./index.html" data-i18n="nav_home">Showcase</a>
+    <a href="./docs.html" data-i18n="nav_docs">Docs</a>
+    <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
+    <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Download v0.5.2</a>
+  </nav>
+
+  <div class="docs-shell">
+    <aside class="docs-sidebar" aria-label="Documentation index">
+      <div class="search-box">
+        <label for="docSearch" class="sr-only">Filter documentation sections</label>
+        <input type="search" id="docSearch" class="search-input" placeholder="Filter topics (fx, hotkeys, smartscreen)..." data-i18n-placeholder="search_ph" />
+        <span class="search-kbd" aria-hidden="true">/</span>
+      </div>
+
+      <div class="mobile-toc-wrap">
+        <label for="mobileToc" class="sr-only">Jump to section</label>
+        <select id="mobileToc" class="mobile-toc-select">
+          <option value="#overview">Overview &amp; Architecture</option>
+          <option value="#ergonomics">Ergonomics &amp; Shortcuts</option>
+          <option value="#glass">Optical Liquid Glass &amp; Themes</option>
+          <option value="#media">Media &amp; LRCLIB Lyrics</option>
+          <option value="#calc">Calc, Live FX &amp; Quick Note</option>
+          <option value="#daily">Prayer, Focus &amp; Hydration</option>
+          <option value="#controls">Controls, Clipboard &amp; LAN Deck</option>
+          <option value="#agents">AI Agents Watcher</option>
+          <option value="#install">Install, SmartScreen &amp; Uninstall</option>
+          <option value="#privacy">Privacy, Storage &amp; License</option>
+        </select>
+      </div>
+
+      <nav class="toc-nav" id="tocNav">
+        <div class="toc-group-label" data-i18n="grp_core">Foundations</div>
+        <a href="#overview" class="toc-link is-active" data-i18n="toc_overview">Overview &amp; Architecture</a>
+        <a href="#ergonomics" class="toc-link" data-i18n="toc_ergonomics">Ergonomics &amp; Shortcuts</a>
+        <a href="#glass" class="toc-link" data-i18n="toc_glass">Optical Glass &amp; Themes</a>
+
+        <div class="toc-group-label" data-i18n="grp_modules">Modules</div>
+        <a href="#media" class="toc-link" data-i18n="toc_media">Media &amp; LRCLIB Lyrics</a>
+        <a href="#calc" class="toc-link" data-i18n="toc_calc">Calc, Live FX &amp; Notes</a>
+        <a href="#daily" class="toc-link" data-i18n="toc_daily">Prayer, Focus &amp; Water</a>
+        <a href="#controls" class="toc-link" data-i18n="toc_controls">Controls, Clipboard &amp; Shelf</a>
+        <a href="#agents" class="toc-link" data-i18n="toc_agents">AI Agents Watcher</a>
+
+        <div class="toc-group-label" data-i18n="grp_system">Setup &amp; Reference</div>
+        <a href="#install" class="toc-link" data-i18n="toc_install">Install &amp; SmartScreen</a>
+        <a href="#privacy" class="toc-link" data-i18n="toc_privacy">Privacy, Paths &amp; License</a>
+      </nav>
+      <div class="search-empty" id="searchEmpty" hidden data-i18n="search_empty">No matching documentation topics found.</div>
+    </aside>
+
+    <main class="docs-main">
+      <section class="docs-hero">
+        <h1 class="docs-title" data-i18n="hero_title">Notchtiva Reference Manual</h1>
+        <p class="docs-lead" data-i18n="hero_lead">Everything inside Notchtiva: architecture, keyboard shortcuts, optical glass rendering, math/FX syntax, prayer calculation, AI agent hooks, privacy guarantees, and clean installation.</p>
+        <div class="docs-meta-pills">
+          <span class="meta-pill"><strong data-i18n="pill_ver">Version</strong> 0.5.2</span>
+          <span class="meta-pill"><strong>Stack</strong> Rust + Tauri v2 + React 19 + WebGL2</span>
+          <span class="meta-pill"><strong>OS</strong> Windows 10/11 &amp; Linux (X11/Wayland)</span>
+        </div>
+      </section>
+
+      <article class="doc-section" id="overview" data-keywords="what is overview architecture rust tauri win32 layer topmost window">
+        <div class="doc-kicker" data-i18n="k_01">01 · Overview</div>
+        <h2 class="doc-h2" data-i18n="h_01">What is Notchtiva and how does it work?</h2>
+        <p class="doc-p" data-i18n="p_01_a">Notchtiva is an independent top-edge desktop overlay built with Rust, Tauri v2, React, and WebGL2 for Windows 10/11 and Linux. It sits cleanly at the top center, left, or right of your display without appearing in Alt+Tab or crowding your taskbar.</p>
+        <ul class="doc-list">
+          <li data-i18n="l_01_1"><strong>Non-intrusive window layer:</strong> On Windows, Notchtiva uses WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE with zero titlebar outline and zero explorer.exe DLL injection, keeping games and fullscreen editors uninterrupted.</li>
+          <li data-i18n="l_01_2"><strong>Dual geometry:</strong> Switch between a floating Capsule pill (18px to 34px spring morph) or a flush top-bezel Notch (10px flares) with horizontal alignment and vertical pixel offset.</li>
+          <li data-i18n="l_01_3"><strong>Lightweight runtime (v0.5.2):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 2.02 MiB UAC-free Windows setup.</li>
+        </ul>
+      </article>
+
+      <article class="doc-section" id="ergonomics" data-keywords="hover click lock pass through tray hotkeys shortcuts ctrl alt">
+        <div class="doc-kicker" data-i18n="k_02">02 · Interaction &amp; Controls</div>
+        <h2 class="doc-h2" data-i18n="h_02">Hover, Click-to-Lock, and Global Hotkeys</h2>
+        <p class="doc-p" data-i18n="p_02_a">Notchtiva only intercepts cursor hits inside the rendered pill/card region; everywhere else passes clicks straight through to desktop apps underneath.</p>
+        <ul class="doc-list">
+          <li data-i18n="l_02_1"><strong>Hover expand:</strong> Move your cursor over the collapsed pill to expand; leaving the card auto-folds smoothly after 380ms.</li>
+          <li data-i18n="l_02_2"><strong>Click-to-Lock:</strong> Click the collapsed pill or any blank card area while expanded to lock the island open. Clicking interactive buttons, sliders, tabs, or inputs operates them normally without unlocking.</li>
+          <li data-i18n="l_02_3"><strong>Drag-and-Drop staging:</strong> Drop any desktop file straight onto the pill to switch directly to File Shelf and stage it.</li>
+        </ul>
+
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th data-i18n="th_key">Global Shortcut</th><th data-i18n="th_action">Action</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Ctrl+Alt+N</code></td><td data-i18n="sc_n">Expand or collapse Notchtiva</td></tr>
+              <tr><td><code>Ctrl+Alt+M</code></td><td data-i18n="sc_m">Toggle hardware microphone mute (calls/system)</td></tr>
+              <tr><td><code>Ctrl+Alt+P</code></td><td data-i18n="sc_p">Play or pause the active SMTC/MPRIS media session</td></tr>
+              <tr><td><code>Ctrl+Alt+H</code></td><td data-i18n="sc_h">Hide or restore the top pill completely</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="doc-section" id="glass" data-keywords="liquid glass webgl shader themes idle clock mascot minimal battery spring">
+        <div class="doc-kicker" data-i18n="k_03">03 · Appearance Engine</div>
+        <h2 class="doc-h2" data-i18n="h_03">Optical Liquid Glass, Presets, and Themes</h2>
+        <p class="doc-p" data-i18n="p_03_a">Instead of fake blur hacks on transparent overlays, LiquidGlassLayer runs a real-time WebGL2 fragment shader calculating squircle SDF borders, Snell refraction (IOR 1.44), Vogel disk sampling, chromatic dispersion, and adaptive ink contrast from WDA_EXCLUDEFROMCAPTURE backdrop captures.</p>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th data-i18n="th_opt">Option</th><th data-i18n="th_vals">Available Values</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="opt_idle">Idle Presets</td><td><code>clock</code> · <code>sensor</code> · <code>mascot</code> (cursor eyes) · <code>minimal</code></td></tr>
+              <tr><td data-i18n="opt_finish">Glass Finishes</td><td><code>crystal</code> · <code>frosted</code> · <code>smoked</code></td></tr>
+              <tr><td data-i18n="opt_theme">Surface Themes</td><td><code>obsidian</code> · <code>graphite</code> · <code>liquid-glass</code> · <code>rose</code> · <code>lavender</code> · <code>peach</code> · <code>sakura</code></td></tr>
+              <tr><td data-i18n="opt_motion">Spring Motion</td><td><code>fluid</code> · <code>balanced</code> · <code>battery</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="doc-section" id="media" data-keywords="music spotify youtube lyrics lrclib smtc mpris progress waveform visualizer">
+        <div class="doc-kicker" data-i18n="k_04">04 · Audio &amp; Lyrics</div>
+        <h2 class="doc-h2" data-i18n="h_04">SMTC / MPRIS Playback &amp; Synced LRCLIB Lyrics</h2>
+        <p class="doc-p" data-i18n="p_04_a">Notchtiva mirrors active desktop playback (Spotify, Apple Music, YouTube Music, browsers, VLC) via native Windows SMTC event listeners and Linux MPRIS2 D-Bus signals. In v0.5.2, album cover keys deduplicate transfers and keep background sessions free of timer accumulation.</p>
+        <ul class="doc-list">
+          <li data-i18n="l_04_1"><strong>6 progress bar styles:</strong> Switch between <code>wave</code>, <code>pixels</code>, <code>comet</code>, <code>shape</code>, <code>simple</code>, and <code>hearts</code> plus live 6-bar waveform visualizers.</li>
+          <li data-i18n="l_04_2"><strong>LRCLIB Split Lyrics (524px):</strong> Expands a scrollable line-by-line lyrics drawer synced to playback position where clicking any lyric line seeks the active track.</li>
+        </ul>
+      </article>
+
+      <article class="doc-section" id="calc" data-keywords="calc calculator math currency fx exchange rate timezone unit quick note web popup">
+        <div class="doc-kicker" data-i18n="k_05">05 · Productivity Toolbox</div>
+        <h2 class="doc-h2" data-i18n="h_05">Calc &amp; Live FX, Quick Note, and Web Popups</h2>
+        <p class="doc-p" data-i18n="p_05_a">Replaced static tools with a fast single-bar evaluator, persistent scratchpad (localStorage), and native child popup browser windows (not broken by X-Frame-Options headers).</p>
+
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th data-i18n="th_type">Category</th><th data-i18n="th_ex">Examples &amp; Coverage</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="c_math">Math &amp; Shorthands</td><td><code>250k + 11%</code> · <code>1.5jt / 3</code> · Supports <code>k/rb/ribu</code> and <code>jt/juta</code></td></tr>
+              <tr><td data-i18n="c_fx">12 Live Currencies</td><td><code>100 usd to idr</code> · USD, IDR, EUR, GBP, JPY, SGD, MYR, AUD, SAR, KRW, CNY, THB (6h cached sync from open.er-api.com)</td></tr>
+              <tr><td data-i18n="c_tz">12 Timezones</td><td><code>14:00 utc to wib</code> · UTC, GMT, WIB, WITA, WIT, SGT, JST, KST, EST, EDT, PST, PDT</td></tr>
+              <tr><td data-i18n="c_unit">Units</td><td><code>24 px to rem</code> · Temp (<code>c/f</code>), Length (<code>km/mi/m/ft/cm/in</code>), Weight (<code>kg/lb/g/oz</code>), Data (<code>tb/gb/mb/kb</code>), Speed (<code>kmh/mph</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="doc-section" id="daily" data-keywords="prayer shalat kemenag mwl isna focus pomodoro water drink weather">
+        <div class="doc-kicker" data-i18n="k_06">06 · Daily Rhythm</div>
+        <h2 class="doc-h2" data-i18n="h_06">Solar Prayer Times, Pomodoro Focus, Hydration &amp; Weather</h2>
+        <ul class="doc-list">
+          <li data-i18n="l_06_1"><strong>Offline Solar Prayer Arc:</strong> Computes Subuh, Dzuhur, Ashar, Maghrib, and Isya purely offline across <code>Kemenag</code>, <code>MWL</code>, and <code>ISNA</code> methods for 11 preset cities (Jakarta, Bandung, Surabaya, Yogyakarta, Medan, Makassar, Kuala Lumpur, Singapore, Makkah, Tokyo, London) with optional music auto-pause.</li>
+          <li data-i18n="l_06_2"><strong>Focus &amp; Pomodoro:</strong> 4 focus rounds (25m) plus a 15m long break beside real-time CPU, RAM, Battery vitals, and daily todo checklist.</li>
+          <li data-i18n="l_06_3"><strong>Hydration &amp; Weather:</strong> Track 250 ml cups toward your daily goal (default 1500 ml) with optional water chime alerts, plus opt-in Open-Meteo city weather lookup.</li>
+        </ul>
+      </article>
+
+      <article class="doc-section" id="controls" data-keywords="controls keep awake volume mic mute snip color picker clipboard file shelf phone lan qr">
+        <div class="doc-kicker" data-i18n="k_07">07 · System &amp; Workspace</div>
+        <h2 class="doc-h2" data-i18n="h_07">Quick Controls, Clipboard Vault, File Shelf &amp; Phone Deck</h2>
+        <ul class="doc-list">
+          <li data-i18n="l_07_1"><strong>Keep Awake &amp; Quick Controls:</strong> Calls native Win32 SetThreadExecutionState (<code>ES_DISPLAY_REQUIRED</code>, showing an active AWAKE pill indicator) alongside WASAPI/PipeWire volume sliders, global mic mute, Snip Screen, Game Bar, and a 2-second delayed Color Picker eyedropper.</li>
+          <li data-i18n="l_07_2"><strong>Clipboard Vault:</strong> Captures text, links, images, and dropped file paths with instant search and pin sorting.</li>
+          <li data-i18n="l_07_3"><strong>File Shelf &amp; LAN Phone Deck:</strong> Holds dragged files in memory/inbox (<code>shelf_inbox</code>) and starts an encrypted-token local Wi-Fi HTTP server with QR pairing so your phone can send/download files or control media and volume over your local network.</li>
+        </ul>
+      </article>
+
+      <article class="doc-section" id="agents" data-keywords="ai agents claude codex opencode gemini aider hermes json pid cpu hook">
+        <div class="doc-kicker" data-i18n="k_08">08 · AI Workflow Monitor</div>
+        <h2 class="doc-h2" data-i18n="h_08">AI Agents Watcher &amp; Custom Hook File</h2>
+        <p class="doc-p" data-i18n="p_08_a">The Agents Deck scans active OS processes every tick for known CLI coding agents (<code>claude</code>, <code>codex</code>, <code>opencode</code>, <code>gemini</code>, <code>aider</code>, <code>hermes</code>), marking processes above 1.5% CPU as <code>active</code> and below as <code>idle</code>.</p>
+        <p class="doc-p" data-i18n="p_08_b">For custom status hooks or waiting alerts, scripts can optionally write entries directly into <code>%LOCALAPPDATA%\Notchtiva\agents.json</code> (or your platform app data folder):</p>
+        <div class="code-snippet">
+          <pre id="agentJson">[
+  {
+    "id": "custom_build",
+    "name": "Local Agent Task",
+    "status": "waiting",
+    "detail": "Waiting for approval",
+    "pid": null,
+    "updatedAtMs": 1796860000000
+  }
+]</pre>
+          <div class="code-bar">
+            <button type="button" class="copy-mini" data-copy-target="agentJson" data-i18n="btn_copy">Copy JSON</button>
+            <span class="copy-msg" aria-live="polite"></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="doc-section" id="install" data-keywords="install scoop winget linux deb appimage smartscreen sha256 verify uninstall">
+        <div class="doc-kicker" data-i18n="k_09">09 · Installation &amp; Verification</div>
+        <h2 class="doc-h2" data-i18n="h_09">Install Methods, SmartScreen &amp; Clean Uninstall</h2>
+        <div class="callout" data-i18n="call_smartscreen"><strong>Windows SmartScreen Note:</strong> Official releases do not pay for an EV Authenticode certificate, so Windows checks publisher reputation on first launch. Click <strong>More info -&gt; Run anyway</strong> after checking the SHA-256 hash below against <code>SHA256SUMS.txt</code>.</div>
+
+        <h3 class="doc-h3" data-i18n="h_09_win">Windows (Direct UAC-Free .exe or Scoop)</h3>
+        <div class="code-snippet">
+          <pre id="winCmd">Get-FileHash .\Notchtiva_0.5.2_x64-setup.exe -Algorithm SHA256
+# Expected: 5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd
+
+scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva
+scoop install notchtiva</pre>
+          <div class="code-bar">
+            <button type="button" class="copy-mini" data-copy-target="winCmd" data-i18n="btn_copy_cmd">Copy Commands</button>
+            <span class="copy-msg" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <h3 class="doc-h3" data-i18n="h_09_lin">Linux (Debian/Ubuntu .deb &amp; Portable AppImage)</h3>
+        <div class="code-snippet">
+          <pre id="linCmd">sudo apt install ./Notchtiva_0.5.2_amd64.deb
+# Or run portable AppImage:
+chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppImage</pre>
+          <div class="code-bar">
+            <button type="button" class="copy-mini" data-copy-target="linCmd" data-i18n="btn_copy_cmd">Copy Commands</button>
+            <span class="copy-msg" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <p class="doc-p" data-i18n="p_09_un"><strong>Clean Uninstall:</strong> On Windows, remove Notchtiva from Installed Apps (or run the uninstaller inside <code>%LOCALAPPDATA%\Notchtiva</code>); optional preferences and staged LAN inbox files stay in <code>%LOCALAPPDATA%\app.notchtiva.island</code> and can be deleted cleanly anytime. On Linux, run <code>sudo apt remove notchtiva</code>.</p>
+      </article>
+
+      <article class="doc-section" id="privacy" data-keywords="privacy network endpoints open-meteo lrclib er-api local storage license source-available">
+        <div class="doc-kicker" data-i18n="k_10">10 · Transparency</div>
+        <h2 class="doc-h2" data-i18n="h_10">Network Privacy, Storage &amp; License</h2>
+        <p class="doc-p" data-i18n="p_10_a">Zero background analytics or tracking telemetry exist in Notchtiva. External network calls happen strictly for explicit user-enabled features:</p>
+        <ul class="doc-list">
+          <li data-i18n="l_10_1"><code>lrclib.net</code>: Only queried when synced lyrics are enabled for an active track.</li>
+          <li data-i18n="l_10_2"><code>open.er-api.com</code>: Refreshes currency rates at most once every 6 hours inside Quick Calc.</li>
+          <li data-i18n="l_10_3"><code>open-meteo.com</code>: Only queried when Weather opt-in is switched on inside Today widgets.</li>
+        </ul>
+        <p class="doc-p" data-i18n="p_10_b"><strong>Source-Available License:</strong> Copyright &copy; 2026 JosuaZxz. Publicly inspectable for personal, non-commercial use on devices you own or control; copying, extracting, or redistributing source files, shaders, or binaries requires written permission. Read the full <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">LICENSE</a> on GitHub.</p>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>&copy; 2026 Notchtiva</span>
+      <div class="footer-links">
+        <a href="./index.html" data-i18n="nav_home">Showcase</a>
+        <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
+        <a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const headerEl = document.getElementById('siteHeader');
+      const progEl = document.getElementById('scrollProgress');
+
+      const syncScrollChrome = () => {
+        if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 36);
+        const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        if (progEl) progEl.style.transform = 'scaleX(' + Math.min(1, Math.max(0, window.scrollY / h)).toFixed(4) + ')';
+      };
+      window.addEventListener('scroll', syncScrollChrome, { passive: true });
+      syncScrollChrome();
+
+      let lenis = null;
+      if (!rm && window.Lenis) {
+        lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true });
+        const loop = (t) => { lenis.raf(t); syncScrollChrome(); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      }
+
+      // Active ToC tracking via IntersectionObserver
+      const sections = [...document.querySelectorAll('.doc-section')];
+      const tocLinks = [...document.querySelectorAll('.toc-link')];
+      if ('IntersectionObserver' in window && sections.length) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            const id = '#' + en.target.id;
+            tocLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === id));
+            const mobSel = document.getElementById('mobileToc');
+            if (mobSel) mobSel.value = id;
+          });
+        }, { threshold: 0.2, rootMargin: '-15% 0px -60% 0px' });
+        sections.forEach((s) => io.observe(s));
+      }
+
+      // Smooth ToC jumps
+      tocLinks.forEach((link) => {
+        link.addEventListener('click', (e) => {
+          const target = document.querySelector(link.getAttribute('href'));
+          if (!target) return;
+          e.preventDefault();
+          if (lenis) lenis.scrollTo(target, { offset: -90 });
+          else target.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' });
+        });
+      });
+
+      document.getElementById('mobileToc').addEventListener('change', (e) => {
+        const target = document.querySelector(e.target.value);
+        if (!target) return;
+        if (lenis) lenis.scrollTo(target, { offset: -86 });
+        else target.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' });
+      });
+
+      // Instant keyword filter across documentation topics
+      const searchInput = document.getElementById('docSearch');
+      const emptyEl = document.getElementById('searchEmpty');
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+        sections.forEach((sec) => {
+          const text = (sec.dataset.keywords + ' ' + sec.textContent).toLowerCase();
+          const match = !q || text.includes(q);
+          sec.hidden = !match;
+          const toc = tocLinks.find((a) => a.getAttribute('href') === '#' + sec.id);
+          if (toc) toc.hidden = !match;
+          if (match) visibleCount++;
+        });
+        emptyEl.hidden = visibleCount > 0;
+      });
+
+      // '/' keyboard shortcut focuses documentation search
+      window.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // Mobile drawer
+      const menuBtn = document.getElementById('menuToggle');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      menuBtn.addEventListener('click', () => {
+        const open = mobileDrawer.classList.toggle('is-open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      mobileDrawer.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => {
+          mobileDrawer.classList.remove('is-open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Copy buttons
+      document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const target = document.getElementById(btn.getAttribute('data-copy-target'));
+          const msgEl = btn.parentElement.querySelector('.copy-msg');
+          if (!target) return;
+          try {
+            await navigator.clipboard.writeText(target.textContent);
+            if (msgEl) msgEl.textContent = lang === 'en' ? 'Copied.' : 'Disalin.';
+          } catch {
+            if (msgEl) msgEl.textContent = 'Ctrl+C';
+          }
+        });
+      });
+
+      let lang = 'en';
+      const I18N = {
+        en: {
+          nav_home: 'Showcase', nav_views: 'Views', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_dl: 'Download v0.5.2',
+          search_ph: 'Filter topics (fx, hotkeys, smartscreen)...', search_empty: 'No matching documentation topics found.',
+          grp_core: 'Foundations', grp_modules: 'Modules', grp_system: 'Setup & Reference',
+          toc_overview: 'Overview & Architecture', toc_ergonomics: 'Ergonomics & Shortcuts', toc_glass: 'Optical Glass & Themes',
+          toc_media: 'Media & LRCLIB Lyrics', toc_calc: 'Calc, Live FX & Notes', toc_daily: 'Prayer, Focus & Water',
+          toc_controls: 'Controls, Clipboard & Shelf', toc_agents: 'AI Agents Watcher', toc_install: 'Install & SmartScreen', toc_privacy: 'Privacy, Paths & License',
+          hero_title: 'Notchtiva Reference Manual',
+          hero_lead: 'Everything inside Notchtiva: architecture, keyboard shortcuts, optical glass rendering, math/FX syntax, prayer calculation, AI agent hooks, privacy guarantees, and clean installation.',
+          pill_ver: 'Version',
+          k_01: '01 · Overview', h_01: 'What is Notchtiva and how does it work?',
+          p_01_a: 'Notchtiva is an independent top-edge desktop overlay built with Rust, Tauri v2, React, and WebGL2 for Windows 10/11 and Linux. It sits cleanly at the top center, left, or right of your display without appearing in Alt+Tab or crowding your taskbar.',
+          l_01_1: '<strong>Non-intrusive window layer:</strong> On Windows, Notchtiva uses WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE with zero titlebar outline and zero explorer.exe DLL injection, keeping games and fullscreen editors uninterrupted.',
+          l_01_2: '<strong>Dual geometry:</strong> Switch between a floating Capsule pill (18px to 34px spring morph) or a flush top-bezel Notch (10px flares) with horizontal alignment and vertical pixel offset.',
+          l_01_3: '<strong>Lightweight runtime (v0.5.2):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 2.02 MiB UAC-free Windows setup.',
+          k_02: '02 · Interaction & Controls', h_02: 'Hover, Click-to-Lock, and Global Hotkeys',
+          p_02_a: 'Notchtiva only intercepts cursor hits inside the rendered pill/card region; everywhere else passes clicks straight through to desktop apps underneath.',
+          l_02_1: '<strong>Hover expand:</strong> Move your cursor over the collapsed pill to expand; leaving the card auto-folds smoothly after 380ms.',
+          l_02_2: '<strong>Click-to-Lock:</strong> Click the collapsed pill or any blank card area while expanded to lock the island open. Clicking interactive buttons, sliders, tabs, or inputs operates them normally without unlocking.',
+          l_02_3: '<strong>Drag-and-Drop staging:</strong> Drop any desktop file straight onto the pill to switch directly to File Shelf and stage it.',
+          th_key: 'Global Shortcut', th_action: 'Action',
+          sc_n: 'Expand or collapse Notchtiva', sc_m: 'Toggle hardware microphone mute (calls/system)',
+          sc_p: 'Play or pause the active SMTC/MPRIS media session', sc_h: 'Hide or restore the top pill completely',
+          k_03: '03 · Appearance Engine', h_03: 'Optical Liquid Glass, Presets, and Themes',
+          p_03_a: 'Instead of fake blur hacks on transparent overlays, LiquidGlassLayer runs a real-time WebGL2 fragment shader calculating squircle SDF borders, Snell refraction (IOR 1.44), Vogel disk sampling, chromatic dispersion, and adaptive ink contrast from WDA_EXCLUDEFROMCAPTURE backdrop captures.',
+          th_opt: 'Option', th_vals: 'Available Values',
+          opt_idle: 'Idle Presets', opt_finish: 'Glass Finishes', opt_theme: 'Surface Themes', opt_motion: 'Spring Motion',
+          k_04: '04 · Audio & Lyrics', h_04: 'SMTC / MPRIS Playback & Synced LRCLIB Lyrics',
+          p_04_a: 'Notchtiva mirrors active desktop playback (Spotify, Apple Music, YouTube Music, browsers, VLC) via native Windows SMTC event listeners and Linux MPRIS2 D-Bus signals. In v0.5.2, album cover keys deduplicate transfers and keep background sessions free of timer accumulation.',
+          l_04_1: '<strong>6 progress bar styles:</strong> Switch between <code>wave</code>, <code>pixels</code>, <code>comet</code>, <code>shape</code>, <code>simple</code>, and <code>hearts</code> plus live 6-bar waveform visualizers.',
+          l_04_2: '<strong>LRCLIB Split Lyrics (524px):</strong> Expands a scrollable line-by-line lyrics drawer synced to playback position where clicking any lyric line seeks the active track.',
+          k_05: '05 · Productivity Toolbox', h_05: 'Calc & Live FX, Quick Note, and Web Popups',
+          p_05_a: 'Replaced static tools with a fast single-bar evaluator, persistent scratchpad (localStorage), and native child popup browser windows (not broken by X-Frame-Options headers).',
+          th_type: 'Category', th_ex: 'Examples & Coverage',
+          c_math: 'Math & Shorthands', c_fx: '12 Live Currencies', c_tz: '12 Timezones', c_unit: 'Units',
+          k_06: '06 · Daily Rhythm', h_06: 'Solar Prayer Times, Pomodoro Focus, Hydration & Weather',
+          l_06_1: '<strong>Offline Solar Prayer Arc:</strong> Computes Subuh, Dzuhur, Ashar, Maghrib, and Isya purely offline across <code>Kemenag</code>, <code>MWL</code>, and <code>ISNA</code> methods for 11 preset cities (Jakarta, Bandung, Surabaya, Yogyakarta, Medan, Makassar, Kuala Lumpur, Singapore, Makkah, Tokyo, London) with optional music auto-pause.',
+          l_06_2: '<strong>Focus & Pomodoro:</strong> 4 focus rounds (25m) plus a 15m long break beside real-time CPU, RAM, Battery vitals, and daily todo checklist.',
+          l_06_3: '<strong>Hydration & Weather:</strong> Track 250 ml cups toward your daily goal (default 1500 ml) with optional water chime alerts, plus opt-in Open-Meteo city weather lookup.',
+          k_07: '07 · System & Workspace', h_07: 'Quick Controls, Clipboard Vault, File Shelf & Phone Deck',
+          l_07_1: '<strong>Keep Awake & Quick Controls:</strong> Calls native Win32 SetThreadExecutionState (<code>ES_DISPLAY_REQUIRED</code>, showing an active AWAKE pill indicator) alongside WASAPI/PipeWire volume sliders, global mic mute, Snip Screen, Game Bar, and a 2-second delayed Color Picker eyedropper.',
+          l_07_2: '<strong>Clipboard Vault:</strong> Captures text, links, images, and dropped file paths with instant search and pin sorting.',
+          l_07_3: '<strong>File Shelf & LAN Phone Deck:</strong> Holds dragged files in memory/inbox (<code>shelf_inbox</code>) and starts an encrypted-token local Wi-Fi HTTP server with QR pairing so your phone can send/download files or control media and volume over your local network.',
+          k_08: '08 · AI Workflow Monitor', h_08: 'AI Agents Watcher & Custom Hook File',
+          p_08_a: 'The Agents Deck scans active OS processes every tick for known CLI coding agents (<code>claude</code>, <code>codex</code>, <code>opencode</code>, <code>gemini</code>, <code>aider</code>, <code>hermes</code>), marking processes above 1.5% CPU as <code>active</code> and below as <code>idle</code>.',
+          p_08_b: 'For custom status hooks or waiting alerts, scripts can optionally write entries directly into <code>%LOCALAPPDATA%\\Notchtiva\\agents.json</code> (or your platform app data folder):',
+          k_09: '09 · Installation & Verification', h_09: 'Install Methods, SmartScreen & Clean Uninstall',
+          call_smartscreen: '<strong>Windows SmartScreen Note:</strong> Official releases do not pay for an EV Authenticode certificate, so Windows checks publisher reputation on first launch. Click <strong>More info -&gt; Run anyway</strong> after checking the SHA-256 hash below against <code>SHA256SUMS.txt</code>.',
+          h_09_win: 'Windows (Direct UAC-Free .exe or Scoop)', h_09_lin: 'Linux (Debian/Ubuntu .deb & Portable AppImage)',
+          p_09_un: '<strong>Clean Uninstall:</strong> On Windows, remove Notchtiva from Installed Apps (or run the uninstaller inside <code>%LOCALAPPDATA%\\Notchtiva</code>); optional preferences and staged LAN inbox files stay in <code>%LOCALAPPDATA%\\app.notchtiva.island</code> and can be deleted cleanly anytime. On Linux, run <code>sudo apt remove notchtiva</code>.',
+          btn_copy: 'Copy JSON', btn_copy_cmd: 'Copy Commands',
+          k_10: '10 · Transparency', h_10: 'Network Privacy, Storage & License',
+          p_10_a: 'Zero background analytics or tracking telemetry exist in Notchtiva. External network calls happen strictly for explicit user-enabled features:',
+          l_10_1: '<code>lrclib.net</code>: Only queried when synced lyrics are enabled for an active track.',
+          l_10_2: '<code>open.er-api.com</code>: Refreshes currency rates at most once every 6 hours inside Quick Calc.',
+          l_10_3: '<code>open-meteo.com</code>: Only queried when Weather opt-in is switched on inside Today widgets.',
+          p_10_b: '<strong>Source-Available License:</strong> Copyright &copy; 2026 JosuaZxz. Publicly inspectable for personal, non-commercial use on devices you own or control; copying, extracting, or redistributing source files, shaders, or binaries requires written permission. Read the full <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">LICENSE</a> on GitHub.'
+        },
+        id: {
+          nav_home: 'Beranda', nav_views: 'Galeri', nav_docs: 'Dokumen', nav_changelog: 'Rilis Baru', nav_dl: 'Unduh v0.5.2',
+          search_ph: 'Cari topik (fx, pintasan, smartscreen)...', search_empty: 'Tidak ada topik dokumentasi yang cocok.',
+          grp_core: 'Dasar Sistem', grp_modules: 'Modul', grp_system: 'Pasang & Referensi',
+          toc_overview: 'Ringkasan & Arsitektur', toc_ergonomics: 'Interaksi & Pintasan', toc_glass: 'Kaca Optik & Tema',
+          toc_media: 'Media & Lirik LRCLIB', toc_calc: 'Calc, Kurs FX & Catatan', toc_daily: 'Shalat, Fokus & Air',
+          toc_controls: 'Kontrol, Clipboard & Rak File', toc_agents: 'Pantauan Agen AI', toc_install: 'Pasang & SmartScreen', toc_privacy: 'Privasi, Jalur File & Lisensi',
+          hero_title: 'Panduan Lengkap Notchtiva',
+          hero_lead: 'Seluruh pengetahuan inti Notchtiva: arsitektur overlay, pintasan global, shader WebGL2, sintaks Calc/FX, jadwal shalat, hook agen AI, privasi jaringan, hingga cara hapus bersih.',
+          pill_ver: 'Versi',
+          k_01: '01 · Ringkasan', h_01: 'Apa itu Notchtiva dan cara kerjanya?',
+          p_01_a: 'Notchtiva adalah overlay desktop independen berbasis Rust, Tauri v2, React, dan WebGL2 untuk Windows 10/11 serta Linux. Ia menempel rapi di tepi atas layar tanpa muncul di Alt+Tab ataupun memenuhi taskbar.',
+          l_01_1: '<strong>Lapisan jendela non-intrusif:</strong> Di Windows, Notchtiva memakai WS_EX_TOOLWINDOW dan WS_EX_NOACTIVATE tanpa bingkai judul dan tanpa suntikan DLL explorer.exe sehingga gim dan editor layar penuh tetap mulus.',
+          l_01_2: '<strong>Geometri ganda:</strong> Pilih antara kapsul melayang (transisi pegas 18px ke 34px) atau gaya Notch menempel bezel atas dengan perataan kiri, tengah, atau kanan.',
+          l_01_3: '<strong>Ringan di v0.5.2:</strong> Penggunaan memori inti saat diam bertahan di ~15.8 MB dengan tick pemantauan pasif 22.5 us dan installer Windows bebas UAC berukuran 2.02 MiB.',
+          k_02: '02 · Interaksi & Pintasan', h_02: 'Hover, Click-to-Lock, dan Pintasan Global',
+          p_02_a: 'Notchtiva hanya menangkap klik di area kapsul atau kartu yang aktif; seluruh area layar lainnya langsung tembus ke aplikasi kerja atau gim di bawahnya.',
+          l_02_1: '<strong>Hover untuk membuka:</strong> Arahkan kursor ke kapsul untuk memperluas panel; menjauhkan kursor akan melipat panel kembali setelah 380ms.',
+          l_02_2: '<strong>Click-to-Lock:</strong> Klik kapsul atau area kosong kartu saat terbuka agar panel terkunci tidak menutup otomatis. Mengklik tombol, slider, atau input tidak mengubah status kunci.',
+          l_02_3: '<strong>Tarik-lepas berkas:</strong> Seret file apa pun ke atas kapsul untuk langsung membuka Rak File sementara.',
+          th_key: 'Pintasan Global', th_action: 'Fungsi',
+          sc_n: 'Buka atau tutup Notchtiva', sc_m: 'Bisukan atau aktifkan mikrofon sistem',
+          sc_p: 'Putar atau jeda media SMTC/MPRIS aktif', sc_h: 'Sembunyikan atau tampilkan kapsul atas',
+          k_03: '03 · Mesin Tampilan', h_03: 'Kaca Optik WebGL2, Preset, dan Tema',
+          p_03_a: 'Alih-alih blur statis biasa, LiquidGlassLayer menjalankan shader fragmen WebGL2 real-time dengan geometri squircle SDF, pembiasan Snell (IOR 1.44), Vogel blur, dan kontras teks adaptif dari tangkapan layar belakang.',
+          th_opt: 'Pengaturan', th_vals: 'Pilihan Tersedia',
+          opt_idle: 'Gaya Diam', opt_finish: 'Finishing Kaca', opt_theme: 'Tema Permukaan', opt_motion: 'Gerak Pegas',
+          k_04: '04 · Audio & Lirik', h_04: 'Pemutar SMTC / MPRIS & Lirik Sinkron LRCLIB',
+          p_04_a: 'Notchtiva membaca lagu aktif dari pemutar musik dan browser lewat Windows SMTC atau Linux MPRIS2. Di v0.5.2, cache sampul album dideduplikasi agar sesi putar berjam-jam tetap ringan di ~15.8 MB RAM.',
+          l_04_1: '<strong>6 gaya bar lagu:</strong> Pilih di antara <code>wave</code>, <code>pixels</code>, <code>comet</code>, <code>shape</code>, <code>simple</code>, dan <code>hearts</code> lengkap dengan visualizer 6 bar.',
+          l_04_2: '<strong>Lirik Terbelah LRCLIB (524px):</strong> Buka laci lirik sinkron baris demi baris dan klik baris mana pun untuk melompat ke detik lagu tersebut.',
+          k_05: '05 · Perkakas Kerja', h_05: 'Calc & Kurs FX, Catatan Cepat, dan Web Popups',
+          p_05_a: 'Kalkulator serbaguna instan, catatan tempel otomatis (localStorage), dan jendela Web Popups terpisah yang tidak terblokir header X-Frame-Options.',
+          th_type: 'Jenis', th_ex: 'Contoh & Cakupan',
+          c_math: 'Hitung & Singkatan', c_fx: '12 Mata Uang Langsung', c_tz: '12 Zona Waktu', c_unit: 'Konversi Satuan',
+          k_06: '06 · Ritme Harian', h_06: 'Jadwal Shalat Matahari, Pomodoro, Hidrasi & Cuaca',
+          l_06_1: '<strong>Busur Jadwal Shalat Offline:</strong> Menghitung Subuh, Dzuhur, Ashar, Maghrib, dan Isya murni offline via metode <code>Kemenag</code>, <code>MWL</code>, dan <code>ISNA</code> di 11 kota bawaan dengan opsi jeda musik otomatis.',
+          l_06_2: '<strong>Fokus & Pomodoro:</strong> 4 sesi fokus (25m) plus istirahat panjang 15m bersebelahan dengan metrik CPU, RAM, baterai, dan daftar tugas harian.',
+          l_06_3: '<strong>Hidrasi & Cuaca:</strong> Catat gelas air 250 ml menuju target harian (bawaan 1500 ml) lengkap dengan bel pengingat dan info cuaca Open-Meteo opsional.',
+          k_07: '07 · Sistem & Ruang Kerja', h_07: 'Kontrol Cepat, Clipboard Vault, Rak File & Remote HP',
+          l_07_1: '<strong>Keep Awake & Kontrol Cepat:</strong> Mengaktifkan Win32 SetThreadExecutionState (<code>ES_DISPLAY_REQUIRED</code> dengan lencana AWAKE) beserta penggeser volume WASAPI/PipeWire, bisu mikrofon, Snip Screen, Game Bar, dan pipet warna tertunda 2 detik.',
+          l_07_2: '<strong>Riwayat Clipboard:</strong> Menangkap teks, tautan, gambar, dan jalur berkas lengkap dengan penyaringan dan pin.',
+          l_07_3: '<strong>Rak File & Remote HP Wi-Fi:</strong> Menyimpan berkas sementara di folder <code>shelf_inbox</code> dan menjalankan server HTTP LAN bertoken QR terenkripsi agar ponsel dapat mengirim file atau mengontrol musik lewat Wi-Fi lokal.',
+          k_08: '08 · Pantauan Agen AI', h_08: 'Deteksi Agen AI & Format File agents.json',
+          p_08_a: 'Tab Agents memindai proses sistem tiap siklus untuk agen CLI pemrograman dikenal (<code>claude</code>, <code>codex</code>, <code>opencode</code>, <code>gemini</code>, <code>aider</code>, <code>hermes</code>), menandai beban CPU di atas 1.5% sebagai <code>active</code> dan sisanya <code>idle</code>.',
+          p_08_b: 'Untuk hook status kustom atau pemberitahuan menunggu persetujuan, skrip dapat menulis langsung ke <code>%LOCALAPPDATA%\\Notchtiva\\agents.json</code> (atau direktori data aplikasi OS terkait):',
+          k_09: '09 · Instalasi & Verifikasi', h_09: 'Cara Pasang, SmartScreen, & Hapus Bersih',
+          call_smartscreen: '<strong>Catatan Windows SmartScreen:</strong> Rilis resmi belum memakai sertifikat EV berbayar sehingga Windows memeriksa reputasi penerbit saat pertama kali dibuka. Klik <strong>More info -&gt; Run anyway</strong> setelah mencocokan checksum SHA-256 pada <code>SHA256SUMS.txt</code>.',
+          h_09_win: 'Windows (.exe Tanpa UAC atau Scoop CLI)', h_09_lin: 'Linux (.deb Debian/Ubuntu & AppImage)',
+          p_09_un: '<strong>Hapus Bersih:</strong> Di Windows, copot Notchtiva lewat Installed Apps (atau uninstaller di dalam <code>%LOCALAPPDATA%\\Notchtiva</code>); preferensi lokal dan inbox LAN opsional berada di <code>%LOCALAPPDATA%\\app.notchtiva.island</code>. Di Linux, jalankan <code>sudo apt remove notchtiva</code>.',
+          btn_copy: 'Salin JSON', btn_copy_cmd: 'Salin Perintah',
+          k_10: '10 · Transparansi', h_10: 'Privasi Jaringan, Penyimpanan, & Lisensi',
+          p_10_a: 'Tidak ada pelacakan analitik maupun telemetri latar belakang. Koneksi luar hanya aktif saat Anda memakai fitur berikut:',
+          l_10_1: '<code>lrclib.net</code>: Hanya dihubungi saat fitur lirik sinkron diaktifkan pada lagu yang sedang berjalan.',
+          l_10_2: '<code>open.er-api.com</code>: Memperbarui kurs mata uang paling cepat tiap 6 jam di dalam Kalkulator Cepat.',
+          l_10_3: '<code>open-meteo.com</code>: Hanya diakses bila fitur Cuaca diaktifkan di tab Today.',
+          p_10_b: '<strong>Lisensi Source-Available:</strong> Hak cipta &copy; 2026 JosuaZxz. Kode terbuka untuk diaudit dan dipakai secara pribadi non-komersial di perangkat milik sendiri; menyalin, mengekstrak shader/ikon, atau mendistribusikan ulang memerlukan izin tertulis. Lihat berkas <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">LICENSE</a>.'
+        }
+      };
+
+      function applyLang(next) {
+        lang = next === 'id' ? 'id' : 'en';
+        document.documentElement.lang = lang;
+        document.getElementById('langEn').setAttribute('aria-pressed', String(lang === 'en'));
+        document.getElementById('langId').setAttribute('aria-pressed', String(lang === 'id'));
+        const dict = I18N[lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (!dict[k]) return;
+          if (dict[k].includes('<')) el.innerHTML = dict[k];
+          else el.textContent = dict[k];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-placeholder');
+          if (dict[k]) el.setAttribute('placeholder', dict[k]);
+        });
+      }
+
+      document.getElementById('langEn').addEventListener('click', () => applyLang('en'));
+      document.getElementById('langId').addEventListener('click', () => applyLang('id'));
+    });
+  </script>
+</body>
+</html>

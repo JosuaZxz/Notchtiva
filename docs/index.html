@@ -131,33 +131,36 @@
       margin-inline: auto;
     }
 
-    /* Liquid-glass floating pill navbar */
+    /* Progressive Flush-to-Pill Navbar */
     .site-header {
       position: fixed;
-      top: 14px;
+      top: 0;
       left: 0;
       right: 0;
       z-index: 50;
-      padding-inline: 1.25rem;
+      padding: 0;
       pointer-events: none;
+      transition: padding 0.45s var(--ease-expo);
     }
 
     .nav-pill {
       pointer-events: auto;
-      width: min(100%, var(--max-w));
+      width: 100%;
+      max-width: 100%;
       margin-inline: auto;
-      height: 60px;
-      padding: 0 10px 0 18px;
-      border-radius: 999px;
+      height: 76px;
+      padding: 0 max(1.5rem, calc((100vw - var(--max-w)) / 2));
+      border-radius: 0;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 1rem;
       position: relative;
-      background: rgba(18, 18, 22, 0.72);
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      background: rgba(10, 10, 12, 0.01);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+      box-shadow: none;
+      transition: max-width 0.45s var(--ease-expo), height 0.4s var(--ease-expo), padding 0.45s var(--ease-expo), border-radius 0.45s var(--ease-expo), background-color 0.4s ease-out, box-shadow 0.4s ease-out;
       animation: navDrop 0.8s var(--ease-expo) 0.05s both;
     }
 
@@ -168,11 +171,32 @@
       border-radius: inherit;
       padding: 1px;
       pointer-events: none;
+      opacity: 0;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.16) 100%);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       mask-composite: exclude;
+      transition: opacity 0.35s ease-out;
+    }
+
+    .site-header.is-scrolled {
+      padding: 14px 1.25rem 0;
+    }
+
+    .site-header.is-scrolled .nav-pill {
+      max-width: var(--max-w);
+      height: 58px;
+      padding: 0 10px 0 18px;
+      border-radius: 999px;
+      background: rgba(18, 18, 22, 0.78);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .site-header.is-scrolled .nav-pill::before {
+      opacity: 1;
     }
 
     @keyframes navDrop {
@@ -1542,6 +1566,10 @@
       .nav-pill {
         grid-template-columns: auto auto;
         justify-content: space-between;
+        padding: 0 1.25rem;
+      }
+
+      .site-header.is-scrolled .nav-pill {
         padding: 0 10px 0 14px;
       }
 
@@ -1623,7 +1651,7 @@
   <div class="film-grain" aria-hidden="true"></div>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="nav-pill">
       <a class="brand" href="#showcase" aria-label="Notchtiva home">
         <span class="brand-mark" aria-hidden="true">N</span>
@@ -1635,7 +1663,7 @@
         <a href="#chapters" data-i18n="nav_chapters">Story</a>
         <a href="#views" data-i18n="nav_views">Views</a>
         <a href="#architecture" data-i18n="nav_specs">Specs</a>
-        <a href="#install" data-i18n="nav_install">Install</a>
+        <a href="./docs.html" data-i18n="nav_docs">Docs</a>
         <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
       </nav>
 
@@ -1660,6 +1688,7 @@
     <a href="#views" data-i18n="nav_views">Views</a>
     <a href="#architecture" data-i18n="nav_specs">Specs</a>
     <a href="#install" data-i18n="nav_install">Install</a>
+    <a href="./docs.html" data-i18n="nav_docs">Docs</a>
     <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
     <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_download">Download v0.5.2</a>
   </nav>
@@ -2044,6 +2073,7 @@
         <span style="color: var(--ink-3); font-weight: 400;">· &copy; 2026</span>
       </div>
       <div class="footer-links">
+        <a href="./docs.html" data-i18n="nav_docs">Docs</a>
         <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
         <a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="foot_license">Source-Available License</a>
@@ -2120,7 +2150,7 @@
 
       const I18N = {
         en: {
-          nav_showcase: 'Showcase', nav_chapters: 'Story', nav_views: 'Views', nav_specs: 'Specs', nav_install: 'Install', nav_changelog: 'Whats New', nav_download: 'Download v0.5.2',
+          nav_showcase: 'Showcase', nav_chapters: 'Story', nav_views: 'Views', nav_specs: 'Specs', nav_install: 'Install', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_download: 'Download v0.5.2',
           hero_sub: 'Synced lyrics, Live FX math, quick notes, web popups, and Keep Awake in ~15.8 MB RAM.',
           cta_win: 'Download Windows (.exe · 2.02 MiB)', cta_views: 'Explore All 17 Views',
           tab_music: 'Music', tab_idle: 'Idle', tab_calc: 'Calc & FX', tab_focus: 'Focus', tab_prayer: 'Prayer', tab_controls: 'Controls',
@@ -2150,7 +2180,7 @@
           closing_title: 'Quiet tools designed for the edge of your display.', view_changelog: 'Read v0.5.2 Release Notes', foot_license: 'Source-Available License'
         },
         id: {
-          nav_showcase: 'Tampilan', nav_chapters: 'Alur', nav_views: 'Galeri', nav_specs: 'Modul', nav_install: 'Pasang', nav_changelog: 'Rilis Baru', nav_download: 'Unduh v0.5.2',
+          nav_showcase: 'Tampilan', nav_chapters: 'Alur', nav_views: 'Galeri', nav_specs: 'Modul', nav_install: 'Pasang', nav_docs: 'Dokumen', nav_changelog: 'Rilis Baru', nav_download: 'Unduh v0.5.2',
           hero_sub: 'Lirik sinkron, kurs FX, catatan cepat, web popup, dan Keep Awake di ~15.8 MB RAM.',
           cta_win: 'Unduh Windows (.exe · 2.02 MiB)', cta_views: 'Lihat Semua 17 Layar',
           tab_music: 'Musik', tab_idle: 'Diam', tab_calc: 'Calc & FX', tab_focus: 'Fokus', tab_prayer: 'Shalat', tab_controls: 'Kontrol',
@@ -2439,6 +2469,9 @@
       }
 
       function updateReelAndStack() {
+        const headerEl = document.getElementById('siteHeader');
+        if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 36);
+
         const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const prog = Math.min(1, Math.max(0, window.scrollY / docH));
         document.getElementById('scrollProgress').style.transform = 'scaleX(' + prog.toFixed(4) + ')';
@@ -2841,6 +2874,11 @@
       document.getElementById('lightbox').addEventListener('click', (e) => {
         if (e.target === e.currentTarget) closeLightbox();
       });
+
+      window.addEventListener('scroll', () => {
+        const headerEl = document.getElementById('siteHeader');
+        if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 36);
+      }, { passive: true });
 
       buildManifesto();
       buildReel();

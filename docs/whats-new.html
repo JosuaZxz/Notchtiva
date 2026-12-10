@@ -92,30 +92,33 @@
 
     .site-header {
       position: fixed;
-      top: 14px;
+      top: 0;
       left: 0;
       right: 0;
       z-index: 50;
-      padding-inline: 1.25rem;
+      padding: 0;
       pointer-events: none;
+      transition: padding 0.45s var(--ease-expo);
     }
 
     .nav-pill {
       pointer-events: auto;
-      width: min(100%, var(--max-w));
+      width: 100%;
+      max-width: 100%;
       margin-inline: auto;
-      height: 60px;
-      padding: 0 10px 0 18px;
-      border-radius: 999px;
+      height: 76px;
+      padding: 0 max(1.5rem, calc((100vw - var(--max-w)) / 2));
+      border-radius: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       position: relative;
-      background: rgba(18, 18, 22, 0.72);
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      background: rgba(10, 10, 12, 0.01);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+      box-shadow: none;
+      transition: max-width 0.45s var(--ease-expo), height 0.4s var(--ease-expo), padding 0.45s var(--ease-expo), border-radius 0.45s var(--ease-expo), background-color 0.4s ease-out, box-shadow 0.4s ease-out;
     }
 
     .nav-pill::before {
@@ -125,11 +128,32 @@
       border-radius: inherit;
       padding: 1px;
       pointer-events: none;
+      opacity: 0;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.16) 100%);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       mask-composite: exclude;
+      transition: opacity 0.35s ease-out;
+    }
+
+    .site-header.is-scrolled {
+      padding: 14px 1.25rem 0;
+    }
+
+    .site-header.is-scrolled .nav-pill {
+      max-width: var(--max-w);
+      height: 58px;
+      padding: 0 10px 0 18px;
+      border-radius: 999px;
+      background: rgba(18, 18, 22, 0.78);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .site-header.is-scrolled .nav-pill::before {
+      opacity: 1;
     }
 
     .brand {
@@ -419,14 +443,17 @@
 <body>
   <div class="film-grain" aria-hidden="true"></div>
 
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="nav-pill">
       <a class="brand" href="./index.html" aria-label="Back to Notchtiva home">
         <span class="brand-mark" aria-hidden="true">N</span>
         <span class="brand-name">Notchtiva</span>
       </a>
       <div class="nav-actions">
-        <a class="nav-back" href="./index.html" data-i18n="back_home">Overview</a>
+        <nav style="display: flex; align-items: center; gap: 0.75rem;" aria-label="Primary navigation">
+          <a class="nav-back" href="./index.html" data-i18n="back_home">Overview</a>
+          <a class="nav-back" href="./docs.html" data-i18n="nav_docs">Docs</a>
+        </nav>
         <div class="lang-group" role="group" aria-label="Language switch">
           <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
@@ -502,7 +529,10 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>&copy; 2026 Notchtiva</span>
-      <a href="./index.html" data-i18n="back_home_full">Back to Notchtiva Overview</a>
+      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+        <a href="./docs.html" data-i18n="nav_docs">Docs</a>
+        <a href="./index.html" data-i18n="back_home_full">Back to Notchtiva Overview</a>
+      </div>
     </div>
   </footer>
 
@@ -522,15 +552,22 @@
         reveals.forEach((r) => r.classList.add('is-in'));
       }
 
+      const headerEl = document.getElementById('siteHeader');
+      const syncHeader = () => {
+        if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 36);
+      };
+      window.addEventListener('scroll', syncHeader, { passive: true });
+      syncHeader();
+
       if (!rm && window.Lenis) {
         const lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true });
-        const loop = (t) => { lenis.raf(t); requestAnimationFrame(loop); };
+        const loop = (t) => { lenis.raf(t); syncHeader(); requestAnimationFrame(loop); };
         requestAnimationFrame(loop);
       }
 
       const I18N = {
         en: {
-          back_home: 'Overview', nav_dl: 'Download v0.5.2', title: 'Release Notes',
+          back_home: 'Overview', nav_docs: 'Docs', nav_dl: 'Download v0.5.2', title: 'Release Notes',
           sub: 'Verified desktop releases across Windows 11 x64 and Linux amd64 builds.', badge_latest: 'Latest',
           v52_lead: 'Calc & Live FX, Quick Note, 12 Web Popups, Win32 Keep Awake, and smooth music playback cleanup.',
           v52_1: 'Replaced static math and web drawers with Quick Calc & Live FX across 12 currencies, unit conversions, timezone math, Quick Note with Copy/Save, and 12 dedicated popup windows.',
@@ -547,7 +584,7 @@
           back_home_full: 'Back to Notchtiva Overview'
         },
         id: {
-          back_home: 'Beranda', nav_dl: 'Unduh v0.5.2', title: 'Catatan Rilis',
+          back_home: 'Beranda', nav_docs: 'Dokumen', nav_dl: 'Unduh v0.5.2', title: 'Catatan Rilis',
           sub: 'Riwayat rilis resmi Notchtiva untuk build Windows 11 x64 dan Linux amd64.', badge_latest: 'Terbaru',
           v52_lead: 'Calc & Kurs FX langsung, Catatan Cepat, 12 Web Popups, Win32 Keep Awake, serta perbaikan performa pemutar musik.',
           v52_1: 'Mengganti menu hitung dan web statis dengan Calc & Live FX untuk 12 mata uang, konversi unit dan zona waktu, Catatan Cepat dengan Copy/Save, serta 12 jendela web khusus.',
