@@ -8,26 +8,27 @@
   <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     document.documentElement.classList.remove('no-js');
     document.documentElement.classList.add('js');
   </script>
   <style>
     :root {
-      --bg: #0a0a0c;
-      --bg-alt: #111114;
-      --surface: #17171b;
-      --surface-2: #202026;
-      --ink-1: #f5f5f4;
-      --ink-2: #a8a8b2;
-      --ink-3: #8c8c96;
+      --bg: #050507;
+      --bg-alt: #0b0c10;
+      --surface: #101218;
+      --surface-2: #171a23;
+      --ink-1: #f7f8f8;
+      --ink-2: #9ea4b0;
+      --ink-3: #828896;
       --btn-bg: #ffffff;
       --btn-ink: #0f0f12;
-      --accent: #e89b3c;
+      --accent: #f2a93b;
       --radius-lg: 20px;
-      --f-display: 'Newsreader', Georgia, serif;
-      --f-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --f-display: var(--f-sans);
       --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
       --max-w: 960px;
     }
@@ -55,7 +56,7 @@
     }
 
     code, pre {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-family: var(--f-mono);
     }
 
     a {
@@ -179,8 +180,7 @@
     .brand-name {
       font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      letter-spacing: -0.01em;
     }
 
     .nav-actions {
@@ -255,10 +255,10 @@
 
     .page-title {
       font-family: var(--f-display);
-      font-size: clamp(2.5rem, 5.2vw, 4rem);
-      font-weight: 400;
+      font-size: clamp(2.5rem, 5.2vw, 3.85rem);
+      font-weight: 600;
       line-height: 1.04;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.032em;
       animation: wordFade 0.85s var(--ease-expo) 0.08s both;
     }
 
@@ -318,8 +318,9 @@
 
     .rel-version {
       font-family: var(--f-display);
-      font-size: 2rem;
-      font-weight: 400;
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.028em;
       line-height: 1.1;
       color: var(--ink-1);
     }
@@ -422,6 +423,32 @@
     }
 
     @media (max-width: 600px) {
+      .nav-pill {
+        padding: 0 1rem;
+        gap: 0.5rem;
+      }
+
+      .site-header.is-scrolled {
+        padding: 12px 0.75rem 0;
+      }
+
+      .site-header.is-scrolled .nav-pill {
+        padding: 0 8px 0 12px;
+      }
+
+      .brand-name {
+        display: none;
+      }
+
+      .nav-actions {
+        gap: 0.45rem;
+      }
+
+      .nav-back {
+        font-size: 13px;
+        padding: 0 5px;
+      }
+
       .nav-cta-desktop {
         display: none;
       }
