@@ -90,15 +90,6 @@
       white-space: nowrap;
     }
 
-    .film-grain {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      pointer-events: none;
-      opacity: 0.04;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    }
-
     .scroll-progress {
       position: fixed;
       top: 0;
@@ -137,9 +128,7 @@
       align-items: center;
       gap: 1rem;
       position: relative;
-      background: rgba(10, 10, 12, 0.01);
-      -webkit-backdrop-filter: blur(0px);
-      backdrop-filter: blur(0px);
+      background: transparent;
       box-shadow: none;
       transition: max-width 0.45s var(--ease-expo), height 0.4s var(--ease-expo), padding 0.45s var(--ease-expo), border-radius 0.45s var(--ease-expo), background-color 0.4s ease-out, box-shadow 0.4s ease-out;
     }
@@ -727,13 +716,12 @@
   </style>
 </head>
 <body>
-  <div class="film-grain" aria-hidden="true"></div>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <header class="site-header" id="siteHeader">
     <div class="nav-pill">
       <a class="brand" href="./index.html" aria-label="Notchtiva home">
-        <span class="brand-mark" aria-hidden="true">N</span>
+        <img src="./assets/notchtiva-logo.png" alt="" width="24" height="24" style="border-radius: 6px; object-fit: cover;" />
         <span class="brand-name">Notchtiva</span>
       </a>
 
@@ -1006,7 +994,6 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1020,13 +1007,6 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
       };
       window.addEventListener('scroll', syncScrollChrome, { passive: true });
       syncScrollChrome();
-
-      let lenis = null;
-      if (!rm && window.Lenis) {
-        lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true });
-        const loop = (t) => { lenis.raf(t); syncScrollChrome(); requestAnimationFrame(loop); };
-        requestAnimationFrame(loop);
-      }
 
       // Active ToC tracking via IntersectionObserver
       const sections = [...document.querySelectorAll('.doc-section')];
@@ -1050,16 +1030,14 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
           const target = document.querySelector(link.getAttribute('href'));
           if (!target) return;
           e.preventDefault();
-          if (lenis) lenis.scrollTo(target, { offset: -90 });
-          else target.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' });
+          target.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' });
         });
       });
 
       document.getElementById('mobileToc').addEventListener('change', (e) => {
         const target = document.querySelector(e.target.value);
         if (!target) return;
-        if (lenis) lenis.scrollTo(target, { offset: -86 });
-        else target.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' });
+        target.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' });
       });
 
       // Instant keyword filter across documentation topics
