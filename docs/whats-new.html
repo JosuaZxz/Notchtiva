@@ -8,24 +8,27 @@
   <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js');
+  </script>
   <style>
     :root {
-      --bg-hero: #1b1b1c;
-      --bg-band: #141415;
-      --bg-surface: #232325;
-      --bg-surface-2: #2b2b2e;
+      --bg: #0a0a0c;
+      --bg-alt: #111114;
+      --surface: #17171b;
+      --surface-2: #202026;
       --ink-1: #f5f5f4;
-      --ink-2: #a8a8ae;
-      --ink-3: #8c8c94;
+      --ink-2: #a8a8b2;
+      --ink-3: #8c8c96;
       --btn-bg: #ffffff;
-      --btn-ink: #141415;
+      --btn-ink: #0f0f12;
       --accent: #e89b3c;
-      --radius: 6px;
-      --radius-lg: 14px;
+      --radius-lg: 20px;
       --f-display: 'Newsreader', Georgia, serif;
       --f-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
       --max-w: 960px;
     }
 
@@ -36,7 +39,7 @@
     }
 
     html {
-      background-color: var(--bg-hero);
+      background-color: var(--bg);
       color: var(--ink-1);
       overflow-x: clip;
     }
@@ -45,7 +48,7 @@
       font-family: var(--f-sans);
       font-size: 16px;
       line-height: 1.6;
-      background-color: var(--bg-hero);
+      background-color: var(--bg);
       color: var(--ink-1);
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
@@ -73,26 +76,60 @@
       outline-offset: 3px;
     }
 
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
     .container {
       width: min(100% - 2.5rem, var(--max-w));
       margin-inline: auto;
     }
 
     .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background-color: var(--bg-hero);
-      height: 68px;
-      display: flex;
-      align-items: center;
+      position: fixed;
+      top: 14px;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding-inline: 1.25rem;
+      pointer-events: none;
     }
 
-    .nav-wrap {
+    .nav-pill {
+      pointer-events: auto;
+      width: min(100%, var(--max-w));
+      margin-inline: auto;
+      height: 60px;
+      padding: 0 10px 0 18px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      position: relative;
+      background: rgba(18, 18, 22, 0.72);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.16) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
     }
 
     .brand {
@@ -105,12 +142,12 @@
     .brand-mark {
       width: 24px;
       height: 24px;
-      border-radius: 5px;
-      background-color: var(--btn-bg);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #dcdcd8 100%);
       color: var(--btn-ink);
       display: grid;
       place-items: center;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
       line-height: 1;
     }
@@ -146,55 +183,59 @@
     .lang-group {
       display: inline-flex;
       align-items: center;
-      background-color: var(--bg-surface);
-      border-radius: var(--radius);
+      background-color: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
       padding: 3px;
     }
 
     .lang-btn {
-      min-width: 38px;
+      min-width: 36px;
       min-height: 36px;
       padding: 0 9px;
-      border-radius: 4px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
       color: var(--ink-2);
     }
 
     .lang-btn[aria-pressed="true"] {
-      background-color: var(--bg-surface-2);
+      background-color: rgba(255, 255, 255, 0.16);
       color: var(--ink-1);
     }
 
-    .nav-cta {
+    .btn-chrome {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background-color: var(--btn-bg);
-      color: var(--btn-ink);
+      min-height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      padding: 0 18px;
-      min-height: 40px;
-      border-radius: var(--radius);
+      color: var(--btn-ink);
+      background: linear-gradient(180deg, #ffffff 0%, #ebebea 60%, #dadad7 100%);
       white-space: nowrap;
-      transition: background-color 0.2s ease-out;
+      transition: transform 0.25s var(--ease-expo);
     }
 
-    .nav-cta:hover {
-      background-color: #e6e6e4;
+    .btn-chrome:hover {
+      transform: translateY(-2px);
     }
 
     .page-head {
-      padding: clamp(3rem, 6vw, 4.75rem) 0 2.5rem;
+      padding: clamp(6.5rem, 12vw, 8.5rem) 0 2.5rem;
     }
 
     .page-title {
       font-family: var(--f-display);
-      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-size: clamp(2.5rem, 5.2vw, 4rem);
       font-weight: 400;
-      line-height: 1.06;
+      line-height: 1.04;
       letter-spacing: -0.025em;
+      animation: wordFade 0.85s var(--ease-expo) 0.08s both;
     }
 
     .page-sub {
@@ -202,6 +243,12 @@
       font-size: 17px;
       color: var(--ink-2);
       max-width: 54ch;
+      animation: wordFade 0.85s var(--ease-expo) 0.22s both;
+    }
+
+    @keyframes wordFade {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: none; }
     }
 
     .releases-wrap {
@@ -211,11 +258,23 @@
     }
 
     .release-card {
-      background-color: var(--bg-band);
+      background-color: var(--surface);
       border-radius: var(--radius-lg);
       padding: clamp(1.5rem, 3vw, 2.25rem);
       display: grid;
       gap: 1.25rem;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .js [data-reveal] {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+      transition: opacity 0.7s var(--ease-expo), transform 0.8s var(--ease-expo);
+    }
+
+    .js [data-reveal].is-in {
+      opacity: 1;
+      transform: none;
     }
 
     .rel-top {
@@ -244,8 +303,8 @@
     .rel-badge {
       font-size: 13px;
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
       background-color: var(--accent);
       color: var(--btn-ink);
     }
@@ -272,8 +331,8 @@
     }
 
     .rel-hash {
-      background-color: var(--bg-hero);
-      border-radius: var(--radius);
+      background-color: var(--bg-alt);
+      border-radius: 12px;
       padding: 0.95rem 1.1rem;
       display: grid;
       gap: 0.35rem;
@@ -300,18 +359,18 @@
     .rel-link-btn {
       min-height: 44px;
       padding: 0 18px;
-      border-radius: var(--radius);
+      border-radius: 999px;
       font-size: 14px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      background-color: var(--bg-surface);
+      background-color: var(--surface-2);
       color: var(--ink-1);
       transition: background-color 0.2s ease-out;
     }
 
     .rel-link-btn:hover {
-      background-color: var(--bg-surface-2);
+      background-color: #2f2f37;
     }
 
     .rel-link-primary {
@@ -324,7 +383,7 @@
     }
 
     .site-footer {
-      background-color: var(--bg-band);
+      background-color: var(--bg-alt);
       padding: 2rem 0;
     }
 
@@ -339,15 +398,29 @@
     }
 
     @media (max-width: 600px) {
-      .nav-cta {
+      .nav-cta-desktop {
         display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .js [data-reveal] {
+        opacity: 1;
+        transform: none;
       }
     }
   </style>
 </head>
 <body>
+  <div class="film-grain" aria-hidden="true"></div>
+
   <header class="site-header">
-    <div class="container nav-wrap">
+    <div class="nav-pill">
       <a class="brand" href="./index.html" aria-label="Back to Notchtiva home">
         <span class="brand-mark" aria-hidden="true">N</span>
         <span class="brand-name">Notchtiva</span>
@@ -358,7 +431,7 @@
           <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
         </div>
-        <a class="nav-cta" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Download v0.5.2</a>
+        <a class="btn-chrome nav-cta-desktop" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Download v0.5.2</a>
       </div>
     </div>
   </header>
@@ -370,7 +443,7 @@
     </section>
 
     <section class="releases-wrap" aria-label="Version history">
-      <article class="release-card">
+      <article class="release-card" data-reveal>
         <div class="rel-top">
           <div class="rel-version-wrap">
             <h2 class="rel-version">v0.5.2</h2>
@@ -396,7 +469,7 @@
         </div>
       </article>
 
-      <article class="release-card">
+      <article class="release-card" data-reveal>
         <div class="rel-top">
           <div class="rel-version-wrap">
             <h2 class="rel-version">v0.5.1</h2>
@@ -410,7 +483,7 @@
         </ul>
       </article>
 
-      <article class="release-card">
+      <article class="release-card" data-reveal>
         <div class="rel-top">
           <div class="rel-version-wrap">
             <h2 class="rel-version">v0.5.0</h2>
@@ -433,22 +506,38 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
   <script>
-    (function () {
+    window.addEventListener('DOMContentLoaded', () => {
+      const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reveals = [...document.querySelectorAll('[data-reveal]')];
+      if (!rm && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+          });
+        }, { threshold: 0.1 });
+        reveals.forEach((r) => io.observe(r));
+      } else {
+        reveals.forEach((r) => r.classList.add('is-in'));
+      }
+
+      if (!rm && window.Lenis) {
+        const lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true });
+        const loop = (t) => { lenis.raf(t); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      }
+
       const I18N = {
         en: {
-          back_home: 'Overview',
-          nav_dl: 'Download v0.5.2',
-          title: 'Release Notes',
-          sub: 'Verified desktop releases across Windows 11 x64 and Linux amd64 builds.',
-          badge_latest: 'Latest',
+          back_home: 'Overview', nav_dl: 'Download v0.5.2', title: 'Release Notes',
+          sub: 'Verified desktop releases across Windows 11 x64 and Linux amd64 builds.', badge_latest: 'Latest',
           v52_lead: 'Calc & Live FX, Quick Note, 12 Web Popups, Win32 Keep Awake, and smooth music playback cleanup.',
           v52_1: 'Replaced static math and web drawers with Quick Calc & Live FX across 12 currencies, unit conversions, timezone math, Quick Note with Copy/Save, and 12 dedicated popup windows.',
           v52_2: 'Resolved music player progressive slowdown by bounding album cover cache, deduplicating LRCLIB fetches, and removing timer stacking (~15.8 MB idle RAM, 22.5 us passive poll tick).',
           v52_3: 'Added direct Win32 SetThreadExecutionState Keep Awake switch inside Quick Controls beside mic mute and volume.',
           v52_4: 'Shipped Windows x64 NSIS setup (2.02 MiB) plus Linux amd64 .deb and .AppImage bundles on GitHub Releases.',
-          dl_exe: 'Download Setup (.exe)',
-          view_gh: 'View Release on GitHub',
+          dl_exe: 'Download Setup (.exe)', view_gh: 'View Release on GitHub',
           v51_lead: 'LRCLIB synced lyrics improvements, SMTC stability fixes, and Linux packaging.',
           v51_1: 'Synchronized multi-player playback timeline over Windows SMTC and Linux MPRIS backends.',
           v51_2: 'Added automated GitHub Actions release builds for Linux .deb and .AppImage targets.',
@@ -458,18 +547,14 @@
           back_home_full: 'Back to Notchtiva Overview'
         },
         id: {
-          back_home: 'Beranda',
-          nav_dl: 'Unduh v0.5.2',
-          title: 'Catatan Rilis',
-          sub: 'Riwayat rilis resmi Notchtiva untuk build Windows 11 x64 dan Linux amd64.',
-          badge_latest: 'Terbaru',
+          back_home: 'Beranda', nav_dl: 'Unduh v0.5.2', title: 'Catatan Rilis',
+          sub: 'Riwayat rilis resmi Notchtiva untuk build Windows 11 x64 dan Linux amd64.', badge_latest: 'Terbaru',
           v52_lead: 'Calc & Kurs FX langsung, Catatan Cepat, 12 Web Popups, Win32 Keep Awake, serta perbaikan performa pemutar musik.',
           v52_1: 'Mengganti menu hitung dan web statis dengan Calc & Live FX untuk 12 mata uang, konversi unit dan zona waktu, Catatan Cepat dengan Copy/Save, serta 12 jendela web khusus.',
           v52_2: 'Menyelesaikan kelambatan bertahap pemutar musik lewat pembatasan cache sampul album, penghapusan request LRCLIB ganda, dan pembersihan penumpukan timer (~15.8 MB RAM diam, 22.5 us tick pasif).',
           v52_3: 'Menambahkan saklar langsung Win32 SetThreadExecutionState Keep Awake pada tab Kontrol di samping tombol mikrofon dan volume.',
           v52_4: 'Menyediakan installer Windows x64 (2.02 MiB) bersama paket Linux amd64 .deb dan .AppImage resmi di GitHub Releases.',
-          dl_exe: 'Unduh Setup (.exe)',
-          view_gh: 'Lihat Rilis di GitHub',
+          dl_exe: 'Unduh Setup (.exe)', view_gh: 'Lihat Rilis di GitHub',
           v51_lead: 'Pembaruan sinkronisasi lirik LRCLIB, perbaikan stabilitas SMTC, dan paket rilis Linux.',
           v51_1: 'Menyelaraskan garis waktu lagu lintas pemutar media via Windows SMTC dan Linux MPRIS.',
           v51_2: 'Menambahkan otomatisasi rilis paket Linux .deb dan .AppImage melalui GitHub Actions.',
@@ -493,7 +578,7 @@
 
       document.getElementById('langEn').addEventListener('click', () => setLang('en'));
       document.getElementById('langId').addEventListener('click', () => setLang('id'));
-    })();
+    });
   </script>
 </body>
 </html>
