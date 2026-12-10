@@ -1,223 +1,498 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Notchtiva | Release Notes</title>
-  <meta name="description" content="Release history and changelog for Notchtiva on Windows 11/10 and Linux.">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png">
-  <link rel="stylesheet" href="./apple.css">
+  <meta name="description" content="Official version history and technical changelog for Notchtiva on Windows 11 and Linux." />
+  <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-hero: #1b1b1c;
+      --bg-band: #141415;
+      --bg-surface: #232325;
+      --bg-surface-2: #2b2b2e;
+      --ink-1: #f5f5f4;
+      --ink-2: #a8a8ae;
+      --ink-3: #8c8c94;
+      --btn-bg: #ffffff;
+      --btn-ink: #141415;
+      --accent: #e89b3c;
+      --radius: 6px;
+      --radius-lg: 14px;
+      --f-display: 'Newsreader', Georgia, serif;
+      --f-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 960px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-hero);
+      color: var(--ink-1);
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: var(--f-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      background-color: var(--bg-hero);
+      color: var(--ink-1);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: none;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink-1);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: min(100% - 2.5rem, var(--max-w));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-hero);
+      height: 68px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .nav-back {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 8px;
+      transition: color 0.2s ease-out;
+    }
+
+    .nav-back:hover {
+      color: var(--ink-1);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 3px;
+    }
+
+    .lang-btn {
+      min-width: 38px;
+      min-height: 36px;
+      padding: 0 9px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background-color: var(--bg-surface-2);
+      color: var(--ink-1);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 18px;
+      min-height: 40px;
+      border-radius: var(--radius);
+      white-space: nowrap;
+      transition: background-color 0.2s ease-out;
+    }
+
+    .nav-cta:hover {
+      background-color: #e6e6e4;
+    }
+
+    .page-head {
+      padding: clamp(3rem, 6vw, 4.75rem) 0 2.5rem;
+    }
+
+    .page-title {
+      font-family: var(--f-display);
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+    }
+
+    .page-sub {
+      margin-top: 0.9rem;
+      font-size: 17px;
+      color: var(--ink-2);
+      max-width: 54ch;
+    }
+
+    .releases-wrap {
+      padding-bottom: 5rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .release-card {
+      background-color: var(--bg-band);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .rel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .rel-version-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .rel-version {
+      font-family: var(--f-display);
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--ink-1);
+    }
+
+    .rel-badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background-color: var(--accent);
+      color: var(--btn-ink);
+    }
+
+    .rel-date {
+      font-size: 14px;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rel-lead {
+      font-size: 16px;
+      color: var(--ink-1);
+      font-weight: 500;
+    }
+
+    .rel-list {
+      list-style: disc;
+      padding-left: 1.3rem;
+      display: grid;
+      gap: 0.65rem;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    .rel-hash {
+      background-color: var(--bg-hero);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .rel-hash-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .rel-hash code {
+      font-size: 13px;
+      color: var(--ink-1);
+      word-break: break-all;
+    }
+
+    .rel-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .rel-link-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-surface);
+      color: var(--ink-1);
+      transition: background-color 0.2s ease-out;
+    }
+
+    .rel-link-btn:hover {
+      background-color: var(--bg-surface-2);
+    }
+
+    .rel-link-primary {
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+    }
+
+    .rel-link-primary:hover {
+      background-color: #e6e6e4;
+    }
+
+    .site-footer {
+      background-color: var(--bg-band);
+      padding: 2rem 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    @media (max-width: 600px) {
+      .nav-cta {
+        display: none;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="split">
-      <!-- Desktop Functional Layer Sidebar (>= 900px) -->
-      <aside class="sidebar glass" aria-label="Primary navigation">
-        <a href="./" class="sidebar-head" style="text-decoration:none;">
-          <img src="./assets/notchtiva-logo.png" alt="Notchtiva icon">
-          <div>
-            <div class="sidebar-title">Notchtiva</div>
-            <div class="sidebar-sub">v0.5.2</div>
-          </div>
-        </a>
-
-        <div class="sidebar-group-label" data-i18n="sideExplore">Explore</div>
-        <a href="./#overview" class="sidebar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9h8"/></svg>
-          <span data-i18n="navOverview">Overview</span>
-        </a>
-        <a href="./#views" class="sidebar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-          <span data-i18n="navViews">All 17 Views</span>
-        </a>
-        <a href="./#specs" class="sidebar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-          <span data-i18n="navSpecs">Modules &amp; Specs</span>
-        </a>
-
-        <div class="sidebar-group-label" data-i18n="sideDist">Release</div>
-        <a href="./#install" class="sidebar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
-          <span data-i18n="navInstall">Download</span>
-        </a>
-        <a href="./whats-new.html" class="sidebar-item" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span data-i18n="navLog">Release Notes</span>
-        </a>
-      </aside>
-
-      <div class="main-col">
-        <header class="toolbar glass">
-          <a href="./" class="toolbar-brand">
-            <img src="./assets/notchtiva-logo.png" alt="Notchtiva logo">
-            <span>Notchtiva</span>
-          </a>
-          <span class="toolbar-loc t-subhead t-secondary" data-i18n="navLog">Release Notes</span>
-          <div class="toolbar-controls">
-            <div class="segmented" role="group" aria-label="Language switch">
-              <button type="button" id="langEn" aria-pressed="true">EN</button>
-              <button type="button" id="langId" aria-pressed="false">ID</button>
-            </div>
-            <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" class="btn btn--prominent toolbar-dl" data-i18n="topDl">Download</a>
-          </div>
-        </header>
-
-        <main class="screen">
-          <div class="section-block" style="margin-bottom: var(--space-5);">
-            <h1 class="t-large-title" data-i18n="title">Release Notes</h1>
-            <p class="t-subhead t-secondary" style="margin: 6px 0 0;" data-i18n="lede">Verified updates and fixes shipped in each Notchtiva build.</p>
-          </div>
-
-          <div class="list-section-header" data-i18n="hdrLatest">Latest Build</div>
-          <div class="list" id="v052">
-            <div class="list-row" style="align-items: flex-start; flex-direction: column;">
-              <div style="display:flex; align-items:center; gap: 10px;">
-                <span class="t-title-2">v0.5.2</span>
-                <span class="status-tag" data-i18n="latestBadge">Latest</span>
-              </div>
-              <div class="t-subhead t-secondary" data-i18n="r052sub">Live FX Math, Quick Note, Web Popups, Keep Awake &amp; Color Picker</div>
-              <ul class="release-list-items">
-                <li data-i18n="r052a">Upgraded Math Drawer into Calc &amp; Live FX (12 live currencies cached for 6 hours, k/rb/jt shorthands, tax math like 250k + 11%, timezone conversion) alongside a persistent Quick Note scratchpad.</li>
-                <li data-i18n="r052b">Replaced iframe-blocked Web Drawer with native Tauri Web Popups (open_web_window) and added real Win32 Keep Awake display lock with compact AWAKE badge.</li>
-                <li data-i18n="r052c">Added 2-second delayed Pick Color RGB eyedropper with 5-swatch history beside Snip Screen and Game Bar, plus soft alert chimes for due reminders.</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="list-section-header" data-i18n="hdrArchive">Previous Releases</div>
-          <div class="list">
-            <div class="list-row" id="v051" style="align-items: flex-start; flex-direction: column;">
-              <div class="t-title-3">v0.5.1</div>
-              <div class="t-subhead t-secondary" data-i18n="r051sub">Windows 11 (.exe, Scoop, WinGet PR #500426) &amp; Linux</div>
-              <ul class="release-list-items">
-                <li data-i18n="r051a">Eliminated multi-hour music memory and polling buildup by bounding album art caches and snapshot IPC emissions across SMTC and MPRIS.</li>
-                <li data-i18n="r051b">Added direct Scoop bucket packaging (bucket/notchtiva.json) and submitted WinGet v0.5.1 manifests (#500426, CLA approved).</li>
-                <li data-i18n="r051c">Maintained lightweight runtime profile around 15.8 MB idle RAM and 22.5 us passive loop tick.</li>
-              </ul>
-            </div>
-
-            <div class="list-row" id="v050" style="align-items: flex-start; flex-direction: column;">
-              <div class="t-title-3">v0.5.0</div>
-              <div class="t-subhead t-secondary" data-i18n="r050sub">Optical Liquid Glass &amp; Compact Navigation Dock</div>
-              <ul class="release-list-items">
-                <li data-i18n="r050a">Shipped Liquid Glass finishes (Crystal, Frosted, Smoked) alongside Obsidian, Graphite, Rose, Lavender, Peach, and Sakura surface presets.</li>
-                <li data-i18n="r050b">Introduced unified compact bottom dock bar for 1-click navigation between island utility panels.</li>
-                <li data-i18n="r050c">Added local AI coding agents detector (Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes) plus LAN PC Deck mobile remote trigger.</li>
-              </ul>
-            </div>
-
-            <div class="list-row" id="v040" style="align-items: flex-start; flex-direction: column;">
-              <div class="t-title-3">v0.4.x</div>
-              <div class="t-subhead t-secondary" data-i18n="r040sub">Notchtiva Rebrand, Prayer Horizon &amp; Daily Utilities</div>
-              <ul class="release-list-items">
-                <li data-i18n="r040a">Rebranded cleanly to Notchtiva with custom transparent-background acoustic orb mark and Source-Available GitHub repository.</li>
-                <li data-i18n="r040b">Added Solar Prayer Horizon Tracker (Subuh through Isya), +250 ml Hydration Counter with hourly bar chart, and Pomodoro focus timer.</li>
-                <li data-i18n="r040c">Built Web Drawer with inline FX math (100 usd to idr=), filterable Clipboard Vault, Send-to-Phone LAN QR upload, and Ctrl+Alt+M mic mute.</li>
-              </ul>
-            </div>
-          </div>
-
-          <footer class="page-footer">
-            <span data-i18n="footCopy">&copy; 2026 Notchtiva &middot; Source-Available License &middot; Synced lyrics via LRCLIB</span>
-            <div class="page-footer-links">
-              <a href="./" data-i18n="backHome">Overview</a>
-              <a href="https://github.com/JosuaZxz/Notchtiva/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
-            </div>
-          </footer>
-        </main>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="./index.html" aria-label="Back to Notchtiva home">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-name">Notchtiva</span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-back" href="./index.html" data-i18n="back_home">Overview</a>
+        <div class="lang-group" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
+        </div>
+        <a class="nav-cta" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Download v0.5.2</a>
       </div>
     </div>
+  </header>
 
-    <nav class="tabbar glass" aria-label="Bottom navigation">
-      <a href="./#overview" class="tab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9h8"/></svg>
-        <span data-i18n="tabOverview">Overview</span>
-      </a>
-      <a href="./#views" class="tab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-        <span data-i18n="tabViews">17 Views</span>
-      </a>
-      <a href="./#install" class="tab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
-        <span data-i18n="tabInstall">Install</span>
-      </a>
-      <a href="./whats-new.html" class="tab" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span data-i18n="tabReleases">Releases</span>
-      </a>
-    </nav>
-  </div>
+  <main class="container">
+    <section class="page-head">
+      <h1 class="page-title" data-i18n="title">Release Notes</h1>
+      <p class="page-sub" data-i18n="sub">Verified desktop releases across Windows 11 x64 and Linux amd64 builds.</p>
+    </section>
+
+    <section class="releases-wrap" aria-label="Version history">
+      <article class="release-card">
+        <div class="rel-top">
+          <div class="rel-version-wrap">
+            <h2 class="rel-version">v0.5.2</h2>
+            <span class="rel-badge" data-i18n="badge_latest">Latest</span>
+          </div>
+          <span class="rel-date">December 2026</span>
+        </div>
+        <p class="rel-lead" data-i18n="v52_lead">Calc &amp; Live FX, Quick Note, 12 Web Popups, Win32 Keep Awake, and smooth music playback cleanup.</p>
+        <ul class="rel-list">
+          <li data-i18n="v52_1">Replaced static math and web drawers with Quick Calc &amp; Live FX across 12 currencies, unit conversions, timezone math, Quick Note with Copy/Save, and 12 dedicated popup windows.</li>
+          <li data-i18n="v52_2">Resolved music player progressive slowdown by bounding album cover cache, deduplicating LRCLIB fetches, and removing timer stacking (~15.8 MB idle RAM, 22.5 us passive poll tick).</li>
+          <li data-i18n="v52_3">Added direct Win32 SetThreadExecutionState Keep Awake switch inside Quick Controls beside mic mute and volume.</li>
+          <li data-i18n="v52_4">Shipped Windows x64 NSIS setup (2.02 MiB) plus Linux amd64 .deb and .AppImage bundles on GitHub Releases.</li>
+        </ul>
+        <div class="rel-hash">
+          <div class="rel-hash-label">Notchtiva_0.5.2_x64-setup.exe SHA-256</div>
+          <code>5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd</code>
+        </div>
+        <div class="rel-links">
+          <a class="rel-link-btn rel-link-primary" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="dl_exe">Download Setup (.exe)</a>
+          <a class="rel-link-btn" href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2" target="_blank" rel="noopener noreferrer" data-i18n="view_gh">View Release on GitHub</a>
+          <a class="rel-link-btn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a>
+        </div>
+      </article>
+
+      <article class="release-card">
+        <div class="rel-top">
+          <div class="rel-version-wrap">
+            <h2 class="rel-version">v0.5.1</h2>
+          </div>
+          <span class="rel-date">December 2026</span>
+        </div>
+        <p class="rel-lead" data-i18n="v51_lead">LRCLIB synced lyrics improvements, SMTC stability fixes, and Linux packaging.</p>
+        <ul class="rel-list">
+          <li data-i18n="v51_1">Synchronized multi-player playback timeline over Windows SMTC and Linux MPRIS backends.</li>
+          <li data-i18n="v51_2">Added automated GitHub Actions release builds for Linux .deb and .AppImage targets.</li>
+        </ul>
+      </article>
+
+      <article class="release-card">
+        <div class="rel-top">
+          <div class="rel-version-wrap">
+            <h2 class="rel-version">v0.5.0</h2>
+          </div>
+          <span class="rel-date">November 2026</span>
+        </div>
+        <p class="rel-lead" data-i18n="v50_lead">Public launch under Notchtiva with Scoop bucket and WinGet submission.</p>
+        <ul class="rel-list">
+          <li data-i18n="v50_1">Established native Rust core with global hotkeys (Ctrl+Alt+N/M/P/H), Prayer solar arc, Hydration tracker, Clipboard Vault, File Shelf, and AI Agent slots.</li>
+          <li data-i18n="v50_2">Published Scoop bucket manifest and opened microsoft/winget-pkgs PR #500426 (CLA approved).</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Notchtiva</span>
+      <a href="./index.html" data-i18n="back_home_full">Back to Notchtiva Overview</a>
+    </div>
+  </footer>
 
   <script>
     (function () {
-      const i18n = {
+      const I18N = {
         en: {
-          sideExplore: 'Explore', sideDist: 'Release',
-          navOverview: 'Overview', navViews: 'All 17 Views', navSpecs: 'Modules & Specs', navInstall: 'Download', navLog: 'Release Notes',
-          topDl: 'Download', title: 'Release Notes', lede: 'Verified updates and fixes shipped in each Notchtiva build.',
-          hdrLatest: 'Latest Build', latestBadge: 'Latest', hdrArchive: 'Previous Releases',
-          r052sub: 'Live FX Math, Quick Note, Web Popups, Keep Awake & Color Picker',
-          r052a: 'Upgraded Math Drawer into Calc & Live FX (12 live currencies cached for 6 hours, k/rb/jt shorthands, tax math like 250k + 11%, timezone conversion) alongside a persistent Quick Note scratchpad.',
-          r052b: 'Replaced iframe-blocked Web Drawer with native Tauri Web Popups (open_web_window) and added real Win32 Keep Awake display lock with compact AWAKE badge.',
-          r052c: 'Added 2-second delayed Pick Color RGB eyedropper with 5-swatch history beside Snip Screen and Game Bar, plus soft alert chimes for due reminders.',
-          r051sub: 'Windows 11 (.exe, Scoop, WinGet PR #500426) & Linux',
-          r051a: 'Eliminated multi-hour music memory and polling buildup by bounding album art caches and snapshot IPC emissions across SMTC and MPRIS.',
-          r051b: 'Added direct Scoop bucket packaging (bucket/notchtiva.json) and submitted WinGet v0.5.1 manifests (#500426, CLA approved).',
-          r051c: 'Maintained lightweight runtime profile around 15.8 MB idle RAM and 22.5 us passive loop tick.',
-          r050sub: 'Optical Liquid Glass & Compact Navigation Dock',
-          r050a: 'Shipped Liquid Glass finishes (Crystal, Frosted, Smoked) alongside Obsidian, Graphite, Rose, Lavender, Peach, and Sakura surface presets.',
-          r050b: 'Introduced unified compact bottom dock bar for 1-click navigation between island utility panels.',
-          r050c: 'Added local AI coding agents detector (Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes) plus LAN PC Deck mobile remote trigger.',
-          r040sub: 'Notchtiva Rebrand, Prayer Horizon & Daily Utilities',
-          r040a: 'Rebranded cleanly to Notchtiva with custom transparent-background acoustic orb mark and Source-Available GitHub repository.',
-          r040b: 'Added Solar Prayer Horizon Tracker (Subuh through Isya), +250 ml Hydration Counter with hourly bar chart, and Pomodoro focus timer.',
-          r040c: 'Built Web Drawer with inline FX math (100 usd to idr=), filterable Clipboard Vault, Send-to-Phone LAN QR upload, and Ctrl+Alt+M mic mute.',
-          footCopy: '© 2026 Notchtiva · Source-Available License · Synced lyrics via LRCLIB',
-          backHome: 'Overview',
-          tabOverview: 'Overview', tabViews: '17 Views', tabInstall: 'Install', tabReleases: 'Releases'
+          back_home: 'Overview',
+          nav_dl: 'Download v0.5.2',
+          title: 'Release Notes',
+          sub: 'Verified desktop releases across Windows 11 x64 and Linux amd64 builds.',
+          badge_latest: 'Latest',
+          v52_lead: 'Calc & Live FX, Quick Note, 12 Web Popups, Win32 Keep Awake, and smooth music playback cleanup.',
+          v52_1: 'Replaced static math and web drawers with Quick Calc & Live FX across 12 currencies, unit conversions, timezone math, Quick Note with Copy/Save, and 12 dedicated popup windows.',
+          v52_2: 'Resolved music player progressive slowdown by bounding album cover cache, deduplicating LRCLIB fetches, and removing timer stacking (~15.8 MB idle RAM, 22.5 us passive poll tick).',
+          v52_3: 'Added direct Win32 SetThreadExecutionState Keep Awake switch inside Quick Controls beside mic mute and volume.',
+          v52_4: 'Shipped Windows x64 NSIS setup (2.02 MiB) plus Linux amd64 .deb and .AppImage bundles on GitHub Releases.',
+          dl_exe: 'Download Setup (.exe)',
+          view_gh: 'View Release on GitHub',
+          v51_lead: 'LRCLIB synced lyrics improvements, SMTC stability fixes, and Linux packaging.',
+          v51_1: 'Synchronized multi-player playback timeline over Windows SMTC and Linux MPRIS backends.',
+          v51_2: 'Added automated GitHub Actions release builds for Linux .deb and .AppImage targets.',
+          v50_lead: 'Public launch under Notchtiva with Scoop bucket and WinGet submission.',
+          v50_1: 'Established native Rust core with global hotkeys (Ctrl+Alt+N/M/P/H), Prayer solar arc, Hydration tracker, Clipboard Vault, File Shelf, and AI Agent slots.',
+          v50_2: 'Published Scoop bucket manifest and opened microsoft/winget-pkgs PR #500426 (CLA approved).',
+          back_home_full: 'Back to Notchtiva Overview'
         },
         id: {
-          sideExplore: 'Jelajahi', sideDist: 'Rilis',
-          navOverview: 'Ringkasan', navViews: '17 Tampilan', navSpecs: 'Modul & Spesifikasi', navInstall: 'Unduh', navLog: 'Catatan Rilis',
-          topDl: 'Unduh', title: 'Catatan Rilis', lede: 'Pembaruan dan perbaikan terverifikasi di setiap versi Notchtiva.',
-          hdrLatest: 'Rilis Terbaru', latestBadge: 'Terbaru', hdrArchive: 'Versi Sebelumnya',
-          r052sub: 'Live FX, Catatan Cepat, Web Popups, Keep Awake & Pipet Warna',
-          r052a: 'Meningkatkan Kalkulator menjadi Calc & Live FX (12 kurs aktif cache 6 jam, singkatan k/rb/jt, hitung PPN 250k + 11%, konversi zona waktu) plus papan tulis Quick Note.',
-          r052b: 'Mengganti Web Drawer berbasis iframe dengan jendela native Web Popups agar tidak diblokir situs, serta menghadirkan Win32 Keep Awake penahan layar tidur.',
-          r052c: 'Menambah pipet warna Pick Color tunda 2 detik dengan riwayat 5 swatch di samping Snip Screen dan Game Bar, plus suara lonceng lembut saat timer/pengingat habis.',
-          r051sub: 'Windows 11 (.exe, Scoop, WinGet PR #500426) & Linux',
-          r051a: 'Menghilangkan penumpukan memori saat memutar musik lama dengan membatasi cache sampul lagu serta frekuensi snapshot IPC di SMTC dan MPRIS.',
-          r051b: 'Menambahkan manifest Scoop bucket (bucket/notchtiva.json) serta mendaftarkan paket WinGet v0.5.1 (#500426, CLA disetujui).',
-          r051c: 'Menjaga penggunaan daya ringan di kisaran 15.8 MB RAM saat diam dan 22.5 us tick loop.',
-          r050sub: 'Liquid Glass Optikal & Dock Navigasi Ringkas',
-          r050a: 'Merilis efek Liquid Glass (Crystal, Frosted, Smoked) bersama tema Obsidian, Graphite, Rose, Lavender, Peach, dan Sakura.',
-          r050b: 'Menyematkan dock satu baris di bagian bawah kapsul untuk berpindah antar utilitas cukup sekali klik.',
-          r050c: 'Menambahkan pendeteksi agent CLI lokal (Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes) plus kontrol PC Deck via LAN.',
-          r040sub: 'Rebrand Notchtiva, Jadwal Sholat & Utilitas Harian',
-          r040a: 'Rebrand bersih ke Notchtiva dengan ikon orisinal latar transparan dan repositori publik Source-Available.',
-          r040b: 'Menghadirkan pelacak jadwal sholat kurva matahari (Subuh hingga Isya), penghitung minum +250 ml per jam, dan timer Pomodoro.',
-          r040c: 'Menambahkan Web Drawer dengan kalkulator kurs (100 usd to idr=), Clipboard Vault, unggah file lewat QR ke HP, dan pintasan mic Ctrl+Alt+M.',
-          footCopy: '© 2026 Notchtiva · Lisensi Source-Available · Lirik oleh LRCLIB',
-          backHome: 'Ringkasan',
-          tabOverview: 'Ringkasan', tabViews: '17 Tampilan', tabInstall: 'Pasang', tabReleases: 'Rilis'
+          back_home: 'Beranda',
+          nav_dl: 'Unduh v0.5.2',
+          title: 'Catatan Rilis',
+          sub: 'Riwayat rilis resmi Notchtiva untuk build Windows 11 x64 dan Linux amd64.',
+          badge_latest: 'Terbaru',
+          v52_lead: 'Calc & Kurs FX langsung, Catatan Cepat, 12 Web Popups, Win32 Keep Awake, serta perbaikan performa pemutar musik.',
+          v52_1: 'Mengganti menu hitung dan web statis dengan Calc & Live FX untuk 12 mata uang, konversi unit dan zona waktu, Catatan Cepat dengan Copy/Save, serta 12 jendela web khusus.',
+          v52_2: 'Menyelesaikan kelambatan bertahap pemutar musik lewat pembatasan cache sampul album, penghapusan request LRCLIB ganda, dan pembersihan penumpukan timer (~15.8 MB RAM diam, 22.5 us tick pasif).',
+          v52_3: 'Menambahkan saklar langsung Win32 SetThreadExecutionState Keep Awake pada tab Kontrol di samping tombol mikrofon dan volume.',
+          v52_4: 'Menyediakan installer Windows x64 (2.02 MiB) bersama paket Linux amd64 .deb dan .AppImage resmi di GitHub Releases.',
+          dl_exe: 'Unduh Setup (.exe)',
+          view_gh: 'Lihat Rilis di GitHub',
+          v51_lead: 'Pembaruan sinkronisasi lirik LRCLIB, perbaikan stabilitas SMTC, dan paket rilis Linux.',
+          v51_1: 'Menyelaraskan garis waktu lagu lintas pemutar media via Windows SMTC dan Linux MPRIS.',
+          v51_2: 'Menambahkan otomatisasi rilis paket Linux .deb dan .AppImage melalui GitHub Actions.',
+          v50_lead: 'Peluncuran perdana merek Notchtiva bersama Scoop bucket dan antrean paket WinGet.',
+          v50_1: 'Menghadirkan inti Rust native dengan pintasan global (Ctrl+Alt+N/M/P/H), busur jadwal shalat, pelacak minum, Clipboard Vault, Rak File, dan pantauan agen AI.',
+          v50_2: 'Menerbitkan repositori Scoop bucket dan membuka pengajuan microsoft/winget-pkgs PR #500426 (CLA disetujui).',
+          back_home_full: 'Kembali ke Halaman Utama Notchtiva'
         }
       };
-      const en = document.getElementById('langEn');
-      const id = document.getElementById('langId');
-      function apply(l) {
-        document.documentElement.lang = l;
-        en.setAttribute('aria-pressed', String(l === 'en'));
-        id.setAttribute('aria-pressed', String(l === 'id'));
+
+      function setLang(l) {
+        const lang = l === 'id' ? 'id' : 'en';
+        document.documentElement.lang = lang;
+        document.getElementById('langEn').setAttribute('aria-pressed', String(lang === 'en'));
+        document.getElementById('langId').setAttribute('aria-pressed', String(lang === 'id'));
         document.querySelectorAll('[data-i18n]').forEach((el) => {
-          const k = el.dataset.i18n;
-          if (i18n[l][k] !== undefined) el.textContent = i18n[l][k];
+          const k = el.getAttribute('data-i18n');
+          if (I18N[lang][k]) el.textContent = I18N[lang][k];
         });
       }
-      en.addEventListener('click', () => apply('en'));
-      id.addEventListener('click', () => apply('id'));
-      apply('en');
+
+      document.getElementById('langEn').addEventListener('click', () => setLang('en'));
+      document.getElementById('langId').addEventListener('click', () => setLang('id'));
     })();
   </script>
 </body>

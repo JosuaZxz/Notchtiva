@@ -1,758 +1,2244 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Notchtiva v0.5.2 | Dynamic Island Overlay for Windows 11 and Linux</title>
-  <meta name="description" content="Source-Available top-edge Dynamic Island and Liquid Glass overlay for Windows 11/10 and Linux. Synced lyrics, live FX math, Quick Note, Web Popups, Win32 Keep Awake, prayer arc, clipboard vault, and QR phone file shelf.">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png">
-  <meta property="og:title" content="Notchtiva v0.5.2 | Dynamic Island for Windows 11 and Linux">
-  <meta property="og:description" content="Top-edge Dynamic Island overlay for Windows 11 and Linux with synced lyrics, Calc & Live FX, Quick Note, Web Popups, Keep Awake, and 17 utility panels.">
-  <meta property="og:image" content="./screenshots/notchtiva-music.png">
-  <meta property="og:type" content="website">
-  <link rel="stylesheet" href="./apple.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notchtiva | Dynamic Island Workspace for Windows &amp; Linux</title>
+  <meta name="description" content="A lightweight Dynamic Island utility bar for Windows 11 and Linux. Synced LRCLIB lyrics, Live FX math, Quick Note, Web Popups, Prayer arc, and Keep Awake in ~15.8 MB RAM." />
+  <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-hero: #1b1b1c;
+      --bg-band: #141415;
+      --bg-surface: #232325;
+      --bg-surface-2: #2b2b2e;
+      --bg-device: #0f0f10;
+      --ink-1: #f5f5f4;
+      --ink-2: #a8a8ae;
+      --ink-3: #8c8c94;
+      --btn-bg: #ffffff;
+      --btn-ink: #141415;
+      --accent: #e89b3c;
+      --accent-ink: #141415;
+      --ok: #34d399;
+      --radius: 6px;
+      --radius-lg: 14px;
+      --f-display: 'Newsreader', Georgia, serif;
+      --f-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+      background-color: var(--bg-hero);
+      color: var(--ink-1);
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: var(--f-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink-1);
+      background-color: var(--bg-hero);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    code, pre, kbd {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: none;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink-1);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .container {
+      width: min(100% - 2.5rem, var(--max-w));
+      margin-inline: auto;
+    }
+
+    /* Navigation Bar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-hero);
+      height: 68px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: start;
+      min-height: 44px;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-1);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.85rem;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      padding: 10px 4px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.2s ease-out;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--ink-1);
+    }
+
+    .nav-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 3px;
+    }
+
+    .lang-btn {
+      min-width: 38px;
+      min-height: 36px;
+      padding: 0 9px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      transition: background-color 0.2s ease-out, color 0.2s ease-out;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background-color: var(--bg-surface-2);
+      color: var(--ink-1);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 18px;
+      min-height: 40px;
+      border-radius: var(--radius);
+      white-space: nowrap;
+      transition: background-color 0.2s ease-out, transform 0.2s var(--ease);
+    }
+
+    .nav-cta:hover {
+      background-color: #e6e6e4;
+    }
+
+    .nav-cta:active {
+      transform: translateY(1px);
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      background-color: var(--bg-surface);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 68px;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background-color: var(--bg-band);
+      padding: 1rem 1.25rem 1.5rem;
+    }
+
+    .mobile-drawer.is-open {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .mobile-drawer a,
+    .mobile-drawer-row {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-1);
+      padding: 0 0.5rem;
+      border-radius: var(--radius);
+    }
+
+    /* Hero Stage */
+    .hero {
+      position: relative;
+      background-color: var(--bg-hero);
+      padding: clamp(2.6rem, 5.5vh, 4.4rem) 0 0;
+      overflow: hidden;
+    }
+
+    .hero-contours {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .hero-contours svg {
+      width: 100%;
+      height: 100%;
+      min-height: 620px;
+      display: block;
+    }
+
+    .contour-path {
+      fill: none;
+      stroke: rgba(245, 245, 244, 0.055);
+      stroke-width: 1.15;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-family: var(--f-display);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 5.4vw, 4.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.026em;
+      color: var(--ink-1);
+      max-width: 17ch;
+      text-wrap: balance;
+    }
+
+    .hero-sub {
+      margin-top: 1.05rem;
+      font-size: clamp(0.98rem, 1.25vw, 1.08rem);
+      line-height: 1.5;
+      color: var(--ink-2);
+      max-width: 72ch;
+    }
+
+    .hero-ctas {
+      margin-top: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    .store-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      min-width: 214px;
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+      text-align: left;
+      transition: background-color 0.2s ease-out, transform 0.25s var(--ease);
+    }
+
+    .store-btn:hover {
+      background-color: #e9e9e7;
+      transform: translateY(-2px);
+    }
+
+    .store-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .store-meta {
+      display: block;
+      font-size: 13px;
+      line-height: 1.15;
+      color: #46464a;
+      font-weight: 500;
+    }
+
+    .store-label {
+      display: block;
+      font-size: 15px;
+      line-height: 1.25;
+      font-weight: 600;
+      color: var(--btn-ink);
+    }
+
+    /* Rising Desktop Preview Horizon */
+    .hero-showcase {
+      width: min(100%, 784px);
+      margin-top: clamp(2rem, 4.2vh, 3rem);
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 14px 14px 20px;
+      will-change: transform;
+      transition: transform 0.45s var(--ease);
+    }
+
+    .showcase-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 12px;
+    }
+
+    .showcase-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      background-color: transparent;
+      transition: background-color 0.2s ease-out, color 0.2s ease-out;
+    }
+
+    .chip-btn:hover {
+      background-color: var(--bg-surface-2);
+      color: var(--ink-1);
+    }
+
+    .chip-btn[aria-selected="true"],
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+      font-weight: 600;
+    }
+
+    .step-arrows {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 36px;
+      border-radius: var(--radius);
+      background-color: var(--bg-surface-2);
+      color: var(--ink-1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease-out;
+    }
+
+    .icon-btn:hover {
+      background-color: #36363b;
+    }
+
+    /* Strict 76:53 ratio guarantees zero top cropping on every viewport */
+    .stage-frame {
+      width: min(100%, 760px);
+      aspect-ratio: 76 / 53;
+      margin-inline: auto;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: var(--bg-device);
+      position: relative;
+    }
+
+    .stage-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center top;
+      transition: opacity 0.28s ease-out, transform 0.35s var(--ease);
+    }
+
+    .stage-frame img.is-switching {
+      opacity: 0.35;
+      transform: scale(0.985);
+    }
+
+    .stage-caption {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      text-align: left;
+      padding-inline: 2px;
+    }
+
+    .stage-cap-text {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .stage-cap-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .stage-cap-sub {
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-left: 8px;
+    }
+
+    .stage-open-btn {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-1);
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: var(--radius);
+      background-color: var(--bg-surface-2);
+      transition: background-color 0.2s ease-out;
+    }
+
+    .stage-open-btn:hover {
+      background-color: #38383d;
+    }
+
+    /* Alternating Quiet Bands */
+    .band-dark {
+      background-color: var(--bg-band);
+      padding: clamp(4.2rem, 8vw, 6.5rem) 0;
+    }
+
+    .band-charcoal {
+      background-color: var(--bg-hero);
+      padding: clamp(4.2rem, 8vw, 6.5rem) 0;
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .sec-title {
+      font-family: var(--f-display);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.022em;
+      color: var(--ink-1);
+      max-width: 18ch;
+    }
+
+    .sec-desc {
+      font-size: 16px;
+      color: var(--ink-2);
+      max-width: 44ch;
+    }
+
+    /* Views Inspector Grid */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      background-color: var(--bg-surface);
+      color: var(--ink-2);
+      transition: background-color 0.2s ease-out, color 0.2s ease-out;
+    }
+
+    .filter-btn:hover {
+      background-color: var(--bg-surface-2);
+      color: var(--ink-1);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+      font-weight: 600;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .inspector-stage {
+      background-color: var(--bg-surface);
+      padding: 14px;
+      border-radius: var(--radius-lg);
+    }
+
+    .inspector-meta {
+      background-color: var(--bg-hero);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      display: grid;
+      gap: 1rem;
+    }
+
+    .view-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .view-heading {
+      font-family: var(--f-display);
+      font-size: 1.85rem;
+      line-height: 1.12;
+      font-weight: 400;
+      color: var(--ink-1);
+    }
+
+    .view-copy {
+      font-size: 15px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+
+    .view-meta-row {
+      display: grid;
+      gap: 0.45rem;
+      padding-top: 0.5rem;
+    }
+
+    .meta-kv {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 14px;
+    }
+
+    .meta-k {
+      color: var(--ink-3);
+    }
+
+    .meta-v {
+      color: var(--ink-1);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .inspector-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.4rem;
+    }
+
+    .ui-btn-primary {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius);
+      background-color: var(--btn-bg);
+      color: var(--btn-ink);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease-out;
+    }
+
+    .ui-btn-primary:hover {
+      background-color: #e6e6e4;
+    }
+
+    .ui-btn-secondary {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      background-color: var(--bg-surface);
+      color: var(--ink-1);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease-out;
+    }
+
+    .ui-btn-secondary:hover {
+      background-color: var(--bg-surface-2);
+    }
+
+    .thumb-grid {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .thumb-card {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 8px;
+      text-align: left;
+      display: grid;
+      gap: 8px;
+      min-height: 44px;
+      transition: background-color 0.2s ease-out, transform 0.25s var(--ease);
+    }
+
+    .thumb-card:hover {
+      background-color: var(--bg-surface-2);
+      transform: translateY(-2px);
+    }
+
+    .thumb-card[aria-pressed="true"] {
+      outline: 2px solid var(--btn-bg);
+      outline-offset: -2px;
+      background-color: var(--bg-surface-2);
+    }
+
+    .thumb-shot {
+      width: 100%;
+      aspect-ratio: 76 / 53;
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: var(--bg-device);
+    }
+
+    .thumb-shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center top;
+    }
+
+    .thumb-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-1);
+      line-height: 1.3;
+    }
+
+    .empty-views, .error-views {
+      padding: 2rem;
+      border-radius: var(--radius);
+      background-color: var(--bg-surface);
+      color: var(--ink-2);
+      font-size: 15px;
+      text-align: center;
+    }
+
+    /* Specs & Architecture Editorial Split */
+    .arch-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+
+    .arch-aside {
+      position: sticky;
+      top: 96px;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .metric-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .metric-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: var(--radius);
+      background-color: var(--bg-band);
+    }
+
+    .metric-label {
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .mod-block {
+      background-color: var(--bg-band);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: background-color 0.2s ease-out, transform 0.25s var(--ease);
+    }
+
+    .mod-block:hover {
+      background-color: #19191b;
+      transform: translateY(-2px);
+    }
+
+    .mod-tag {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .mod-name {
+      margin-top: 0.4rem;
+      font-family: var(--f-display);
+      font-size: 1.5rem;
+      line-height: 1.15;
+      font-weight: 400;
+      color: var(--ink-1);
+    }
+
+    .mod-body {
+      margin-top: 0.55rem;
+      font-size: 15px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+
+    .mod-jump {
+      align-self: flex-start;
+      min-height: 44px;
+      padding: 0 12px;
+      margin-left: -12px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s ease-out;
+    }
+
+    .mod-jump:hover {
+      background-color: var(--bg-surface);
+    }
+
+    .shortcut-strip {
+      margin-top: 2.25rem;
+      background-color: var(--bg-band);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .shortcut-item kbd {
+      background-color: var(--bg-surface);
+      color: var(--ink-1);
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* Install & Transparency */
+    .install-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 2.25rem;
+      align-items: start;
+    }
+
+    .install-panel {
+      background-color: var(--bg-hero);
+      border-radius: var(--radius-lg);
+      padding: 1.6rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .method-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .code-box {
+      background-color: var(--bg-device);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .code-box pre {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-1);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .code-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .copy-feedback {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ok);
+    }
+
+    .sha-panel {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .sha-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .sha-code {
+      font-size: 13px;
+      color: var(--ink-1);
+      word-break: break-all;
+    }
+
+    .sha-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.25rem;
+    }
+
+    .sha-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-1);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .faq-stack {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .faq-item {
+      background-color: var(--bg-hero);
+      border-radius: var(--radius);
+      padding: 0.25rem 1.25rem;
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-plus {
+      font-size: 18px;
+      color: var(--ink-2);
+      transition: transform 0.2s ease-out;
+    }
+
+    .faq-item[open] .faq-plus {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      padding-bottom: 1.1rem;
+      font-size: 15px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+
+    /* Final CTA Band & Footer */
+    .closing-cta {
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 1.25rem;
+    }
+
+    .closing-title {
+      font-family: var(--f-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.024em;
+      max-width: 18ch;
+      color: var(--ink-1);
+    }
+
+    .site-footer {
+      background-color: var(--bg-band);
+      padding: 2rem 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .footer-brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    .footer-links a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.2s ease-out;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink-1);
+    }
+
+    /* Dialog Lightbox */
+    dialog.lightbox {
+      margin: auto;
+      width: min(92vw, 760px);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background-color: var(--bg-surface);
+      color: var(--ink-1);
+      border: 0;
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+    }
+
+    dialog.lightbox::backdrop {
+      background-color: rgba(10, 10, 12, 0.85);
+    }
+
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .lb-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .lb-frame {
+      width: auto;
+      max-width: 100%;
+      max-height: 64dvh;
+      aspect-ratio: 76 / 53;
+      margin-inline: auto;
+      background-color: var(--bg-device);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .lb-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center top;
+    }
+
+    .lb-foot {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .lb-desc {
+      font-size: 14px;
+      color: var(--ink-2);
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* Scroll Reveal Choreography */
+    .reveal-node {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.55s var(--ease), transform 0.65s var(--ease);
+    }
+
+    .js-ready .reveal-node:not(.is-visible) {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+
+    @media (max-width: 960px) {
+      .nav-wrap {
+        grid-template-columns: auto auto;
+        justify-content: space-between;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .inspector-grid,
+      .arch-layout,
+      .install-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .arch-aside {
+        position: static;
+      }
+
+      .mod-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-cta {
+        display: none;
+      }
+
+      .hero-ctas {
+        width: 100%;
+      }
+
+      .store-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .showcase-bar {
+        justify-content: space-between;
+      }
+
+      .thumb-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+
+      .js-ready .reveal-node:not(.is-visible) {
+        opacity: 1;
+        transform: none;
+      }
+
+      .hero-showcase {
+        transform: none !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="split">
-      <!-- Desktop Functional Layer Sidebar (>= 900px) -->
-      <aside class="sidebar glass" aria-label="Primary navigation">
-        <a href="#overview" class="sidebar-head" style="text-decoration:none;">
-          <img src="./assets/notchtiva-logo.png" alt="Notchtiva icon">
-          <div>
-            <div class="sidebar-title">Notchtiva</div>
-            <div class="sidebar-sub">v0.5.2</div>
-          </div>
-        </a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#showcase" aria-label="Notchtiva home">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-name">Notchtiva</span>
+      </a>
 
-        <div class="sidebar-group-label" data-i18n="sideExplore">Explore</div>
-        <a href="#overview" class="sidebar-item" data-nav="overview" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9h8"/></svg>
-          <span data-i18n="navOverview">Overview</span>
-        </a>
-        <a href="#views" class="sidebar-item" data-nav="views">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-          <span data-i18n="navViews">All 17 Views</span>
-        </a>
-        <a href="#specs" class="sidebar-item" data-nav="specs">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-          <span data-i18n="navSpecs">Modules &amp; Specs</span>
-        </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#showcase" data-i18n="nav_showcase">Showcase</a>
+        <a href="#views" data-i18n="nav_views">Views</a>
+        <a href="#specs" data-i18n="nav_specs">Specs</a>
+        <a href="#install" data-i18n="nav_install">Install</a>
+        <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
+      </nav>
 
-        <div class="sidebar-group-label" data-i18n="sideDist">Release</div>
-        <a href="#install" class="sidebar-item" data-nav="install">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
-          <span data-i18n="navInstall">Download</span>
-        </a>
-        <a href="./whats-new.html" class="sidebar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span data-i18n="navLog">Release Notes</span>
-        </a>
-      </aside>
-
-      <!-- Main Column -->
-      <div class="main-col">
-        <!-- Sticky Top Toolbar -->
-        <header class="toolbar glass">
-          <a href="#overview" class="toolbar-brand">
-            <img src="./assets/notchtiva-logo.png" alt="Notchtiva logo">
-            <span>Notchtiva</span>
-          </a>
-          <span class="toolbar-loc t-subhead t-secondary" id="toolbarLocation" data-i18n="navOverview">Overview</span>
-          <div class="toolbar-controls">
-            <div class="segmented" role="group" aria-label="Language switch">
-              <button type="button" id="langEn" aria-pressed="true">EN</button>
-              <button type="button" id="langId" aria-pressed="false">ID</button>
-            </div>
-            <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" class="btn btn--prominent toolbar-dl" data-i18n="topDl">Download</a>
-          </div>
-        </header>
-
-        <main class="screen">
-          <!-- SECTION 1: OVERVIEW & SPOTLIGHT STAGE -->
-          <section id="overview" class="section-block">
-            <div class="app-hero">
-              <img class="app-icon-mark" src="./assets/notchtiva-logo.png" alt="Notchtiva desktop icon">
-              <div class="app-hero-copy">
-                <div class="app-hero-title-row">
-                  <h1 class="t-large-title">Notchtiva</h1>
-                  <span class="status-tag">v0.5.2</span>
-                </div>
-                <p class="app-meta-line" data-i18n="heroMeta">Windows 11/10 (x64) &middot; Linux (X11 &amp; Wayland) &middot; Source-Available</p>
-                <p class="app-hero-desc" data-i18n="heroDesc">Top-edge Dynamic Island overlay for desktop utilities: synced LRCLIB lyrics, live 12-currency calculator, persistent Quick Note, native Web Popups, Win32 Keep Awake, prayer arc, and LAN phone file transfer.</p>
-              </div>
-              <div class="app-hero-actions">
-                <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" class="btn btn--prominent" data-i18n="heroDlBtn">Download Setup (.exe)</a>
-                <a href="#views" class="btn btn--tinted" data-i18n="heroViewsBtn">Browse 17 Screens</a>
-              </div>
-            </div>
-
-            <div class="showcase-card">
-              <div class="showcase-bar">
-                <div class="segmented" id="spotTabs" role="tablist" aria-label="Workflow spotlight">
-                  <button type="button" data-spot="0" aria-pressed="true" data-i18n="spTab0">Idle</button>
-                  <button type="button" data-spot="1" aria-pressed="false" data-i18n="spTab1">Music</button>
-                  <button type="button" data-spot="2" aria-pressed="false" data-i18n="spTab2">Focus</button>
-                  <button type="button" data-spot="3" aria-pressed="false" data-i18n="spTab3">Calc &amp; FX</button>
-                  <button type="button" data-spot="4" aria-pressed="false" data-i18n="spTab4">Prayer</button>
-                  <button type="button" data-spot="5" aria-pressed="false" data-i18n="spTab5">Controls</button>
-                </div>
-                <div class="pager-row">
-                  <button type="button" class="btn btn--tinted btn--sm" id="spotPrev" aria-label="Previous spotlight view">&lt;</button>
-                  <span class="t-footnote t-secondary t-mono" id="spotCounter">1 / 6</span>
-                  <button type="button" class="btn btn--tinted btn--sm" id="spotNext" aria-label="Next spotlight view">&gt;</button>
-                </div>
-              </div>
-
-              <div class="frame-stage">
-                <img id="spotImg" src="./screenshots/notchtiva-idle-capsule.png" alt="Notchtiva idle status capsule at screen top" width="760" height="530">
-              </div>
-              <div class="state-banner" id="spotError" hidden>
-                <span data-i18n="imgErrMsg">Preview image could not load.</span>
-                <button type="button" class="btn btn--plain btn--sm" id="spotRetry" data-i18n="retryBtn">Retry</button>
-              </div>
-
-              <div class="frame-caption-bar">
-                <div class="frame-caption-text">
-                  <h3 id="spotTitle">Idle Presence</h3>
-                  <p id="spotDesc">Rests cleanly at the top edge as an optical clock pill, glowing status capsule, blinking mascot eyes, or minimal bar.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- SECTION 2: ALL 17 SCREENSHOTS INSPECTOR -->
-          <section id="views" class="section-block">
-            <div style="margin-bottom: var(--space-3);">
-              <h2 class="t-title-1" data-i18n="viewsHeading">All 17 Screens</h2>
-              <p class="t-subhead t-secondary" style="margin: 4px 0 0;" data-i18n="viewsSub">Filter by category or select any thumbnail to inspect full resolution.</p>
-            </div>
-
-            <div class="showcase-card">
-              <div class="showcase-bar">
-                <div class="segmented" role="group" aria-label="Filter screens by category">
-                  <button type="button" data-filter="all" aria-pressed="true" data-i18n="fAll">All (17)</button>
-                  <button type="button" data-filter="media" aria-pressed="false" data-i18n="fMedia">Idle &amp; Media</button>
-                  <button type="button" data-filter="daily" aria-pressed="false" data-i18n="fDaily">Daily &amp; Calc</button>
-                  <button type="button" data-filter="system" aria-pressed="false" data-i18n="fSys">System &amp; AI</button>
-                </div>
-                <div class="pager-row">
-                  <button type="button" class="btn btn--tinted btn--sm" id="galOpenLb" data-i18n="inspectBtn">Inspect Fullscreen</button>
-                  <button type="button" class="btn btn--tinted btn--sm" id="galPrev" aria-label="Previous screenshot">&lt;</button>
-                  <span class="t-footnote t-secondary t-mono" id="galCounter">1 / 17</span>
-                  <button type="button" class="btn btn--tinted btn--sm" id="galNext" aria-label="Next screenshot">&gt;</button>
-                </div>
-              </div>
-
-              <div class="frame-stage frame-stage--clickable" id="galStage" role="button" tabindex="0" aria-label="Inspect selected screenshot fullscreen">
-                <img id="galImg" src="./screenshots/notchtiva-music.png" alt="Notchtiva Music and Synced Lyrics capture" width="760" height="530">
-              </div>
-
-              <div class="state-banner" id="galEmpty" hidden>
-                <span data-i18n="galEmptyMsg">No views match this filter.</span>
-                <button type="button" class="btn btn--plain btn--sm" id="galResetFilter" data-i18n="resetFilterBtn">Show All</button>
-              </div>
-
-              <div class="frame-caption-bar">
-                <div class="frame-caption-text">
-                  <h3 id="galTitle">Music &amp; Synced Lyrics</h3>
-                  <p id="galDesc">Adaptive album cover gradient, wavy progress bar, and line-highlighted LRCLIB lyrics.</p>
-                </div>
-              </div>
-
-              <div class="thumb-grid" id="thumbStrip" role="list" aria-label="Screen thumbnails"></div>
-            </div>
-          </section>
-
-          <!-- SECTION 3: MODULES, SPECS & SHORTCUTS (APPLE GROUPED LISTS) -->
-          <section id="specs" class="section-block">
-            <div style="margin-bottom: var(--space-3);">
-              <h2 class="t-title-1" data-i18n="specsHeading">Modules &amp; Specifications</h2>
-            </div>
-
-            <div class="list-section-header" data-i18n="hdrModules">Included Panels</div>
-            <div class="list">
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="m1T">Idle Styles &amp; Top Notch</div>
-                  <div class="list-row-sub" data-i18n="m1D">Switch between Optical Clock, Status Capsule, Mascot Eyes, or Minimal Bar with hover-to-open and click-to-lock focus behavior.</div>
-                </div>
-                <span class="list-row-val" data-i18n="m1V">4 Modes</span>
-              </div>
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="m2T">Media &amp; LRCLIB Synced Lyrics</div>
-                  <div class="list-row-sub" data-i18n="m2D">Event-driven Windows SMTC and Linux MPRIS2 control with bounded album-art caches and click-to-seek lyrics drawer.</div>
-                </div>
-                <span class="list-row-val">SMTC / MPRIS2</span>
-              </div>
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="m3T">Calc &amp; Live FX, Quick Note &amp; Web Popups</div>
-                  <div class="list-row-sub" data-i18n="m3D">Live 12-currency rates (6h cache), k/rb/jt shorthands, tax math, timezone converter, persistent scratchpad, and native web windows.</div>
-                </div>
-                <span class="list-row-val">v0.5.2</span>
-              </div>
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="m4T">Quick Controls &amp; Win32 Keep Awake</div>
-                  <div class="list-row-sub" data-i18n="m4D">Volume &amp; brightness sliders, Win32 SetThreadExecutionState sleep lock with AWAKE badge, Snip Screen, Game Bar, and 2s RGB eyedropper.</div>
-                </div>
-                <span class="list-row-val">Win32 / DWM</span>
-              </div>
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="m5T">Prayer Arc, Hydration, Pomodoro &amp; Reminders</div>
-                  <div class="list-row-sub" data-i18n="m5D">Offline Subuh to Isya calculations (Kemenag/MWL/ISNA), +250 ml water log, 4-round focus clock, and soft chime timer alerts.</div>
-                </div>
-                <span class="list-row-val" data-i18n="m5V">Offline Ready</span>
-              </div>
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="m6T">Clipboard Vault, File Shelf &amp; AI Monitor</div>
-                  <div class="list-row-sub" data-i18n="m6D">Search text/link/image clipboard thumbnails, exchange files via local Wi-Fi QR, and monitor running CLI coding agents.</div>
-                </div>
-                <span class="list-row-val">Local LAN</span>
-              </div>
-            </div>
-
-            <div class="list-section-header" data-i18n="hdrRuntime">Measured Footprint &amp; Shortcuts</div>
-            <div class="list">
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="r1T">Idle Process Memory</div>
-                </div>
-                <span class="list-row-val t-mono">~15.8 MB</span>
-              </div>
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="r2T">Passive Loop Tick</div>
-                </div>
-                <span class="list-row-val t-mono">22.5 us</span>
-              </div>
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="r3T">Windows NSIS Installer Size</div>
-                </div>
-                <span class="list-row-val t-mono">2.02 MiB</span>
-              </div>
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title" data-i18n="r4T">Toggle Island &middot; Mute Mic &middot; Play/Pause &middot; Hide Pill</div>
-                </div>
-                <span class="list-row-val t-mono">Ctrl+Alt+ N / M / P / H</span>
-              </div>
-            </div>
-          </section>
-
-          <!-- SECTION 4: INSTALL & TRANSPARENCY -->
-          <section id="install" class="section-block">
-            <div style="margin-bottom: var(--space-3);">
-              <h2 class="t-title-1" data-i18n="instHeading">Download &amp; Install</h2>
-              <p class="t-subhead t-secondary" style="margin: 4px 0 0;" data-i18n="instSub">Windows builds install per user with no administrator prompt required.</p>
-            </div>
-
-            <div class="showcase-card" style="margin-bottom: var(--space-5);">
-              <div class="showcase-bar" style="margin-bottom: var(--space-2);">
-                <div class="segmented" role="tablist" aria-label="Installation method">
-                  <button type="button" data-inst-tab="direct" aria-pressed="true" data-i18n="instT0">Direct Setup (.exe)</button>
-                  <button type="button" data-inst-tab="scoop" aria-pressed="false">Scoop Bucket</button>
-                  <button type="button" data-inst-tab="winget" aria-pressed="false">WinGet (PR #500426)</button>
-                  <button type="button" data-inst-tab="linux" aria-pressed="false">Linux (.deb / .AppImage)</button>
-                </div>
-              </div>
-
-              <p class="t-subhead t-secondary" id="instPanelDesc" style="margin: var(--space-2) 0 0;">Download Notchtiva_0.5.2_x64-setup.exe directly and optionally verify its SHA-256 hash below.</p>
-              <pre class="code-well" id="instCode">Get-FileHash .\Notchtiva_0.5.2_x64-setup.exe -Algorithm SHA256</pre>
-
-              <div class="app-hero-actions" style="padding-top: var(--space-1);">
-                <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" class="btn btn--prominent btn--sm" id="instPrimaryLink" data-i18n="instDlExe">Download v0.5.2 (.exe)</a>
-                <button type="button" class="btn btn--tinted btn--sm" id="instCopyBtn" data-copy="Get-FileHash .\Notchtiva_0.5.2_x64-setup.exe -Algorithm SHA256" data-i18n="copyCmd">Copy Command</button>
-                <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2" target="_blank" rel="noopener noreferrer" class="btn btn--plain btn--sm" data-i18n="openRelBtn">Open GitHub Release</a>
-              </div>
-            </div>
-
-            <div class="list-section-header" data-i18n="hdrSha">Checksum Verification</div>
-            <div class="list">
-              <div class="list-row">
-                <div class="list-row-main">
-                  <div class="list-row-title">Notchtiva_0.5.2_x64-setup.exe</div>
-                  <div class="list-row-sub t-mono" style="word-break: break-all;">5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd</div>
-                </div>
-                <div class="pager-row">
-                  <button type="button" class="btn btn--tinted btn--sm" id="copyShaBtn" data-copy="5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd" data-i18n="copySha">Copy SHA256</button>
-                  <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer" class="btn btn--plain btn--sm">SHA256SUMS.txt</a>
-                </div>
-              </div>
-            </div>
-
-            <div class="list-section-header" data-i18n="hdrFaq">Common Questions</div>
-            <div class="list faq-list">
-              <details open>
-                <summary data-i18n="fq1">Why does Windows SmartScreen prompt on first launch?</summary>
-                <p data-i18n="fa1">Notchtiva ships as a free independent build without a paid commercial Authenticode certificate yet. You can audit all Rust and TypeScript source files on GitHub, verify SHA256SUMS.txt above, then choose "More info" followed by "Run anyway".</p>
-              </details>
-              <details>
-                <summary data-i18n="fq2">What changed in v0.5.2 and is the long music session lag fixed?</summary>
-                <p data-i18n="fa2">Release v0.5.2 adds Calc &amp; Live FX (12 live currencies, k/rb/jt shorthands, timezones), Quick Note, native Tauri Web Popups, Win32 Keep Awake, a 2-second delayed color eyedropper, soft reminder chimes, while preserving the bounded SMTC/MPRIS caches from v0.5.1.</p>
-              </details>
-              <details>
-                <summary data-i18n="fq3">Which platforms and media apps are supported?</summary>
-                <p data-i18n="fa3">Windows 11 and Windows 10 (64-bit) through native Windows SMTC (Spotify, Apple Music, browsers), plus Debian/Ubuntu (.deb) and Linux (.AppImage) over MPRIS2 on X11 and Wayland.</p>
-              </details>
-              <details>
-                <summary data-i18n="fq4">What network traffic leaves this device?</summary>
-                <p data-i18n="fa4">Zero analytics or account tracking. Internet requests run only when fetching LRCLIB lyrics, 6-hour FX exchange rates, or opt-in city weather. Clipboard Vault, Quick Note, File Shelf, and Phone Remote run locally.</p>
-              </details>
-            </div>
-          </section>
-
-          <footer class="page-footer">
-            <span data-i18n="footCopy">&copy; 2026 Notchtiva &middot; Source-Available License &middot; Synced lyrics via LRCLIB</span>
-            <div class="page-footer-links">
-              <a href="./whats-new.html" data-i18n="navLog">Release Notes</a>
-              <a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="licenseLink">License</a>
-            </div>
-          </footer>
-        </main>
+      <div class="nav-actions">
+        <div class="lang-group" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
+        </div>
+        <a class="nav-cta" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_download">Download v0.5.2</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
       </div>
     </div>
+  </header>
 
-    <!-- Mobile Bottom Tab Bar (< 900px) -->
-    <nav class="tabbar glass" aria-label="Bottom navigation">
-      <a href="#overview" class="tab" data-nav="overview" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9h8"/></svg>
-        <span data-i18n="tabOverview">Overview</span>
-      </a>
-      <a href="#views" class="tab" data-nav="views">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-        <span data-i18n="tabViews">17 Views</span>
-      </a>
-      <a href="#install" class="tab" data-nav="install">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
-        <span data-i18n="tabInstall">Install</span>
-      </a>
-      <a href="./whats-new.html" class="tab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span data-i18n="tabReleases">Releases</span>
-      </a>
-    </nav>
-  </div>
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <a href="#showcase" data-i18n="nav_showcase">Showcase</a>
+    <a href="#views" data-i18n="nav_views">Views</a>
+    <a href="#specs" data-i18n="nav_specs">Specs</a>
+    <a href="#install" data-i18n="nav_install">Install</a>
+    <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
+    <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_download">Download v0.5.2</a>
+  </nav>
 
-  <!-- Fullscreen Modal Sheet for Screenshots -->
-  <div class="sheet-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" aria-hidden="true">
-    <div class="sheet-modal">
-      <div class="sheet-head">
-        <span class="t-headline" id="lbTitle">Music &amp; Synced Lyrics</span>
-        <button type="button" class="btn btn--tinted btn--sm" id="lbClose" data-i18n="lbClose">Close (Esc)</button>
+  <main>
+    <section class="hero" id="showcase">
+      <div class="hero-contours" aria-hidden="true">
+        <svg viewBox="0 0 1440 760" preserveAspectRatio="none">
+          <path class="contour-path" d="M-40,560 C240,410 520,690 860,520 C1120,390 1290,460 1500,320" />
+          <path class="contour-path" d="M-40,590 C250,435 535,715 885,540 C1140,412 1300,488 1500,348" />
+          <path class="contour-path" d="M-40,620 C260,460 550,740 910,560 C1160,434 1315,514 1500,376" />
+          <path class="contour-path" d="M-40,650 C270,485 565,765 935,580 C1180,456 1330,540 1500,404" />
+          <path class="contour-path" d="M-40,680 C285,515 585,790 960,602 C1200,480 1345,568 1500,434" />
+          <path class="contour-path" d="M-40,710 C300,545 605,815 985,624 C1220,504 1360,596 1500,464" />
+        </svg>
       </div>
-      <div class="sheet-media">
-        <img id="lbImg" src="./screenshots/notchtiva-music.png" alt="Fullscreen Notchtiva preview" width="760" height="530">
-      </div>
-      <div class="sheet-foot">
-        <span class="t-subhead t-secondary" id="lbDesc">Adaptive album cover gradient, wavy progress bar, and line-highlighted LRCLIB lyrics.</span>
-        <div class="pager-row">
-          <button type="button" class="btn btn--tinted btn--sm" id="lbPrev" aria-label="Previous screenshot">&lt;</button>
-          <button type="button" class="btn btn--tinted btn--sm" id="lbNext" aria-label="Next screenshot">&gt;</button>
+
+      <div class="container hero-inner">
+        <h1 class="hero-title" id="heroTitle" data-i18n="hero_title">Desktop utilities,<br />right at the top edge.</h1>
+        <p class="hero-sub" data-i18n="hero_sub">Synced lyrics, Live FX math, quick notes, web popups, and Keep Awake in ~15.8 MB RAM.</p>
+
+        <div class="hero-ctas">
+          <a class="store-btn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z" />
+            </svg>
+            <span>
+              <span class="store-meta" data-i18n="cta_win_meta">Windows 11 Setup · 2.02 MiB</span>
+              <span class="store-label" data-i18n="cta_win_label">Download .exe (v0.5.2)</span>
+            </span>
+          </a>
+
+          <a class="store-btn" href="#views">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            <span>
+              <span class="store-meta" data-i18n="cta_views_meta">Full Screenshot Archive</span>
+              <span class="store-label" data-i18n="cta_views_label">Browse All 17 Views</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="hero-showcase" id="heroShowcase">
+          <div class="showcase-bar">
+            <div class="showcase-tabs" role="tablist" aria-label="Featured island views">
+              <button type="button" class="chip-btn" role="tab" data-hero-key="music" aria-selected="true" data-i18n="tab_music">Music</button>
+              <button type="button" class="chip-btn" role="tab" data-hero-key="idle_clock" aria-selected="false" data-i18n="tab_idle">Idle</button>
+              <button type="button" class="chip-btn" role="tab" data-hero-key="web_math" aria-selected="false" data-i18n="tab_calc">Calc &amp; FX</button>
+              <button type="button" class="chip-btn" role="tab" data-hero-key="focus" aria-selected="false" data-i18n="tab_focus">Focus</button>
+              <button type="button" class="chip-btn" role="tab" data-hero-key="prayer" aria-selected="false" data-i18n="tab_prayer">Prayer</button>
+              <button type="button" class="chip-btn" role="tab" data-hero-key="controls" aria-selected="false" data-i18n="tab_controls">Controls</button>
+            </div>
+            <div class="step-arrows">
+              <button type="button" class="icon-btn" id="heroPrev" aria-label="Previous featured view">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button type="button" class="icon-btn" id="heroNext" aria-label="Next featured view">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="stage-frame">
+            <img id="heroImg" src="./screenshots/notchtiva-music.png" alt="Notchtiva Music player with synced LRCLIB lyrics" width="760" height="530" />
+          </div>
+
+          <div class="stage-caption">
+            <div class="stage-cap-text">
+              <span class="stage-cap-title" id="heroCapTitle">Music &amp; LRCLIB Lyrics</span>
+              <span class="stage-cap-sub" id="heroCapSub">Adaptive cover backdrop, waveform scrubber, and bounded lyrics cache.</span>
+            </div>
+            <button type="button" class="stage-open-btn" id="heroOpenLb" data-i18n="open_full">Open Viewer</button>
+          </div>
         </div>
       </div>
+    </section>
+
+    <section class="band-dark" id="views">
+      <div class="container">
+        <div class="sec-head reveal-node">
+          <div>
+            <h2 class="sec-title" data-i18n="views_title">Seventeen real views.</h2>
+            <p class="sec-desc" data-i18n="views_desc">Every module captured directly from running builds. Switch categories or inspect individual windows at full scale.</p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter views by category">
+            <button type="button" class="filter-btn" data-cat="all" aria-pressed="true" data-i18n="cat_all">All (17)</button>
+            <button type="button" class="filter-btn" data-cat="media" aria-pressed="false" data-i18n="cat_media">Idle &amp; Media (6)</button>
+            <button type="button" class="filter-btn" data-cat="daily" aria-pressed="false" data-i18n="cat_daily">Daily &amp; Calc (5)</button>
+            <button type="button" class="filter-btn" data-cat="system" aria-pressed="false" data-i18n="cat_system">System &amp; AI (6)</button>
+          </div>
+        </div>
+
+        <div class="inspector-grid reveal-node">
+          <div class="inspector-stage">
+            <div class="stage-frame">
+              <img id="galImg" src="./screenshots/notchtiva-music.png" alt="Selected Notchtiva module capture" width="760" height="530" />
+            </div>
+          </div>
+
+          <aside class="inspector-meta" aria-live="polite">
+            <div class="view-counter" id="galCounter">1 / 17</div>
+            <h3 class="view-heading" id="galTitle">Music &amp; LRCLIB Lyrics</h3>
+            <p class="view-copy" id="galCopy">Pulls cover colors over SMTC and MPRIS, renders a live waveform scrubber, and streams synced LRCLIB lyrics with fixed-cap memory in v0.5.2.</p>
+            <div class="view-meta-row">
+              <div class="meta-kv">
+                <span class="meta-k" data-i18n="meta_cat">Category</span>
+                <span class="meta-v" id="galCatLabel">Idle &amp; Media</span>
+              </div>
+              <div class="meta-kv">
+                <span class="meta-k" data-i18n="meta_res">Frame</span>
+                <span class="meta-v">760 x 530 PNG</span>
+              </div>
+              <div class="meta-kv">
+                <span class="meta-k" data-i18n="meta_key">Shortcut</span>
+                <span class="meta-v"><code id="galKeyLabel">Ctrl+Alt+P</code></span>
+              </div>
+            </div>
+            <div class="inspector-controls">
+              <button type="button" class="ui-btn-secondary" id="galPrev" data-i18n="btn_prev">Previous</button>
+              <button type="button" class="ui-btn-secondary" id="galNext" data-i18n="btn_next">Next</button>
+              <button type="button" class="ui-btn-primary" id="galOpenLb" data-i18n="open_full">Open Viewer</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="thumb-grid reveal-node" id="thumbGrid" role="list" aria-label="View thumbnails"></div>
+        <div class="empty-views" id="emptyViews" hidden data-i18n="empty_views">No screenshots match this category.</div>
+        <div class="error-views" id="errorViews" hidden data-i18n="error_views">Preview asset failed to load. Check ./screenshots/ paths.</div>
+      </div>
+    </section>
+
+    <section class="band-charcoal" id="specs">
+      <div class="container">
+        <div class="arch-layout">
+          <div class="arch-aside reveal-node">
+            <div>
+              <h2 class="sec-title" data-i18n="specs_title">Built to stay quiet in memory.</h2>
+              <p class="sec-desc" style="margin-top: 0.75rem;" data-i18n="specs_desc">Written in native Rust with Tauri v2 and Win32 hooks so polling loops stay asleep until media or hotkeys wake them.</p>
+            </div>
+            <div class="metric-list">
+              <div class="metric-row">
+                <span class="metric-label" data-i18n="m_ram">Idle working memory</span>
+                <span class="metric-val">~15.8 MB</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label" data-i18n="m_tick">Passive poll tick (v0.5.2)</span>
+                <span class="metric-val">22.5 us</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label" data-i18n="m_size">Windows x64 installer</span>
+                <span class="metric-val">2.02 MiB</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label" data-i18n="m_views">Shipped module views</span>
+                <span class="metric-val">17</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mod-grid reveal-node">
+            <article class="mod-block">
+              <div>
+                <div class="mod-tag" data-i18n="mod_1_tag">Media &amp; Lyrics</div>
+                <h3 class="mod-name" data-i18n="mod_1_title">SMTC &amp; MPRIS Player</h3>
+                <p class="mod-body" data-i18n="mod_1_body">Adaptive album color fill, line-by-line LRCLIB lyrics, bounded LRU cover cache, and zero timer stacking in v0.5.2.</p>
+              </div>
+              <button type="button" class="mod-jump" data-jump="music">
+                <span data-i18n="inspect_btn">Inspect view</span>
+                <span aria-hidden="true">-&gt;</span>
+              </button>
+            </article>
+
+            <article class="mod-block">
+              <div>
+                <div class="mod-tag" data-i18n="mod_2_tag">Daily Utilities</div>
+                <h3 class="mod-name" data-i18n="mod_2_title">Calc, Live FX &amp; Quick Note</h3>
+                <p class="mod-body" data-i18n="mod_2_body">Inline expressions like 250k + 11%, 12 live currencies, timezone flips, scratchpad notes with Copy/Save, and 12 web popups.</p>
+              </div>
+              <button type="button" class="mod-jump" data-jump="web_math">
+                <span data-i18n="inspect_btn">Inspect view</span>
+                <span aria-hidden="true">-&gt;</span>
+              </button>
+            </article>
+
+            <article class="mod-block">
+              <div>
+                <div class="mod-tag" data-i18n="mod_3_tag">Power &amp; Audio</div>
+                <h3 class="mod-name" data-i18n="mod_3_title">Keep Awake &amp; Quick Controls</h3>
+                <p class="mod-body" data-i18n="mod_3_body">One-click Win32 ES_DISPLAY_REQUIRED sleep inhibit, mic toggle, master volume slider, and DND switch straight from the pill.</p>
+              </div>
+              <button type="button" class="mod-jump" data-jump="controls">
+                <span data-i18n="inspect_btn">Inspect view</span>
+                <span aria-hidden="true">-&gt;</span>
+              </button>
+            </article>
+
+            <article class="mod-block">
+              <div>
+                <div class="mod-tag" data-i18n="mod_4_tag">Focus &amp; Rhythm</div>
+                <h3 class="mod-name" data-i18n="mod_4_title">Pomodoro, Prayer &amp; Hydration</h3>
+                <p class="mod-body" data-i18n="mod_4_body">Solar prayer arc with automatic city countdown, 250 ml hydration logging, CPU/RAM vitals, and quick timed reminders.</p>
+              </div>
+              <button type="button" class="mod-jump" data-jump="prayer">
+                <span data-i18n="inspect_btn">Inspect view</span>
+                <span aria-hidden="true">-&gt;</span>
+              </button>
+            </article>
+
+            <article class="mod-block">
+              <div>
+                <div class="mod-tag" data-i18n="mod_5_tag">Workspace</div>
+                <h3 class="mod-name" data-i18n="mod_5_title">Clipboard Vault &amp; File Shelf</h3>
+                <p class="mod-body" data-i18n="mod_5_body">Search recent clipboard snippets, hold temporary dragged files between explorer folders, or launch pinned desktop apps.</p>
+              </div>
+              <button type="button" class="mod-jump" data-jump="clipboard">
+                <span data-i18n="inspect_btn">Inspect view</span>
+                <span aria-hidden="true">-&gt;</span>
+              </button>
+            </article>
+
+            <article class="mod-block">
+              <div>
+                <div class="mod-tag" data-i18n="mod_6_tag">Presence &amp; Calls</div>
+                <h3 class="mod-name" data-i18n="mod_6_title">Quiet Idle Styles &amp; Call Controls</h3>
+                <p class="mod-body" data-i18n="mod_6_body">Choose clock, minimal bar, capsule, or eyes animation at rest, plus hardware mic mute and AI agent watcher slots.</p>
+              </div>
+              <button type="button" class="mod-jump" data-jump="idle_eyes">
+                <span data-i18n="inspect_btn">Inspect view</span>
+                <span aria-hidden="true">-&gt;</span>
+              </button>
+            </article>
+          </div>
+        </div>
+
+        <div class="shortcut-strip reveal-node" aria-label="Global keyboard shortcuts">
+          <div class="shortcut-item"><span data-i18n="sc_toggle">Toggle Island</span><kbd>Ctrl+Alt+N</kbd></div>
+          <div class="shortcut-item"><span data-i18n="sc_mic">Mute Microphone</span><kbd>Ctrl+Alt+M</kbd></div>
+          <div class="shortcut-item"><span data-i18n="sc_play">Play or Pause Media</span><kbd>Ctrl+Alt+P</kbd></div>
+          <div class="shortcut-item"><span data-i18n="sc_hide">Hide or Restore Pill</span><kbd>Ctrl+Alt+H</kbd></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band-dark" id="install">
+      <div class="container">
+        <div class="sec-head reveal-node">
+          <div>
+            <h2 class="sec-title" data-i18n="install_title">Install and verify builds.</h2>
+            <p class="sec-desc" data-i18n="install_desc">Official binaries published via GitHub Releases with public SHA-256 verification sums.</p>
+          </div>
+        </div>
+
+        <div class="install-grid reveal-node">
+          <div class="install-panel">
+            <div class="method-tabs" role="tablist" aria-label="Installation method">
+              <button type="button" class="chip-btn" role="tab" data-method="exe" aria-selected="true">Windows (.exe)</button>
+              <button type="button" class="chip-btn" role="tab" data-method="scoop" aria-selected="false">Scoop</button>
+              <button type="button" class="chip-btn" role="tab" data-method="winget" aria-selected="false">WinGet PR</button>
+              <button type="button" class="chip-btn" role="tab" data-method="linux" aria-selected="false">Linux (.deb)</button>
+            </div>
+
+            <div class="code-box">
+              <pre id="installCode">Download: https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe</pre>
+              <div class="code-foot">
+                <button type="button" class="ui-btn-primary" id="copyCmdBtn" data-i18n="copy_cmd">Copy Command</button>
+                <span class="copy-feedback" id="copyStatus" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="sha-panel">
+              <div class="sha-label">Notchtiva_0.5.2_x64-setup.exe SHA-256</div>
+              <code class="sha-code" id="shaVal">5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd</code>
+              <div class="sha-links">
+                <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2" target="_blank" rel="noopener noreferrer" data-i18n="link_release">Release v0.5.2</a>
+                <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a>
+                <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-stack">
+            <details class="faq-item" open>
+              <summary>
+                <span data-i18n="faq_1_q">Why does Windows SmartScreen show Unknown publisher?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer" data-i18n="faq_1_a">Notchtiva v0.5.2 is an independent source-available release without a paid EV Authenticode certificate. Click More info then Run anyway, and match the SHA-256 hash against SHA256SUMS.txt before launching.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq_2_q">What improved in v0.5.2 over earlier builds?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer" data-i18n="faq_2_a">Rebuilt the music lyric poller to eliminate session timer creep (~15.8 MB idle RAM, 22.5 us passive tick) and replaced static drawers with live FX/math calculations, Quick Note, Web Popups, and Keep Awake.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq_3_q">Are WinGet and Linux packages available?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer" data-i18n="faq_3_a">Scoop and direct Windows .exe plus Linux .deb and .AppImage packages are ready immediately on GitHub Releases. WinGet manifest PR #500426 has CLA approved and awaits Microsoft review.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq_4_q">Does Notchtiva collect background telemetry?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer" data-i18n="faq_4_a">No analytics tracking runs inside the app. External calls occur only when you open weather lookup, live currency rates, or opt into synced LRCLIB lyrics.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band-charcoal">
+      <div class="container closing-cta reveal-node">
+        <h2 class="closing-title" data-i18n="closing_title">Clean tools that belong at the edge.</h2>
+        <div class="hero-ctas" style="margin-top: 0.25rem;">
+          <a class="store-btn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z" />
+            </svg>
+            <span>
+              <span class="store-meta" data-i18n="cta_win_meta">Windows 11 Setup · 2.02 MiB</span>
+              <span class="store-label" data-i18n="cta_win_label">Download .exe (v0.5.2)</span>
+            </span>
+          </a>
+          <a class="ui-btn-secondary" href="./whats-new.html" style="min-height: 54px; padding: 0 22px;" data-i18n="view_changelog">Read v0.5.2 Release Notes</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/notchtiva-logo.png" alt="Notchtiva logo" width="24" height="24" />
+        <span>Notchtiva</span>
+        <span style="color: var(--ink-3); font-weight: 400;">· &copy; 2026</span>
+      </div>
+      <div class="footer-links">
+        <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
+        <a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="foot_license">Source-Available License</a>
+        <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2" target="_blank" rel="noopener noreferrer">Releases</a>
+      </div>
     </div>
-  </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lbTitle">
+    <div class="lb-head">
+      <div class="lb-title" id="lbTitle">View</div>
+      <button type="button" class="ui-btn-secondary" id="lbClose" data-i18n="btn_close">Close</button>
+    </div>
+    <div class="lb-frame">
+      <img id="lbImg" src="./screenshots/notchtiva-music.png" alt="" width="760" height="530" />
+    </div>
+    <div class="lb-foot">
+      <p class="lb-desc" id="lbDesc"></p>
+      <div class="step-arrows">
+        <button type="button" class="ui-btn-secondary" id="lbPrev" data-i18n="btn_prev">Previous</button>
+        <button type="button" class="ui-btn-primary" id="lbNext" data-i18n="btn_next">Next</button>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     (function () {
-      let lang = 'en';
+      document.documentElement.classList.remove('no-js');
+      document.documentElement.classList.add('js-ready');
 
-      /* 1. Active nav tracking across desktop sidebar & mobile tab bar */
-      const navSections = ['overview', 'views', 'specs', 'install'];
-      const navLinks = [...document.querySelectorAll('[data-nav]')];
-      const toolbarLocation = document.getElementById('toolbarLocation');
+      const IMG = [
+        {
+          key: 'music', cat: 'media', file: 'notchtiva-music.png', keybind: 'Ctrl+Alt+P',
+          en_cat: 'Idle & Media', id_cat: 'Diam & Media',
+          en_title: 'Music & LRCLIB Lyrics',
+          id_title: 'Pemutar Musik & Lirik LRCLIB',
+          en_sub: 'Adaptive album gradient, waveform progress scrubber, and bounded LRCLIB lyrics.',
+          id_sub: 'Gradien sampul album adaptif, progress waveform, dan lirik sinkron LRCLIB.'
+        },
+        {
+          key: 'idle_clock', cat: 'media', file: 'notchtiva-idle-clock.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Idle & Media', id_cat: 'Diam & Media',
+          en_title: 'Idle · Clock & Media Strip',
+          id_title: 'Diam · Jam & Info Lagu',
+          en_sub: 'Compact top-edge pill showing live time alongside current track artwork.',
+          id_sub: 'Kapsul ringkas di tepi atas menampilkan waktu dan lagu aktif.'
+        },
+        {
+          key: 'idle_capsule', cat: 'media', file: 'notchtiva-idle-capsule.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Idle & Media', id_cat: 'Diam & Media',
+          en_title: 'Idle · Capsule Style',
+          id_title: 'Diam · Gaya Kapsul',
+          en_sub: 'Soft pill silhouette blending quietly beside top status icons.',
+          id_sub: 'Siluet kapsul bersih yang menyatu di tepi atas layar.'
+        },
+        {
+          key: 'idle_eyes', cat: 'media', file: 'notchtiva-idle-eyes.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Idle & Media', id_cat: 'Diam & Media',
+          en_title: 'Idle · Cursor Eyes',
+          id_title: 'Diam · Animasi Mata',
+          en_sub: 'Lightweight cursor-tracking eyes idle preset with zero idle CPU drag.',
+          id_sub: 'Preset mata ringan yang mengikuti kursor tanpa membebani CPU.'
+        },
+        {
+          key: 'idle_minimal', cat: 'media', file: 'notchtiva-idle-minimal.png', keybind: 'Ctrl+Alt+H',
+          en_cat: 'Idle & Media', id_cat: 'Diam & Media',
+          en_title: 'Idle · Minimal Bar',
+          id_title: 'Diam · Bar Minimal',
+          en_sub: 'Narrow edge indicator that expands cleanly on click or hover.',
+          id_sub: 'Indikator tipis yang terbuka cepat saat diklik atau disentuh kursor.'
+        },
+        {
+          key: 'settings', cat: 'media', file: 'notchtiva-settings.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Idle & Media', id_cat: 'Diam & Media',
+          en_title: 'Island Preferences & Style',
+          id_title: 'Pengaturan & Gaya Island',
+          en_sub: 'Configure idle presets, monitor anchor, hotkey bindings, and startup rules.',
+          id_sub: 'Atur gaya diam, posisi monitor, pintasan keyboard, dan autostart.'
+        },
+        {
+          key: 'focus', cat: 'daily', file: 'notchtiva-glass-widgets.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung',
+          en_title: 'Today, Pomodoro & Vitals',
+          id_title: 'Fokus, Pomodoro & Sistem',
+          en_sub: 'Focus timer cycles paired with CPU/RAM stats and opt-in weather check.',
+          id_sub: 'Siklus timer fokus lengkap dengan pantauan CPU/RAM dan cuaca kota.'
+        },
+        {
+          key: 'prayer', cat: 'daily', file: 'notchtiva-prayer.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung',
+          en_title: 'Solar Prayer Arc',
+          id_title: 'Jadwal Shalat & Busur',
+          en_sub: 'Live solar daylight curve with next prayer countdown and quick audio mute.',
+          id_sub: 'Kurva matahari dengan hitung mundur waktu shalat dan tombol mute cepat.'
+        },
+        {
+          key: 'water', cat: 'daily', file: 'notchtiva-water.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung',
+          en_title: 'Hydration Tracker',
+          id_title: 'Pengingat Minum Air',
+          en_sub: 'Single-click 250 ml logging toward your daily hydration goal.',
+          id_sub: 'Catat 250 ml air sekali klik untuk memantau target hidrasi harian.'
+        },
+        {
+          key: 'web_math', cat: 'daily', file: 'notchtiva-web-math.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung',
+          en_title: 'Calc & FX, Quick Note & Web Popups',
+          id_title: 'Calc & FX, Catatan & Web Popups',
+          en_sub: 'Live math, 12 currency conversions, timezone flips, scratchpad, and 12 pinned sites.',
+          id_sub: 'Kalkulator cepat, kurs 12 mata uang, zona waktu, catatan, dan 12 jendela web.'
+        },
+        {
+          key: 'reminders', cat: 'daily', file: 'notchtiva-reminders.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung',
+          en_title: 'Reminders & Quick Timers',
+          id_title: 'Pengingat & Timer Cepat',
+          en_sub: 'Set 15m breaks, tea timers, or task alarms without opening another app.',
+          id_sub: 'Atur alarm jeda singkat atau timer tugas langsung dari bilah atas.'
+        },
+        {
+          key: 'controls', cat: 'system', file: 'notchtiva-controls.png', keybind: 'Ctrl+Alt+M',
+          en_cat: 'System & AI', id_cat: 'Sistem & AI',
+          en_title: 'Controls & Win32 Keep Awake',
+          id_title: 'Kontrol & Win32 Keep Awake',
+          en_sub: 'Master volume slider, hardware mic mute, DND, and ES_DISPLAY_REQUIRED lock.',
+          id_sub: 'Pengatur volume utama, mute mikrofon, DND, dan penahan layar tidur.'
+        },
+        {
+          key: 'clipboard', cat: 'system', file: 'notchtiva-clipboard.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'System & AI', id_cat: 'Sistem & AI',
+          en_title: 'Clipboard Vault',
+          id_title: 'Riwayat Clipboard',
+          en_sub: 'Search and re-copy recent clipboard history directly from the notch.',
+          id_sub: 'Cari dan salin ulang riwayat teks clipboard terbaru dalam sekejap.'
+        },
+        {
+          key: 'launcher', cat: 'system', file: 'notchtiva-launcher.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'System & AI', id_cat: 'Sistem & AI',
+          en_title: 'App Launcher Grid',
+          id_title: 'Peluncur Aplikasi',
+          en_sub: 'Pin everyday desktop tools to keep the taskbar clean.',
+          id_sub: 'Sematkan aplikasi harian agar taskbar tetap bersih tanpa ikon menumpuk.'
+        },
+        {
+          key: 'calls', cat: 'system', file: 'notchtiva-calls.png', keybind: 'Ctrl+Alt+M',
+          en_cat: 'System & AI', id_cat: 'Sistem & AI',
+          en_title: 'Meeting & Mic Controls',
+          id_title: 'Kontrol Panggilan & Mic',
+          en_sub: 'Check mic state and mute immediately during voice calls.',
+          id_sub: 'Pantau status mikrofon dan bisukan seketika saat rapat berlangsung.'
+        },
+        {
+          key: 'shelf', cat: 'system', file: 'notchtiva-shelf.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'System & AI', id_cat: 'Sistem & AI',
+          en_title: 'File Shelf & Mobile Handoff',
+          id_title: 'Rak File Sementara',
+          en_sub: 'Park dragged files while sorting folders or stage mobile transfers.',
+          id_sub: 'Taruh berkas sementara saat merapikan folder atau kirim lewat ponsel.'
+        },
+        {
+          key: 'agents', cat: 'system', file: 'notchtiva-agents.png', keybind: 'Ctrl+Alt+N',
+          en_cat: 'System & AI', id_cat: 'Sistem & AI',
+          en_title: 'AI Agent Activity',
+          id_title: 'Pantauan Agen AI',
+          en_sub: 'Track active local coding agent jobs at a glance.',
+          id_sub: 'Pantau aktivitas agen pemrograman lokal dalam satu bilah.'
+        }
+      ];
 
-      const locLabels = {
-        en: { overview: 'Overview', views: 'All 17 Views', specs: 'Modules & Specs', install: 'Download' },
-        id: { overview: 'Ringkasan', views: '17 Tampilan', specs: 'Modul & Spesifikasi', install: 'Unduh' }
+      const HERO_KEYS = ['music', 'idle_clock', 'web_math', 'focus', 'prayer', 'controls'];
+
+      const METHODS = {
+        exe: 'Download: https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe',
+        scoop: 'scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva\nscoop install notchtiva',
+        winget: 'PR #500426 (CLA Approved, review pending):\nhttps://github.com/microsoft/winget-pkgs/pull/500426',
+        linux: 'wget https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.deb\nsudo apt install ./Notchtiva_0.5.2_amd64.deb'
       };
 
-      function setActiveNav(id) {
-        navLinks.forEach((a) => a.setAttribute('aria-current', a.dataset.nav === id ? 'page' : 'false'));
-        if (toolbarLocation && locLabels[lang][id]) {
-          toolbarLocation.textContent = locLabels[lang][id];
+      const I18N = {
+        en: {
+          nav_showcase: 'Showcase',
+          nav_views: 'Views',
+          nav_specs: 'Specs',
+          nav_install: 'Install',
+          nav_changelog: 'Whats New',
+          nav_download: 'Download v0.5.2',
+          hero_title: 'Desktop utilities,<br />right at the top edge.',
+          hero_sub: 'Synced lyrics, Live FX math, quick notes, web popups, and Keep Awake in ~15.8 MB RAM.',
+          cta_win_meta: 'Windows 11 Setup · 2.02 MiB',
+          cta_win_label: 'Download .exe (v0.5.2)',
+          cta_views_meta: 'Full Screenshot Archive',
+          cta_views_label: 'Browse All 17 Views',
+          tab_music: 'Music',
+          tab_idle: 'Idle',
+          tab_calc: 'Calc & FX',
+          tab_focus: 'Focus',
+          tab_prayer: 'Prayer',
+          tab_controls: 'Controls',
+          open_full: 'Open Viewer',
+          views_title: 'Seventeen real views.',
+          views_desc: 'Every module captured directly from running builds. Switch categories or inspect individual windows at full scale.',
+          cat_all: 'All (17)',
+          cat_media: 'Idle & Media (6)',
+          cat_daily: 'Daily & Calc (5)',
+          cat_system: 'System & AI (6)',
+          meta_cat: 'Category',
+          meta_res: 'Frame',
+          meta_key: 'Shortcut',
+          btn_prev: 'Previous',
+          btn_next: 'Next',
+          btn_close: 'Close',
+          empty_views: 'No screenshots match this category.',
+          error_views: 'Preview asset failed to load. Check ./screenshots/ paths.',
+          specs_title: 'Built to stay quiet in memory.',
+          specs_desc: 'Written in native Rust with Tauri v2 and Win32 hooks so polling loops stay asleep until media or hotkeys wake them.',
+          m_ram: 'Idle working memory',
+          m_tick: 'Passive poll tick (v0.5.2)',
+          m_size: 'Windows x64 installer',
+          m_views: 'Shipped module views',
+          mod_1_tag: 'Media & Lyrics',
+          mod_1_title: 'SMTC & MPRIS Player',
+          mod_1_body: 'Adaptive album color fill, line-by-line LRCLIB lyrics, bounded LRU cover cache, and zero timer stacking in v0.5.2.',
+          mod_2_tag: 'Daily Utilities',
+          mod_2_title: 'Calc, Live FX & Quick Note',
+          mod_2_body: 'Inline expressions like 250k + 11%, 12 live currencies, timezone flips, scratchpad notes with Copy/Save, and 12 web popups.',
+          mod_3_tag: 'Power & Audio',
+          mod_3_title: 'Keep Awake & Quick Controls',
+          mod_3_body: 'One-click Win32 ES_DISPLAY_REQUIRED sleep inhibit, mic toggle, master volume slider, and DND switch straight from the pill.',
+          mod_4_tag: 'Focus & Rhythm',
+          mod_4_title: 'Pomodoro, Prayer & Hydration',
+          mod_4_body: 'Solar prayer arc with automatic city countdown, 250 ml hydration logging, CPU/RAM vitals, and quick timed reminders.',
+          mod_5_tag: 'Workspace',
+          mod_5_title: 'Clipboard Vault & File Shelf',
+          mod_5_body: 'Search recent clipboard snippets, hold temporary dragged files between explorer folders, or launch pinned desktop apps.',
+          mod_6_tag: 'Presence & Calls',
+          mod_6_title: 'Quiet Idle Styles & Call Controls',
+          mod_6_body: 'Choose clock, minimal bar, capsule, or eyes animation at rest, plus hardware mic mute and AI agent watcher slots.',
+          inspect_btn: 'Inspect view',
+          sc_toggle: 'Toggle Island',
+          sc_mic: 'Mute Microphone',
+          sc_play: 'Play or Pause Media',
+          sc_hide: 'Hide or Restore Pill',
+          install_title: 'Install and verify builds.',
+          install_desc: 'Official binaries published via GitHub Releases with public SHA-256 verification sums.',
+          copy_cmd: 'Copy Command',
+          copied_msg: 'Copied to clipboard.',
+          copy_err: 'Press Ctrl+C to copy.',
+          link_release: 'Release v0.5.2',
+          faq_1_q: 'Why does Windows SmartScreen show Unknown publisher?',
+          faq_1_a: 'Notchtiva v0.5.2 is an independent source-available release without a paid EV Authenticode certificate. Click More info then Run anyway, and match the SHA-256 hash against SHA256SUMS.txt before launching.',
+          faq_2_q: 'What improved in v0.5.2 over earlier builds?',
+          faq_2_a: 'Rebuilt the music lyric poller to eliminate session timer creep (~15.8 MB idle RAM, 22.5 us passive tick) and replaced static drawers with live FX/math calculations, Quick Note, Web Popups, and Keep Awake.',
+          faq_3_q: 'Are WinGet and Linux packages available?',
+          faq_3_a: 'Scoop and direct Windows .exe plus Linux .deb and .AppImage packages are ready immediately on GitHub Releases. WinGet manifest PR #500426 has CLA approved and awaits Microsoft review.',
+          faq_4_q: 'Does Notchtiva collect background telemetry?',
+          faq_4_a: 'No analytics tracking runs inside the app. External calls occur only when you open weather lookup, live currency rates, or opt into synced LRCLIB lyrics.',
+          closing_title: 'Clean tools that belong at the edge.',
+          view_changelog: 'Read v0.5.2 Release Notes',
+          foot_license: 'Source-Available License'
+        },
+        id: {
+          nav_showcase: 'Tampilan',
+          nav_views: 'Galeri',
+          nav_specs: 'Modul',
+          nav_install: 'Pasang',
+          nav_changelog: 'Rilis Baru',
+          nav_download: 'Unduh v0.5.2',
+          hero_title: 'Utilitas desktop,<br />tepat di tepi layar.',
+          hero_sub: 'Lirik sinkron, kurs FX, catatan cepat, web popup, dan Keep Awake di ~15.8 MB RAM.',
+          cta_win_meta: 'Installer Windows 11 · 2.02 MiB',
+          cta_win_label: 'Unduh .exe (v0.5.2)',
+          cta_views_meta: 'Arsip Tangkapan Nyata',
+          cta_views_label: 'Lihat Semua 17 Layar',
+          tab_music: 'Musik',
+          tab_idle: 'Diam',
+          tab_calc: 'Calc & FX',
+          tab_focus: 'Fokus',
+          tab_prayer: 'Shalat',
+          tab_controls: 'Kontrol',
+          open_full: 'Buka Penampil',
+          views_title: 'Tujuh belas layar nyata.',
+          views_desc: 'Seluruh modul diambil langsung dari rilis aktif. Ganti kategori atau periksa tiap jendela dalam ukuran penuh.',
+          cat_all: 'Semua (17)',
+          cat_media: 'Diam & Media (6)',
+          cat_daily: 'Harian & Hitung (5)',
+          cat_system: 'Sistem & AI (6)',
+          meta_cat: 'Kategori',
+          meta_res: 'Bingkai',
+          meta_key: 'Pintasan',
+          btn_prev: 'Sebelumnya',
+          btn_next: 'Berikutnya',
+          btn_close: 'Tutup',
+          empty_views: 'Belum ada tangkapan layar pada kategori ini.',
+          error_views: 'Gambar gagal dimuat. Periksa direktori ./screenshots/.',
+          specs_title: 'Tetap ringan di memori.',
+          specs_desc: 'Dibangun dengan Rust native, Tauri v2, dan hook Win32 agar loop pemantauan diam saat tidak dibutuhkan.',
+          m_ram: 'Memori kerja saat diam',
+          m_tick: 'Tick pemantauan pasif (v0.5.2)',
+          m_size: 'Ukuran installer Windows x64',
+          m_views: 'Jumlah tampilan modul',
+          mod_1_tag: 'Media & Lirik',
+          mod_1_title: 'Pemutar SMTC & MPRIS',
+          mod_1_body: 'Warna sampul album adaptif, lirik LRCLIB baris demi baris, cache sampul terbatas, dan nol penumpukan timer di v0.5.2.',
+          mod_2_tag: 'Utilitas Harian',
+          mod_2_title: 'Calc, Kurs FX & Catatan',
+          mod_2_body: 'Ekspresi cepat seperti 250k + 11%, 12 kurs mata uang langsung, ubah zona waktu, catatan cepat Copy/Save, dan 12 web popups.',
+          mod_3_tag: 'Daya & Audio',
+          mod_3_title: 'Keep Awake & Kontrol Cepat',
+          mod_3_body: 'Kunci Win32 ES_DISPLAY_REQUIRED sekali klik, mute mikrofon, geser volume utama, dan tombol DND langsung dari kapsul.',
+          mod_4_tag: 'Fokus & Ritme',
+          mod_4_title: 'Pomodoro, Shalat & Hidrasi',
+          mod_4_body: 'Busur matahari shalat dengan hitung mundur kota, catat minum 250 ml, statistik CPU/RAM, serta timer jeda cepat.',
+          mod_5_tag: 'Ruang Kerja',
+          mod_5_title: 'Riwayat Clipboard & Rak File',
+          mod_5_body: 'Cari riwayat teks clipboard terbaru, parkir berkas sementara antardirektori, atau buka aplikasi yang disematkan.',
+          mod_6_tag: 'Presensi & Panggilan',
+          mod_6_title: 'Gaya Diam & Kontrol Rapat',
+          mod_6_body: 'Pilih tampilan jam, bar tipis, kapsul, atau animasi mata saat diam, plus kontrol mute mikrofon dan pantauan agen AI.',
+          inspect_btn: 'Lihat layar',
+          sc_toggle: 'Buka/Tutup Island',
+          sc_mic: 'Bisukan Mikrofon',
+          sc_play: 'Putar atau Jeda Media',
+          sc_hide: 'Sembunyikan Kapsul',
+          install_title: 'Pasang dan verifikasi rilis.',
+          install_desc: 'Biner resmi diterbitkan melalui GitHub Releases dengan pemeriksaan checksum SHA-256 publik.',
+          copy_cmd: 'Salin Perintah',
+          copied_msg: 'Disalin ke clipboard.',
+          copy_err: 'Tekan Ctrl+C untuk menyalin.',
+          link_release: 'Rilis v0.5.2',
+          faq_1_q: 'Mengapa Windows SmartScreen menampilkan Unknown publisher?',
+          faq_1_a: 'Notchtiva v0.5.2 merupakan rilis terbuka independen tanpa sertifikat berbayar EV Authenticode. Klik More info lalu Run anyway, dan cocokan hash SHA-256 dengan SHA256SUMS.txt sebelum dijalankan.',
+          faq_2_q: 'Apa perbaikan utama pada versi v0.5.2?',
+          faq_2_a: 'Mengrombak poller lirik musik guna menghilangkan penumpukan beban (~15.8 MB RAM diam, 22.5 us tick pasif) serta mengganti laci statis dengan kalkulator FX langsung, Catatan Cepat, Web Popups, dan Keep Awake.',
+          faq_3_q: 'Apakah paket WinGet dan Linux tersedia?',
+          faq_3_a: 'Installer Scoop dan .exe Windows serta paket Linux .deb dan .AppImage siap diunduh di GitHub Releases. WinGet PR #500426 sudah menyetujui CLA dan menunggu tinjauan Microsoft.',
+          faq_4_q: 'Apakah Notchtiva mengirimkan telemetri latar belakang?',
+          faq_4_a: 'Tidak ada pelacakan analitik di dalam aplikasi. Koneksi luar hanya berjalan saat membuka info cuaca, kurs mata uang, atau mengambil lirik LRCLIB.',
+          closing_title: 'Alat rapi yang bekerja tepat di tepi layar.',
+          view_changelog: 'Baca Catatan Rilis v0.5.2',
+          foot_license: 'Lisensi Source-Available'
         }
-      }
+      };
 
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-          const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-          if (visible[0]) setActiveNav(visible[0].target.id);
-        }, { rootMargin: '-20% 0px -55% 0px', threshold: [0.1, 0.4] });
-        navSections.forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) io.observe(el);
+      let lang = 'en';
+      let heroKey = 'music';
+      let galCat = 'all';
+      let galIdx = 0;
+      let lbIdx = 0;
+      let lastFocusEl = null;
+
+      const byKey = (k) => IMG.find((item) => item.key === k) || IMG[0];
+      const filteredList = () => (galCat === 'all' ? IMG : IMG.filter((item) => item.cat === galCat));
+
+      function applyLang(next) {
+        lang = next === 'id' ? 'id' : 'en';
+        document.documentElement.lang = lang;
+        document.getElementById('langEn').setAttribute('aria-pressed', String(lang === 'en'));
+        document.getElementById('langId').setAttribute('aria-pressed', String(lang === 'id'));
+        const dict = I18N[lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (!dict[k]) return;
+          if (k === 'hero_title') el.innerHTML = dict[k];
+          else el.textContent = dict[k];
         });
+        renderHero();
+        renderGallery();
       }
 
-      /* 2. Spotlight Stage Switcher (6 signature workflows) */
-      const spots = [
-        {
-          src: './screenshots/notchtiva-idle-capsule.png',
-          t: { en: 'Idle Presence', id: 'Tampilan Diam Kapsul' },
-          d: { en: 'Rests cleanly at the top edge as an optical clock pill, glowing status capsule, blinking mascot eyes, or minimal bar.', id: 'Bertengger tenang di tepi atas layar sebagai kapsul jam optikal, kapsul status, mata maskot, atau bilah minimal.' }
-        },
-        {
-          src: './screenshots/notchtiva-music.png',
-          t: { en: 'Music & Synced Lyrics', id: 'Pemutar Musik & Lirik' },
-          d: { en: 'Pulls real cover palettes, animates a wavy progress scrubber, and streams LRCLIB synced lyrics with bounded caches.', id: 'Menarik warna sampul lagu asli, slider gelombang, dan lirik sinkron LRCLIB dengan cache memori terbatas.' }
-        },
-        {
-          src: './screenshots/notchtiva-glass-widgets.png',
-          t: { en: 'Today & Focus', id: 'Hari Ini & Fokus' },
-          d: { en: '4-round Pomodoro timer paired with live CPU, RAM, battery metrics, and opt-in city weather.', id: 'Timer Pomodoro 4 ronde berdampingan dengan status CPU, RAM, baterai, dan info cuaca kota.' }
-        },
-        {
-          src: './screenshots/notchtiva-web-math.png',
-          t: { en: 'Calc & Live FX, Quick Note & Popups', id: 'Calc Live FX, Catatan & Popups' },
-          d: { en: 'Convert 12 live currencies, evaluate k/rb/jt tax percentages, convert timezones, jot quick notes, or launch native Web Popups.', id: 'Konversi 12 kurs live, hitung singkatan k/rb/jt + PPN, ubah zona waktu, tulis catatan cepat, atau buka Web Popups native.' }
-        },
-        {
-          src: './screenshots/notchtiva-prayer.png',
-          t: { en: 'Solar Prayer Horizon', id: 'Jadwal Sholat Kurva Surya' },
-          d: { en: 'Visual Subuh to Isya curve tuned to your city with live countdown, paired with hydration log and soft alert chimes.', id: 'Kurva waktu sholat Subuh hingga Isya lengkap dengan hitungan mundur kota Anda dan pengingat suara lembut.' }
-        },
-        {
-          src: './screenshots/notchtiva-controls.png',
-          t: { en: 'Quick Controls & Keep Awake', id: 'Kontrol Cepat & Keep Awake' },
-          d: { en: 'Control master volume, screen brightness, real Win32 Keep Awake lock, mute audio, Game Strip, and Windows radios.', id: 'Atur suara, kecerahan layar, tahan layar tetap hidup lewat Win32 Keep Awake, mute audio, dan kontrol cepat lainnya.' }
+      function renderHero() {
+        const item = byKey(heroKey);
+        const img = document.getElementById('heroImg');
+        const nextSrc = './screenshots/' + item.file;
+        if (!img.getAttribute('src').endsWith(item.file)) {
+          img.classList.add('is-switching');
+          window.setTimeout(() => {
+            img.src = nextSrc;
+            img.alt = lang === 'en' ? item.en_title : item.id_title;
+            img.classList.remove('is-switching');
+          }, 120);
+        } else {
+          img.alt = lang === 'en' ? item.en_title : item.id_title;
         }
-      ];
-
-      let spotIdx = 0;
-      const spotImg = document.getElementById('spotImg');
-      const spotTitle = document.getElementById('spotTitle');
-      const spotDesc = document.getElementById('spotDesc');
-      const spotCounter = document.getElementById('spotCounter');
-      const spotError = document.getElementById('spotError');
-      const spotButtons = [...document.querySelectorAll('#spotTabs button')];
-
-      function renderSpot() {
-        const s = spots[spotIdx];
-        spotError.hidden = true;
-        spotImg.hidden = false;
-        spotImg.src = s.src;
-        spotImg.alt = s.t[lang];
-        spotTitle.textContent = s.t[lang];
-        spotDesc.textContent = s.d[lang];
-        spotCounter.textContent = `${spotIdx + 1} / ${spots.length}`;
-        spotButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === spotIdx)));
-      }
-      spotImg.addEventListener('error', () => {
-        spotImg.hidden = true;
-        spotError.hidden = false;
-      });
-      document.getElementById('spotRetry').addEventListener('click', renderSpot);
-      spotButtons.forEach((b) => b.addEventListener('click', () => { spotIdx = +b.dataset.spot; renderSpot(); }));
-      document.getElementById('spotPrev').addEventListener('click', () => { spotIdx = (spotIdx - 1 + spots.length) % spots.length; renderSpot(); });
-      document.getElementById('spotNext').addEventListener('click', () => { spotIdx = (spotIdx + 1) % spots.length; renderSpot(); });
-
-      /* 3. Full 17-Screen Inspector + Modal Sheet */
-      const shots = [
-        { src: './screenshots/notchtiva-music.png', cat: 'media', t: { en: 'Music & Synced Lyrics', id: 'Pemutar Musik & Lirik' }, d: { en: 'Adaptive album cover gradient, wavy progress bar, and line-highlighted LRCLIB lyrics.', id: 'Gradien sampul album adaptif, slider gelombang, dan lirik sinkron LRCLIB.' } },
-        { src: './screenshots/notchtiva-idle-clock.png', cat: 'media', t: { en: 'Idle: Optical Clock', id: 'Diam: Jam Optikal' }, d: { en: 'Standby clock capsule paired with a compact optical camera ring.', id: 'Kapsul jam siaga yang rapi bersama cincin optikal halus di tepi layar.' } },
-        { src: './screenshots/notchtiva-idle-capsule.png', cat: 'media', t: { en: 'Idle: Status Capsule', id: 'Diam: Kapsul Status' }, d: { en: 'Emerald ring status indicator and live clock resting silently at top center.', id: 'Indikator cincin status hijau menyala bersama penunjuk waktu di posisi atas layar.' } },
-        { src: './screenshots/notchtiva-idle-eyes.png', cat: 'media', t: { en: 'Idle: Mascot Eyes', id: 'Diam: Mata Maskot' }, d: { en: 'Subtle blinking mascot companion resting unobtrusively above desktop windows.', id: 'Sepasang mata maskot hidup yang menemani diam-diam di atas tiap jendela.' } },
-        { src: './screenshots/notchtiva-idle-minimal.png', cat: 'media', t: { en: 'Idle: Minimal Bar', id: 'Diam: Bilah Minimal' }, d: { en: 'Ultra-thin standby capsule bar ready on hover or click.', id: 'Kapsul tipis super ringkas sebelum disentuh atau diklik.' } },
-        { src: './screenshots/notchtiva-glass-widgets.png', cat: 'daily', t: { en: 'Today & Focus', id: 'Hari Ini & Fokus' }, d: { en: '4-round Pomodoro clock, CPU/RAM/battery telemetry, and opt-in city weather.', id: 'Timer Pomodoro 4 ronde, pantauan CPU/RAM/baterai, dan info cuaca kota.' } },
-        { src: './screenshots/notchtiva-prayer.png', cat: 'daily', t: { en: 'Solar Prayer Horizon', id: 'Jadwal Sholat Kurva Surya' }, d: { en: 'Visual Subuh to Isya solar arc with live countdown for Jakarta and other cities.', id: 'Kurva waktu sholat Subuh hingga Isya lengkap dengan hitungan mundur kota Anda.' } },
-        { src: './screenshots/notchtiva-water.png', cat: 'daily', t: { en: 'Hydration Tracker', id: 'Penghitung Minum Harian' }, d: { en: 'Log +250 ml drinks with undo support and view hourly distribution toward a 1.5 L target.', id: 'Catat asupan +250 ml per jam beserta grafik target minum harian 1,5 L.' } },
-        { src: './screenshots/notchtiva-web-math.png', cat: 'daily', t: { en: 'Calc, Notes & Web Popups', id: 'Kalkulator Live FX & Catatan' }, d: { en: 'Live 12-currency FX rates, k/rb/jt tax math, timezones, Quick Note, and native Web Popups.', id: 'Kurs 12 mata uang live, hitung singkatan k/rb/jt + PPN 11%, zona waktu, Quick Note, dan Web Popups.' } },
-        { src: './screenshots/notchtiva-reminders.png', cat: 'daily', t: { en: 'Reminders & Alerts', id: 'Pengingat & Timer Cepat' }, d: { en: 'Set lightweight 15-minute focus timers paired with soft chime alerts at screen top.', id: 'Pasang alarm atau pengingat cepat 15 menit lengkap dengan suara denting lembut.' } },
-        { src: './screenshots/notchtiva-controls.png', cat: 'system', t: { en: 'Quick Controls & Keep Awake', id: 'Kontrol Cepat & Keep Awake' }, d: { en: 'Volume and brightness sliders, real Win32 Keep Awake, Mute Audio, Wi-Fi, Bluetooth, Night Light, and Game Strip.', id: 'Slider suara & layar, Win32 Keep Awake penahan tidur, Mute Audio, Wi-Fi, Bluetooth, Night Light, dan Game Strip.' } },
-        { src: './screenshots/notchtiva-clipboard.png', cat: 'system', t: { en: 'Clipboard Vault', id: 'Brankas Clipboard Lokal' }, d: { en: 'Search, pin, and filter local copy history with live image thumbnails across Text, Links, Images, and Files.', id: 'Cari, sematkan, dan saring riwayat salinan teks, tautan, berkas, dan pratinjau gambar lokal.' } },
-        { src: './screenshots/notchtiva-launcher.png', cat: 'system', t: { en: 'Launcher, Snip & Color Picker', id: 'Launcher, Snip & Pipet Warna' }, d: { en: 'Open Snip Screen, Game Bar, 2-second delayed RGB Pick Color eyedropper, or custom app shortcuts.', id: 'Buka Snip Screen, Game Bar, pipet warna Pick Color tunda 2 detik, atau pintasan aplikasi kustom.' } },
-        { src: './screenshots/notchtiva-calls.png', cat: 'system', t: { en: 'Calls & Global Mic Mute', id: 'Panggilan & Mute Mikrofon' }, d: { en: 'ON AIR live indicator, Ctrl+Alt+M global mic mute shortcut, and 587 Hz speaker test.', id: 'Indikator ON AIR mikrofon aktif, pintasan Ctrl+Alt+M, dan tes speaker 587 Hz.' } },
-        { src: './screenshots/notchtiva-shelf.png', cat: 'system', t: { en: 'File Shelf & Send to Phone', id: 'Rak File & Kirim ke HP' }, d: { en: 'Drop files onto the island or scan the local Wi-Fi QR code to transfer files with mobile.', id: 'Tarik berkas ke kapsul atau pindai QR LAN untuk berbagi berkas langsung ke HP.' } },
-        { src: './screenshots/notchtiva-agents.png', cat: 'system', t: { en: 'Local AI Agents & PC Deck', id: 'Monitor Agent AI & PC Deck' }, d: { en: 'Monitors Claude Code, Codex, Gemini CLI, OpenCode, Aider, Hermes and provides PC Deck LAN trigger.', id: 'Pantau agent CLI lokal (Claude, Codex, Gemini, OpenCode, Aider, Hermes) plus kontrol PC Deck LAN.' } },
-        { src: './screenshots/notchtiva-settings.png', cat: 'media', t: { en: 'Appearance & Settings', id: 'Setelan Tema & Kaca Optikal' }, d: { en: 'Configure Capsule Pill, Liquid Glass, Top Notch, Obsidian, Graphite, Rose, Lavender, Peach, and Sakura surfaces.', id: 'Sesuaikan Capsule, Liquid Glass, Top Notch, dan 7 tema warna Obsidian hingga Sakura.' } }
-      ];
-
-      let galFilter = 'all';
-      let galIndex = 0;
-      let lastTriggerEl = null;
-
-      const galStage = document.getElementById('galStage');
-      const galImg = document.getElementById('galImg');
-      const galTitle = document.getElementById('galTitle');
-      const galDesc = document.getElementById('galDesc');
-      const galCounter = document.getElementById('galCounter');
-      const galEmpty = document.getElementById('galEmpty');
-      const thumbStrip = document.getElementById('thumbStrip');
-
-      const lightbox = document.getElementById('lightbox');
-      const lbImg = document.getElementById('lbImg');
-      const lbTitle = document.getElementById('lbTitle');
-      const lbDesc = document.getElementById('lbDesc');
-
-      function filteredList() {
-        return galFilter === 'all' ? shots : shots.filter((s) => s.cat === galFilter);
+        document.getElementById('heroCapTitle').textContent = lang === 'en' ? item.en_title : item.id_title;
+        document.getElementById('heroCapSub').textContent = lang === 'en' ? item.en_sub : item.id_sub;
+        document.querySelectorAll('[data-hero-key]').forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.getAttribute('data-hero-key') === heroKey));
+        });
       }
 
       function renderGallery() {
         const list = filteredList();
-        if (list.length === 0) {
-          galStage.hidden = true;
-          galEmpty.hidden = false;
-          galCounter.textContent = '0 / 0';
-          thumbStrip.innerHTML = '';
+        const emptyEl = document.getElementById('emptyViews');
+        const errEl = document.getElementById('errorViews');
+        const grid = document.getElementById('thumbGrid');
+        errEl.hidden = true;
+
+        if (!list.length) {
+          emptyEl.hidden = false;
+          grid.innerHTML = '';
           return;
         }
-        galStage.hidden = false;
-        galEmpty.hidden = true;
-        if (galIndex >= list.length) galIndex = 0;
-        const item = list[galIndex];
-        galImg.src = item.src;
-        galImg.alt = item.t[lang];
-        galTitle.textContent = item.t[lang];
-        galDesc.textContent = item.d[lang];
-        galCounter.textContent = `${galIndex + 1} / ${list.length}`;
+        emptyEl.hidden = true;
+        if (galIdx >= list.length) galIdx = 0;
+        const active = list[galIdx];
 
-        if (lightbox.classList.contains('is-open')) {
-          lbImg.src = item.src;
-          lbImg.alt = item.t[lang];
-          lbTitle.textContent = item.t[lang];
-          lbDesc.textContent = item.d[lang];
-        }
+        const gImg = document.getElementById('galImg');
+        gImg.onerror = () => { errEl.hidden = false; };
+        gImg.src = './screenshots/' + active.file;
+        gImg.alt = lang === 'en' ? active.en_title : active.id_title;
 
-        thumbStrip.innerHTML = '';
-        list.forEach((s, i) => {
+        document.getElementById('galCounter').textContent = (galIdx + 1) + ' / ' + list.length;
+        document.getElementById('galTitle').textContent = lang === 'en' ? active.en_title : active.id_title;
+        document.getElementById('galCopy').textContent = lang === 'en' ? active.en_sub : active.id_sub;
+        document.getElementById('galCatLabel').textContent = lang === 'en' ? active.en_cat : active.id_cat;
+        document.getElementById('galKeyLabel').textContent = active.keybind;
+
+        grid.innerHTML = '';
+        list.forEach((item, i) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'thumb-card';
-          btn.setAttribute('aria-pressed', String(i === galIndex));
-          btn.innerHTML = `<img src="${s.src}" alt="${s.t[lang]}" width="760" height="530" loading="lazy"><span>${s.t[lang]}</span>`;
-          btn.addEventListener('click', () => { galIndex = i; renderGallery(); });
-          thumbStrip.append(btn);
+          btn.setAttribute('role', 'listitem');
+          btn.setAttribute('aria-pressed', String(i === galIdx));
+
+          const frame = document.createElement('div');
+          frame.className = 'thumb-shot';
+          const im = document.createElement('img');
+          im.src = './screenshots/' + item.file;
+          im.alt = lang === 'en' ? item.en_title : item.id_title;
+          im.width = 760;
+          im.height = 530;
+          im.loading = 'lazy';
+          frame.appendChild(im);
+
+          const label = document.createElement('div');
+          label.className = 'thumb-title';
+          label.textContent = lang === 'en' ? item.en_title : item.id_title;
+
+          btn.appendChild(frame);
+          btn.appendChild(label);
+          btn.addEventListener('click', () => {
+            galIdx = i;
+            renderGallery();
+          });
+          grid.appendChild(btn);
         });
       }
 
-      document.querySelectorAll('[data-filter]').forEach((btn) => btn.addEventListener('click', () => {
-        galFilter = btn.dataset.filter;
-        galIndex = 0;
-        document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        renderGallery();
-      }));
+      function openLightbox(itemKey, triggerEl) {
+        const idx = IMG.findIndex((i) => i.key === itemKey);
+        lbIdx = idx >= 0 ? idx : 0;
+        lastFocusEl = triggerEl || document.activeElement;
+        updateLightbox();
+        const dlg = document.getElementById('lightbox');
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.setAttribute('open', '');
+      }
 
-      document.getElementById('galResetFilter').addEventListener('click', () => {
-        galFilter = 'all';
-        galIndex = 0;
-        document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
-        renderGallery();
+      function updateLightbox() {
+        const item = IMG[lbIdx];
+        document.getElementById('lbTitle').textContent = lang === 'en' ? item.en_title : item.id_title;
+        document.getElementById('lbDesc').textContent = lang === 'en' ? item.en_sub : item.id_sub;
+        const img = document.getElementById('lbImg');
+        img.src = './screenshots/' + item.file;
+        img.alt = lang === 'en' ? item.en_title : item.id_title;
+      }
+
+      function closeLightbox() {
+        const dlg = document.getElementById('lightbox');
+        if (typeof dlg.close === 'function' && dlg.open) dlg.close();
+        else dlg.removeAttribute('open');
+        if (lastFocusEl && typeof lastFocusEl.focus === 'function') lastFocusEl.focus();
+      }
+
+      document.getElementById('langEn').addEventListener('click', () => applyLang('en'));
+      document.getElementById('langId').addEventListener('click', () => applyLang('id'));
+
+      const menuBtn = document.getElementById('menuToggle');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      menuBtn.addEventListener('click', () => {
+        const open = mobileDrawer.classList.toggle('is-open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      mobileDrawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileDrawer.classList.remove('is-open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
       });
 
-      function stepGallery(delta) {
+      document.querySelectorAll('[data-hero-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          heroKey = btn.getAttribute('data-hero-key');
+          renderHero();
+        });
+      });
+
+      document.getElementById('heroPrev').addEventListener('click', () => {
+        const idx = HERO_KEYS.indexOf(heroKey);
+        heroKey = HERO_KEYS[(idx - 1 + HERO_KEYS.length) % HERO_KEYS.length];
+        renderHero();
+      });
+
+      document.getElementById('heroNext').addEventListener('click', () => {
+        const idx = HERO_KEYS.indexOf(heroKey);
+        heroKey = HERO_KEYS[(idx + 1) % HERO_KEYS.length];
+        renderHero();
+      });
+
+      document.getElementById('heroOpenLb').addEventListener('click', (e) => {
+        openLightbox(heroKey, e.currentTarget);
+      });
+
+      document.querySelectorAll('[data-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          galCat = btn.getAttribute('data-cat');
+          galIdx = 0;
+          document.querySelectorAll('[data-cat]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          renderGallery();
+        });
+      });
+
+      document.getElementById('galPrev').addEventListener('click', () => {
         const list = filteredList();
         if (!list.length) return;
-        galIndex = (galIndex + delta + list.length) % list.length;
+        galIdx = (galIdx - 1 + list.length) % list.length;
         renderGallery();
-      }
-      document.getElementById('galPrev').addEventListener('click', () => stepGallery(-1));
-      document.getElementById('galNext').addEventListener('click', () => stepGallery(1));
-      document.getElementById('lbPrev').addEventListener('click', () => stepGallery(-1));
-      document.getElementById('lbNext').addEventListener('click', () => stepGallery(1));
-
-      function openLightbox(trigger) {
-        lastTriggerEl = trigger || document.activeElement;
-        lightbox.classList.add('is-open');
-        lightbox.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        renderGallery();
-        document.getElementById('lbClose').focus();
-      }
-      function closeLightbox() {
-        lightbox.classList.remove('is-open');
-        lightbox.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
-      }
-
-      galStage.addEventListener('click', () => openLightbox(galStage));
-      galStage.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(galStage); }
       });
-      document.getElementById('galOpenLb').addEventListener('click', () => openLightbox(document.getElementById('galOpenLb')));
+
+      document.getElementById('galNext').addEventListener('click', () => {
+        const list = filteredList();
+        if (!list.length) return;
+        galIdx = (galIdx + 1) % list.length;
+        renderGallery();
+      });
+
+      document.getElementById('galOpenLb').addEventListener('click', (e) => {
+        const list = filteredList();
+        if (!list.length) return;
+        openLightbox(list[galIdx].key, e.currentTarget);
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetKey = btn.getAttribute('data-jump');
+          galCat = 'all';
+          document.querySelectorAll('[data-cat]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-cat') === 'all'));
+          });
+          const idx = IMG.findIndex((i) => i.key === targetKey);
+          galIdx = idx >= 0 ? idx : 0;
+          renderGallery();
+          document.getElementById('views').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('[data-method]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-method');
+          document.querySelectorAll('[data-method]').forEach((b) => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          document.getElementById('installCode').textContent = METHODS[m] || METHODS.exe;
+          document.getElementById('copyStatus').textContent = '';
+        });
+      });
+
+      document.getElementById('copyCmdBtn').addEventListener('click', async () => {
+        const text = document.getElementById('installCode').textContent;
+        const status = document.getElementById('copyStatus');
+        try {
+          await navigator.clipboard.writeText(text);
+          status.textContent = I18N[lang].copied_msg;
+        } catch {
+          status.textContent = I18N[lang].copy_err;
+        }
+      });
+
       document.getElementById('lbClose').addEventListener('click', closeLightbox);
-      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-
-      document.addEventListener('keydown', (e) => {
-        if (lightbox.classList.contains('is-open')) {
-          if (e.key === 'Escape') closeLightbox();
-          if (e.key === 'ArrowLeft') stepGallery(-1);
-          if (e.key === 'ArrowRight') stepGallery(1);
-        }
+      document.getElementById('lbPrev').addEventListener('click', () => {
+        lbIdx = (lbIdx - 1 + IMG.length) % IMG.length;
+        updateLightbox();
+      });
+      document.getElementById('lbNext').addEventListener('click', () => {
+        lbIdx = (lbIdx + 1) % IMG.length;
+        updateLightbox();
+      });
+      document.getElementById('lightbox').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeLightbox();
       });
 
-      /* 4. Install Switcher & Clipboard Copy Feedback */
-      const instTabsData = {
-        direct: {
-          desc: {
-            en: 'Download Notchtiva_0.5.2_x64-setup.exe directly and optionally verify its SHA-256 hash below.',
-            id: 'Unduh Notchtiva_0.5.2_x64-setup.exe langsung lalu verifikasi hash SHA-256 jika diperlukan.'
-          },
-          code: 'Get-FileHash .\\Notchtiva_0.5.2_x64-setup.exe -Algorithm SHA256'
-        },
-        scoop: {
-          desc: {
-            en: 'Install and update Notchtiva cleanly from the official Scoop bucket on Windows 10/11.',
-            id: 'Pasang dan perbarui Notchtiva secara otomatis lewat bucket Scoop resmi di Windows 10/11.'
-          },
-          code: 'scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva\nscoop install notchtiva'
-        },
-        winget: {
-          desc: {
-            en: 'WinGet package manifest submitted under microsoft/winget-pkgs PR #500426 (CLA approved, review pending).',
-            id: 'Manifest WinGet telah dikirim melalui microsoft/winget-pkgs PR #500426 (CLA disetujui, menunggu review).'
-          },
-          code: 'winget install JosuaZxz.Notchtiva   # pending PR #500426 merge'
-        },
-        linux: {
-          desc: {
-            en: 'Install the prebuilt .deb package on Ubuntu/Debian or run the portable .AppImage binary.',
-            id: 'Pasang paket .deb di Ubuntu/Debian atau jalankan langsung berkas portabel .AppImage.'
-          },
-          code: 'sudo apt install ./Notchtiva_0.5.2_amd64.deb\nchmod +x Notchtiva_0.5.2_amd64.AppImage && ./Notchtiva_0.5.2_amd64.AppImage'
-        }
-      };
-
-      let activeInstTab = 'direct';
-      const instPanelDesc = document.getElementById('instPanelDesc');
-      const instCode = document.getElementById('instCode');
-      const instCopyBtn = document.getElementById('instCopyBtn');
-
-      function applyInstTab(key) {
-        activeInstTab = key;
-        instPanelDesc.textContent = instTabsData[key].desc[lang];
-        instCode.textContent = instTabsData[key].code;
-        instCopyBtn.dataset.copy = instTabsData[key].code;
-        document.querySelectorAll('[data-inst-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.instTab === key)));
-      }
-      document.querySelectorAll('[data-inst-tab]').forEach((b) => b.addEventListener('click', () => applyInstTab(b.dataset.instTab)));
-
-      document.querySelectorAll('[data-copy]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const val = btn.dataset.copy;
-          const prev = btn.textContent;
-          try { await navigator.clipboard.writeText(val); } catch (_) {}
-          btn.textContent = lang === 'id' ? 'Tersalin' : 'Copied';
-          setTimeout(() => { btn.textContent = prev; }, 1600);
-        });
-      });
-
-      /* 5. Bilingual Dictionary (EN / ID) */
-      const i18n = {
-        en: {
-          sideExplore: 'Explore', sideDist: 'Release',
-          navOverview: 'Overview', navViews: 'All 17 Views', navSpecs: 'Modules & Specs', navInstall: 'Download', navLog: 'Release Notes',
-          topDl: 'Download',
-          heroMeta: 'Windows 11/10 (x64) · Linux (X11 & Wayland) · Source-Available',
-          heroDesc: 'Top-edge Dynamic Island overlay for desktop utilities: synced LRCLIB lyrics, live 12-currency calculator, persistent Quick Note, native Web Popups, Win32 Keep Awake, prayer arc, and LAN phone file transfer.',
-          heroDlBtn: 'Download Setup (.exe)', heroViewsBtn: 'Browse 17 Screens',
-          spTab0: 'Idle', spTab1: 'Music', spTab2: 'Focus', spTab3: 'Calc & FX', spTab4: 'Prayer', spTab5: 'Controls',
-          imgErrMsg: 'Preview image could not load.', retryBtn: 'Retry',
-          viewsHeading: 'All 17 Screens', viewsSub: 'Filter by category or select any thumbnail to inspect full resolution.',
-          fAll: 'All (17)', fMedia: 'Idle & Media', fDaily: 'Daily & Calc', fSys: 'System & AI',
-          inspectBtn: 'Inspect Fullscreen', galEmptyMsg: 'No views match this filter.', resetFilterBtn: 'Show All',
-          specsHeading: 'Modules & Specifications', hdrModules: 'Included Panels',
-          m1T: 'Idle Styles & Top Notch', m1D: 'Switch between Optical Clock, Status Capsule, Mascot Eyes, or Minimal Bar with hover-to-open and click-to-lock focus behavior.', m1V: '4 Modes',
-          m2T: 'Media & LRCLIB Synced Lyrics', m2D: 'Event-driven Windows SMTC and Linux MPRIS2 control with bounded album-art caches and click-to-seek lyrics drawer.',
-          m3T: 'Calc & Live FX, Quick Note & Web Popups', m3D: 'Live 12-currency rates (6h cache), k/rb/jt shorthands, tax math, timezone converter, persistent scratchpad, and native web windows.',
-          m4T: 'Quick Controls & Win32 Keep Awake', m4D: 'Volume & brightness sliders, Win32 SetThreadExecutionState sleep lock with AWAKE badge, Snip Screen, Game Bar, and 2s RGB eyedropper.',
-          m5T: 'Prayer Arc, Hydration, Pomodoro & Reminders', m5D: 'Offline Subuh to Isya calculations (Kemenag/MWL/ISNA), +250 ml water log, 4-round focus clock, and soft chime timer alerts.', m5V: 'Offline Ready',
-          m6T: 'Clipboard Vault, File Shelf & AI Monitor', m6D: 'Search text/link/image clipboard thumbnails, exchange files via local Wi-Fi QR, and monitor running CLI coding agents.',
-          hdrRuntime: 'Measured Footprint & Shortcuts',
-          r1T: 'Idle Process Memory', r2T: 'Passive Loop Tick', r3T: 'Windows NSIS Installer Size',
-          r4T: 'Toggle Island · Mute Mic · Play/Pause · Hide Pill',
-          instHeading: 'Download & Install', instSub: 'Windows builds install per user with no administrator prompt required.',
-          instT0: 'Direct Setup (.exe)', instDlBtn: 'Download v0.5.2 (.exe)', instDlExe: 'Download v0.5.2 (.exe)', copyCmd: 'Copy Command', openRelBtn: 'Open GitHub Release',
-          hdrSha: 'Checksum Verification', copySha: 'Copy SHA256', hdrFaq: 'Common Questions',
-          fq1: 'Why does Windows SmartScreen prompt on first launch?',
-          fa1: 'Notchtiva ships as a free independent build without a paid commercial Authenticode certificate yet. You can audit all Rust and TypeScript source files on GitHub, verify SHA256SUMS.txt above, then choose "More info" followed by "Run anyway".',
-          fq2: 'What changed in v0.5.2 and is the long music session lag fixed?',
-          fa2: 'Release v0.5.2 adds Calc & Live FX (12 live currencies, k/rb/jt shorthands, timezones), Quick Note, native Tauri Web Popups, Win32 Keep Awake, a 2-second delayed color eyedropper, soft reminder chimes, while preserving the bounded SMTC/MPRIS caches from v0.5.1.',
-          fq3: 'Which platforms and media apps are supported?',
-          fa3: 'Windows 11 and Windows 10 (64-bit) through native Windows SMTC (Spotify, Apple Music, browsers), plus Debian/Ubuntu (.deb) and Linux (.AppImage) over MPRIS2 on X11 and Wayland.',
-          fq4: 'What network traffic leaves this device?',
-          fa4: 'Zero analytics or account tracking. Internet requests run only when fetching LRCLIB lyrics, 6-hour FX exchange rates, or opt-in city weather. Clipboard Vault, Quick Note, File Shelf, and Phone Remote run locally.',
-          footCopy: '© 2026 Notchtiva · Source-Available License · Synced lyrics via LRCLIB',
-          licenseLink: 'License',
-          tabOverview: 'Overview', tabViews: '17 Views', tabInstall: 'Install', tabReleases: 'Releases',
-          lbClose: 'Close (Esc)'
-        },
-        id: {
-          sideExplore: 'Jelajahi', sideDist: 'Rilis',
-          navOverview: 'Ringkasan', navViews: '17 Tampilan', navSpecs: 'Modul & Spesifikasi', navInstall: 'Unduh', navLog: 'Catatan Rilis',
-          topDl: 'Unduh',
-          heroMeta: 'Windows 11/10 (x64) · Linux (X11 & Wayland) · Source-Available',
-          heroDesc: 'Overlay Dynamic Island di tepi atas layar untuk utilitas desktop: lirik sinkron LRCLIB, kalkulator 12 mata uang live, Quick Note, Web Popups native, Win32 Keep Awake, kurva sholat, dan kirim file ke HP via QR LAN.',
-          heroDlBtn: 'Unduh Setup (.exe)', heroViewsBtn: 'Lihat 17 Tampilan',
-          spTab0: 'Diam', spTab1: 'Musik', spTab2: 'Fokus', spTab3: 'Kurs & Catatan', spTab4: 'Sholat', spTab5: 'Kontrol',
-          imgErrMsg: 'Gambar pratinjau gagal dimuat.', retryBtn: 'Coba Lagi',
-          viewsHeading: 'Semua 17 Tampilan', viewsSub: 'Saring kategori atau pilih gambar mini di bawah untuk melihat resolusi penuh.',
-          fAll: 'Semua (17)', fMedia: 'Diam & Media', fDaily: 'Harian & Kurs', fSys: 'Sistem & AI',
-          inspectBtn: 'Layar Penuh', galEmptyMsg: 'Tidak ada tampilan pada kategori ini.', resetFilterBtn: 'Tampilkan Semua',
-          specsHeading: 'Modul & Spesifikasi', hdrModules: 'Panel Tersedia',
-          m1T: 'Gaya Diam & Top Notch', m1D: 'Pilih Jam Optikal, Kapsul Status, Mata Maskot, atau Bilah Minimal dengan kontrol hover buka otomatis dan klik untuk mengunci.', m1V: '4 Mode',
-          m2T: 'Musik & Lirik Sinkron LRCLIB', m2D: 'Kendali Windows SMTC dan Linux MPRIS2 berbasis event dengan cache sampul lagu terbatas dan panel lirik klik-lompat.',
-          m3T: 'Calc & Live FX, Quick Note & Web Popups', m3D: 'Kurs 12 mata uang live (cache 6 jam), singkatan k/rb/jt, hitung PPN, zona waktu, catatan tersimpan, dan jendela web native.',
-          m4T: 'Kontrol Cepat & Win32 Keep Awake', m4D: 'Slider volume & kecerahan, pengunci tidur layar Win32 SetThreadExecutionState dengan lencana AWAKE, Snip Screen, Game Bar, dan pipet warna 2s.',
-          m5T: 'Jadwal Sholat, Hidrasi, Pomodoro & Pengingat', m5D: 'Perhitungan sholat offline Subuh hingga Isya (Kemenag/MWL/ISNA), catatan minum +250 ml, fokus 4 sesi, dan suara denting timer lembut.', m5V: 'Siap Offline',
-          m6T: 'Clipboard Vault, Rak File & Pantau AI', m6D: 'Cari riwayat teks/tautan/thumbnail gambar clipboard, tukar berkas lewat QR Wi-Fi lokal, dan pantau agent AI CLI.',
-          hdrRuntime: 'Konsumsi Daya & Pintasan Keyboard',
-          r1T: 'Memori Proses Saat Diam', r2T: 'Waktu Loop Pasif', r3T: 'Ukuran Installer Windows NSIS',
-          r4T: 'Buka/Tutup Island · Mute Mic · Play/Pause · Sembunyikan Kapsul',
-          instHeading: 'Unduh & Pemasangan', instSub: 'Installer Windows memasang per-pengguna tanpa perlu hak Administrator (UAC).',
-          instT0: 'Installer Langsung (.exe)', instDlBtn: 'Unduh v0.5.2 (.exe)', instDlExe: 'Unduh v0.5.2 (.exe)', copyCmd: 'Salin Perintah', openRelBtn: 'Buka Rilis GitHub',
-          hdrSha: 'Verifikasi Checksum', copySha: 'Salin SHA256', hdrFaq: 'Pertanyaan Umum',
-          fq1: 'Mengapa Windows SmartScreen muncul saat pertama dibuka?',
-          fa1: 'Notchtiva adalah rilisan mandiri gratis tanpa sertifikat Authenticode komersial berbayar. Seluruh kode Rust dan TypeScript bisa diperiksa di GitHub serta dicocokkan lewat SHA256SUMS.txt, lalu tekan "More info" dan "Run anyway".',
-          fq2: 'Apa pembaruan v0.5.2 dan apakah bug memori musik sudah selesai?',
-          fa2: 'Versi v0.5.2 menambahkan Calc & Live FX (12 mata uang, k/rb/jt, zona waktu), Quick Note, Web Popups native, Win32 Keep Awake, pipet warna tunda 2 detik, dan suara pengingat lembut, sambil mempertahankan perbaikan memori SMTC/MPRIS dari v0.5.1.',
-          fq3: 'Platform dan pemutar musik apa yang didukung?',
-          fa3: 'Windows 11 dan Windows 10 64-bit lewat Windows SMTC (Spotify, Apple Music, browser), serta paket Debian/Ubuntu (.deb) dan Linux (.AppImage) lewat MPRIS2 pada X11 & Wayland.',
-          fq4: 'Data apa saja yang dikirim keluar perangkat?',
-          fa4: 'Zero analitik dan tanpa akun login. Koneksi internet hanya digunakan saat meminta lirik LRCLIB, kurs FX 6 jam, atau cuaca kota opsional. Clipboard Vault, Quick Note, File Shelf, dan remote HP murni lokal.',
-          footCopy: '© 2026 Notchtiva · Lisensi Source-Available · Lirik oleh LRCLIB',
-          licenseLink: 'Lisensi',
-          tabOverview: 'Ringkasan', tabViews: '17 Tampilan', tabInstall: 'Pasang', tabReleases: 'Rilis',
-          lbClose: 'Tutup (Esc)'
-        }
-      };
-
-      const btnEn = document.getElementById('langEn');
-      const btnId = document.getElementById('langId');
-
-      function applyLang(next) {
-        lang = next;
-        document.documentElement.lang = next;
-        btnEn.setAttribute('aria-pressed', String(next === 'en'));
-        btnId.setAttribute('aria-pressed', String(next === 'id'));
-        document.querySelectorAll('[data-i18n]').forEach((el) => {
-          const k = el.dataset.i18n;
-          if (i18n[next][k] !== undefined) el.textContent = i18n[next][k];
-        });
-        renderSpot();
-        renderGallery();
-        applyInstTab(activeInstTab);
-        const cur = document.querySelector('[data-nav][aria-current="page"]');
-        if (cur && toolbarLocation && locLabels[lang][cur.dataset.nav]) {
-          toolbarLocation.textContent = locLabels[lang][cur.dataset.nav];
-        }
+      // Scroll-linked subtle parallax on hero frame & intersection stagger reveals
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const nodes = document.querySelectorAll('.reveal-node');
+      if ('IntersectionObserver' in window && !reducedMotion) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        nodes.forEach((n) => io.observe(n));
+      } else {
+        nodes.forEach((n) => n.classList.add('is-visible'));
       }
 
-      btnEn.addEventListener('click', () => applyLang('en'));
-      btnId.addEventListener('click', () => applyLang('id'));
+      if (!reducedMotion) {
+        const heroFrame = document.getElementById('heroShowcase');
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+          if (ticking) return;
+          ticking = true;
+          window.requestAnimationFrame(() => {
+            const y = Math.min(window.scrollY, 360);
+            const lift = -(y * 0.045);
+            heroFrame.style.transform = 'translateY(' + lift.toFixed(1) + 'px)';
+            ticking = false;
+          });
+        }, { passive: true });
+      }
 
-      applyLang('en');
+      renderHero();
+      renderGallery();
     })();
   </script>
 </body>
