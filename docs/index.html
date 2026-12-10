@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Notchtiva | Top-Edge Dynamic Island for Windows &amp; Linux</title>
-  <meta name="description" content="Try Notchtiva live on the web. Native Rust top-edge notch with synced LRCLIB music, Live FX calculator, solar prayer arc, water tracker, file shelf, and Keep Awake in ~15.8 MB RAM." />
+  <meta name="description" content="Try Notchtiva live on the web. Native Rust top-edge notch with synced LRCLIB music, Live FX calculator, solar prayer arc, water log, clipboard vault, and Keep Awake in ~15.8 MB RAM." />
   <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,7 +19,7 @@
       --bg-elev: #0b0c10;
       --card: #101218;
       --card-2: #171a23;
-      --hair: rgba(255, 255, 255, 0.08);
+      --hair: rgba(255, 255, 255, 0.085);
       --hair-strong: rgba(255, 255, 255, 0.16);
       --ink-1: #f7f8f8;
       --ink-2: #9ea4b0;
@@ -30,7 +30,7 @@
       --emerald: #34d399;
       --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-spring: cubic-bezier(0.18, 0.9, 0.25, 1);
       --max-w: 1120px;
     }
@@ -41,12 +41,24 @@
       padding: 0;
     }
 
+    ::selection {
+      background-color: rgba(242, 169, 59, 0.36);
+      color: #ffffff;
+    }
+
+    ::-moz-selection {
+      background-color: rgba(242, 169, 59, 0.36);
+      color: #ffffff;
+    }
+
     html {
       background-color: var(--bg);
       color: var(--ink-1);
       overflow-x: clip;
       scroll-behavior: smooth;
       scroll-padding-top: 88px;
+      caret-color: var(--accent);
+      accent-color: var(--accent);
     }
 
     section[id] {
@@ -91,7 +103,7 @@
     }
 
     :focus-visible {
-      outline: 2px solid var(--ink-1);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -109,7 +121,22 @@
       margin-inline: auto;
     }
 
-    /* Zero-line flush header at y=0, morphing into floating pill on scroll */
+    /* Ultra-light scroll hairline progress (pure transform, 0 paint cost) */
+    .scroll-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 80;
+      background: linear-gradient(90deg, var(--accent), #ffd089);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Seamless Flush Header at y=0, morphing into Capsule Pill on scroll */
     .site-header {
       position: fixed;
       top: 0;
@@ -118,7 +145,7 @@
       z-index: 50;
       padding: 0;
       pointer-events: none;
-      transition: padding 0.32s var(--ease-out);
+      transition: padding 0.35s var(--ease-expo);
     }
 
     .nav-pill {
@@ -135,7 +162,7 @@
       gap: 1rem;
       background: transparent;
       border: 1px solid transparent;
-      transition: max-width 0.34s var(--ease-out), height 0.3s var(--ease-out), padding 0.34s var(--ease-out), border-radius 0.34s var(--ease-out), background-color 0.28s ease-out, border-color 0.28s ease-out;
+      transition: max-width 0.38s var(--ease-expo), height 0.32s var(--ease-expo), padding 0.38s var(--ease-expo), border-radius 0.38s var(--ease-expo), background-color 0.28s ease-out, border-color 0.28s ease-out;
     }
 
     .site-header.is-scrolled {
@@ -200,12 +227,30 @@
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
+      position: relative;
       transition: color 0.16s ease-out;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 9px;
+      height: 1.5px;
+      background-color: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s var(--ease-expo);
     }
 
     .nav-links a:hover,
     .nav-links a:focus-visible {
       color: var(--ink-1);
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
     }
 
     .nav-actions {
@@ -253,12 +298,12 @@
       background-color: #f7f8f8;
       color: #0b0c0e;
       white-space: nowrap;
-      transition: transform 0.18s var(--ease-out), background-color 0.18s ease-out;
+      transition: transform 0.2s var(--ease-spring), background-color 0.18s ease-out;
     }
 
     .btn-white:hover {
       background-color: #ffffff;
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
 
     .btn-white--lg {
@@ -281,12 +326,13 @@
       background-color: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--hair-strong);
       white-space: nowrap;
-      transition: background-color 0.16s ease-out, border-color 0.16s ease-out;
+      transition: transform 0.2s var(--ease-spring), background-color 0.16s ease-out, border-color 0.16s ease-out;
     }
 
     .btn-outline:hover {
       background-color: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
     }
 
     .menu-toggle {
@@ -332,13 +378,71 @@
       background-color: rgba(255, 255, 255, 0.07);
     }
 
-    /* BAND 1: Minimal Hero + Real Try-It-Live Notchtiva Playground */
+    /* GPU Hero Choreography + Scroll Glides */
+    @keyframes heroRise {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .hero-anim-1 { animation: heroRise 0.55s var(--ease-expo) 0s both; }
+    .hero-anim-2 { animation: heroRise 0.6s var(--ease-expo) 0.07s both; }
+    .hero-anim-3 { animation: heroRise 0.65s var(--ease-expo) 0.14s both; }
+    .hero-anim-4 { animation: heroRise 0.75s var(--ease-expo) 0.2s both; }
+
+    .js [data-glide] {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      transition: opacity 0.6s var(--ease-expo), transform 0.68s var(--ease-expo);
+    }
+
+    .js [data-glide].is-in {
+      opacity: 1;
+      transform: none;
+    }
+
+    @keyframes panelPop {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .panel-pop {
+      animation: panelPop 0.24s var(--ease-expo);
+    }
+
+    @keyframes shotReveal {
+      from {
+        opacity: 0.2;
+        transform: scale(0.982);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .shot-reveal {
+      animation: shotReveal 0.34s var(--ease-expo);
+    }
+
+    /* BAND 1: Minimal Hero + 1:1 Authentic Notchtiva Desert Stage */
     .hero {
       position: relative;
       background:
-        radial-gradient(62% 48% at 50% -4%, rgba(56, 82, 138, 0.22) 0%, transparent 72%),
+        radial-gradient(64% 48% at 50% -4%, rgba(62, 92, 148, 0.24) 0%, transparent 72%),
         var(--bg);
-      padding: clamp(4.75rem, 8vh, 5.75rem) 0 2.4rem;
+      padding: clamp(4.75rem, 8vh, 5.75rem) 0 2.5rem;
     }
 
     .hero-inner {
@@ -373,9 +477,9 @@
 
     .hero-sub {
       margin-top: 0.75rem;
-      font-size: 16px;
+      font-size: 15.5px;
       color: var(--ink-2);
-      max-width: 68ch;
+      max-width: 78ch;
     }
 
     .hero-ctas {
@@ -386,11 +490,12 @@
       gap: 0.75rem;
     }
 
-    /* Live Try-Before-Download Desktop Stage */
+    /* Interactive App Stage */
     .sim-stage-wrap {
       width: min(100%, 840px);
       min-width: 0;
-      margin-top: clamp(1.75rem, 3.8vh, 2.6rem);
+      margin-top: clamp(1.5rem, 3.4vh, 2.3rem);
+      will-change: transform;
     }
 
     .sim-controls-bar {
@@ -398,7 +503,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.55rem;
       margin-bottom: 0.75rem;
     }
 
@@ -420,7 +525,11 @@
       font-size: 12px;
       font-weight: 500;
       color: var(--ink-2);
-      transition: background-color 0.16s ease-out, color 0.16s ease-out;
+      transition: background-color 0.16s ease-out, color 0.16s ease-out, transform 0.15s ease-out;
+    }
+
+    .sim-ctrl-btn:hover {
+      color: var(--ink-1);
     }
 
     .sim-ctrl-btn[aria-pressed="true"] {
@@ -429,138 +538,134 @@
       font-weight: 600;
     }
 
-    /* Simulated Dune Desktop Screen */
+    /* Pure Starry Dune Screen (NO clutter text overlays) */
     .sim-desktop {
       position: relative;
       min-width: 0;
       width: 100%;
-      min-height: 360px;
+      height: 372px;
       border-radius: 22px;
-      border: 1px solid var(--hair-strong);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
       overflow: hidden;
       background:
-        radial-gradient(60% 42% at 72% 18%, rgba(78, 108, 152, 0.28) 0%, transparent 70%),
-        linear-gradient(180deg, #1b283b 0%, #24354c 38%, #101621 100%);
-      padding: 12px 16px 26px;
+        radial-gradient(2px 2px at 14% 22%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 84% 18%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 28% 42%, rgba(255, 255, 255, 0.3) 50%, transparent 100%),
+        radial-gradient(2px 2px at 72% 38%, rgba(255, 255, 255, 0.38) 50%, transparent 100%),
+        radial-gradient(64% 48% at 50% 8%, rgba(65, 92, 134, 0.34) 0%, transparent 72%),
+        linear-gradient(180deg, #1b283b 0%, #2a3e58 46%, #141c2b 100%);
+      padding: 12px 14px 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       text-align: left;
-      transition: filter 0.25s ease-out;
+      transition: filter 0.25s ease-out, transform 0.25s ease-out;
     }
 
     .sim-desktop.is-notch-flush {
       padding-top: 0;
     }
 
+    .sim-desktop-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.065), transparent 72%);
+      transition: opacity 0.25s ease-out;
+    }
+
+    .sim-desktop:hover .sim-desktop-glare {
+      opacity: 1;
+    }
+
     .sim-desktop-dune {
       position: absolute;
       inset: auto 0 0 0;
       width: 100%;
-      height: 185px;
+      height: 176px;
       pointer-events: none;
       z-index: 0;
     }
 
-    .sim-desktop-bar {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.65);
-      font-family: var(--f-mono);
-      padding-top: 4px;
-      min-height: 24px;
-    }
-
-    .sim-desktop.is-notch-flush .sim-desktop-bar {
-      position: absolute;
-      top: 8px;
-      left: 16px;
-      right: 16px;
-      width: auto;
-    }
-
-    /* Authentic Notchtiva Island Shell */
+    /* 1:1 Authentic Notchtiva Island Shell (exact CARD_W = 414px, 524px when lyrics split) */
     .nt-island {
-      --isl-surface: #040406;
+      --isl-surface: #020203;
       --isl-text: #f7f8f8;
       --isl-muted: rgba(255, 255, 255, 0.68);
       --isl-accent: #f35d7a;
       position: relative;
       z-index: 4;
-      width: min(100%, 468px);
-      min-height: 196px;
-      margin-top: 10px;
+      width: min(100%, 414px);
+      min-height: 184px;
       border-radius: 26px;
       background-color: var(--isl-surface);
       color: var(--isl-text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: width 0.34s var(--ease-spring), min-height 0.34s var(--ease-spring), border-radius 0.28s var(--ease-out), background-color 0.25s ease-out, border-color 0.25s ease-out, margin-top 0.25s ease-out;
+      transition: width 0.36s var(--ease-spring), min-height 0.36s var(--ease-spring), border-radius 0.3s var(--ease-expo), background-color 0.25s ease-out, border-color 0.25s ease-out;
+    }
+
+    .nt-island.has-split-lyrics {
+      width: min(100%, 524px);
     }
 
     .sim-desktop.is-notch-flush .nt-island {
-      margin-top: 0;
       border-top: 0;
       border-radius: 0 0 26px 26px;
     }
 
-    /* Collapsed Pill States matching app geometries */
+    /* Collapsed Sensor / Clock / Eyes Pill matching screenshots */
     .nt-island.is-collapsed {
-      width: 214px;
+      width: 158px;
       min-height: 36px;
       border-radius: 999px;
       cursor: pointer;
     }
 
+    .nt-island.is-collapsed.mode-clock {
+      width: 146px;
+      min-height: 34px;
+    }
+
     .sim-desktop.is-notch-flush .nt-island.is-collapsed {
-      width: 196px;
-      min-height: 32px;
       border-radius: 0 0 18px 18px;
     }
 
-    .nt-island.is-collapsed.mode-minimal {
-      width: 104px;
-      min-height: 18px;
-    }
-
-    /* Theme variants inside live preview */
     .nt-island.is-glass {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(18, 22, 34, 0.56) 58%, rgba(8, 10, 16, 0.72));
-      -webkit-backdrop-filter: blur(22px) saturate(1.35);
-      backdrop-filter: blur(22px) saturate(1.35);
-      border-color: rgba(255, 255, 255, 0.28);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(16, 20, 32, 0.54) 58%, rgba(8, 10, 16, 0.72));
+      -webkit-backdrop-filter: blur(20px) saturate(1.35);
+      backdrop-filter: blur(20px) saturate(1.35);
+      border-color: rgba(255, 255, 255, 0.26);
     }
 
     .nt-island.is-music-grad:not(.is-glass) {
       background:
-        radial-gradient(75% 110% at 18% 45%, #d60e37 0%, rgba(214, 14, 55, 0.55) 48%, transparent 76%),
-        radial-gradient(85% 115% at 88% 40%, #1e4fa6 0%, rgba(30, 79, 166, 0.45) 54%, transparent 82%),
-        #0d1424;
-      border-color: rgba(255, 255, 255, 0.18);
+        radial-gradient(75% 110% at 18% 45%, #d60e37 0%, rgba(214, 14, 55, 0.56) 48%, transparent 76%),
+        radial-gradient(85% 115% at 88% 40%, #1e4fa6 0%, rgba(30, 79, 166, 0.48) 54%, transparent 82%),
+        #0c1220;
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
     .nt-island.track-alt.is-music-grad:not(.is-glass) {
       background:
-        radial-gradient(75% 110% at 20% 45%, #4b2fd6 0%, rgba(75, 47, 214, 0.5) 48%, transparent 76%),
-        radial-gradient(85% 115% at 88% 40%, #0d7a72 0%, rgba(13, 122, 114, 0.42) 54%, transparent 82%),
+        radial-gradient(75% 110% at 20% 45%, #4b2fd6 0%, rgba(75, 47, 214, 0.52) 48%, transparent 76%),
+        radial-gradient(85% 115% at 88% 40%, #0d7a72 0%, rgba(13, 122, 114, 0.44) 54%, transparent 82%),
         #0b1120;
     }
 
-    /* Collapsed Pill Markup */
+    /* Collapsed Pill Styles matching notchtiva-idle-clock.png & eyes */
     .nt-pill-trigger {
       width: 100%;
-      min-height: 36px;
-      padding: 0 12px;
+      min-height: 34px;
+      padding: 0 10px 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -568,69 +673,106 @@
       color: var(--isl-text);
     }
 
-    .nt-pill-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
+    .sensor-clock-txt {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
     }
 
-    .nt-pill-mini-art {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
-      background: linear-gradient(135deg, #e01a44, #2864d4);
+    .sensor-cam-ring {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 34%, #1f3366 0%, #090f20 62%, #03050a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 4px rgba(100, 165, 255, 0.3);
       flex-shrink: 0;
     }
 
-    .nt-pill-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .sensor-cam-lens {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #689bff 0%, #1b3b80 60%, #09132b 100%);
     }
 
     .nt-pill-eyes {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 15px;
       width: 100%;
+      min-height: 30px;
       transition: transform 0.12s ease-out;
     }
 
     .nt-eye {
-      width: 8px;
-      height: 12px;
+      width: 8.5px;
+      height: 12.5px;
       border-radius: 50%;
       background-color: #ffffff;
-      box-shadow: 0 0 8px rgba(120, 190, 255, 0.6);
+      box-shadow: 0 0 8px rgba(120, 190, 255, 0.65);
     }
 
-    .nt-minimal-line {
-      width: 44px;
-      height: 3px;
-      border-radius: 999px;
-      background-color: rgba(255, 255, 255, 0.38);
-      margin-inline: auto;
-    }
-
-    /* Expanded Card Inner & Bottom Dots + Morph Dock */
+    /* Card Inner Area */
     .nt-card-body {
       padding: 13px 16px 4px;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 158px;
+      min-height: 152px;
     }
 
-    /* Music Panel matching screenshot */
+    /* Music Layout 1:1 matching notchtiva-music.png + split lyrics column */
+    .nt-music-split {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .nt-music-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nt-lyrics-col {
+      width: 146px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      padding-left: 10px;
+      display: grid;
+      gap: 4px;
+      align-content: center;
+    }
+
+    .nt-lrc-btn {
+      text-align: left;
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.36);
+      padding: 2px 4px;
+      border-radius: 5px;
+      transition: color 0.16s ease, background-color 0.16s ease, transform 0.18s var(--ease-expo);
+    }
+
+    .nt-lrc-btn.is-on {
+      color: #ffffff;
+      transform: scale(1.03);
+    }
+
+    .nt-lrc-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
     .nt-music-top {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
     .nt-cover-wrap {
@@ -638,7 +780,7 @@
       width: 54px;
       height: 54px;
       flex-shrink: 0;
-      transition: transform 0.22s ease, opacity 0.22s ease;
+      transition: transform 0.24s var(--ease-expo), opacity 0.24s ease;
     }
 
     .nt-island.is-paused .nt-cover-wrap {
@@ -646,20 +788,13 @@
       opacity: 0.78;
     }
 
-    .nt-cover {
+    .nt-cover-svg {
       width: 54px;
       height: 54px;
       border-radius: 12px;
-      background: linear-gradient(145deg, #d82442 0%, #3d1c2e 55%, #11192e 100%);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 16px;
-    }
-
-    .nt-island.track-alt .nt-cover {
-      background: linear-gradient(145deg, #6b4bff 0%, #17274d 58%, #0b3c3c 100%);
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      display: block;
     }
 
     .nt-cover-badge {
@@ -671,7 +806,7 @@
       border-radius: 6px;
       background-color: #f35d7a;
       color: #090a0c;
-      border: 2px solid #2d1226;
+      border: 2px solid #230f1e;
       display: grid;
       place-items: center;
       font-size: 10px;
@@ -741,12 +876,11 @@
       to { transform: scaleY(1); }
     }
 
-    /* Interactive Wavy Scrubber */
     .nt-scrubber-wrap {
       position: relative;
       width: 100%;
-      height: 22px;
-      margin-top: 8px;
+      height: 20px;
+      margin-top: 9px;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -763,27 +897,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .nt-transport {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .nt-tbtn {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 999px;
       display: grid;
       place-items: center;
-      color: rgba(255, 255, 255, 0.88);
-      transition: background-color 0.15s ease-out;
+      color: rgba(255, 255, 255, 0.86);
+      transition: background-color 0.15s ease-out, transform 0.14s ease-out;
     }
 
     .nt-tbtn:hover {
       background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .nt-tbtn:active {
+      transform: scale(0.92);
     }
 
     .nt-tbtn.is-play {
@@ -793,14 +931,19 @@
       color: #ffffff;
     }
 
+    .nt-tbtn.is-active-mini {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
     .nt-vol-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .nt-range {
-      width: 70px;
+      width: 58px;
       height: 4px;
       accent-color: #ffffff;
       cursor: pointer;
@@ -814,7 +957,7 @@
       white-space: nowrap;
     }
 
-    /* Sub-Tabs & Controls inside Island Panels */
+    /* Sub-Tabs & Inputs */
     .nt-subrow {
       display: flex;
       align-items: center;
@@ -830,13 +973,13 @@
     }
 
     .nt-subtab {
-      height: 26px;
-      padding: 0 10px;
+      height: 25px;
+      padding: 0 9px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--ink-2);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       background-color: rgba(255, 255, 255, 0.06);
       transition: background-color 0.15s ease-out, color 0.15s ease-out;
     }
@@ -848,42 +991,38 @@
     }
 
     .nt-white-chip {
-      height: 26px;
-      padding: 0 11px;
+      height: 25px;
+      padding: 0 10px;
       border-radius: 8px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       background-color: #efede8;
       color: #0b0c0e;
       white-space: nowrap;
     }
 
-    .nt-white-chip:hover {
-      background-color: #ffffff;
-    }
-
     .nt-dark-chip {
-      height: 26px;
-      padding: 0 9px;
+      height: 25px;
+      padding: 0 8px;
       border-radius: 8px;
       font-size: 11px;
       font-weight: 500;
       color: var(--ink-1);
-      background-color: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       white-space: nowrap;
     }
 
     .nt-dark-chip:hover {
-      background-color: rgba(255, 255, 255, 0.16);
+      background-color: rgba(255, 255, 255, 0.15);
     }
 
     .nt-input-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      background-color: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 10px;
       padding: 4px 8px;
     }
@@ -897,7 +1036,7 @@
       outline: 0;
       color: #ffffff;
       font-family: var(--f-mono);
-      font-size: 12px;
+      font-size: 11.5px;
     }
 
     .nt-res-pill {
@@ -918,15 +1057,15 @@
 
     .nt-note-area {
       width: 100%;
-      height: 82px;
+      height: 78px;
       resize: none;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background-color: rgba(255, 255, 255, 0.04);
       color: var(--ink-1);
       padding: 8px 10px;
       font-family: var(--f-sans);
-      font-size: 12px;
+      font-size: 11.5px;
       outline: none;
     }
 
@@ -937,41 +1076,31 @@
     }
 
     .nt-site-btn {
-      height: 36px;
+      height: 34px;
       border-radius: 9px;
       background-color: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      font-size: 11.5px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
       font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
 
-    .nt-site-btn:hover {
-      background-color: rgba(255, 255, 255, 0.13);
-    }
-
-    /* Widgets Panel: Today & Focus, Prayer, Water */
     .nt-widget-box {
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background-color: rgba(255, 255, 255, 0.04);
-      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background-color: rgba(255, 255, 255, 0.035);
+      padding: 9px 11px;
     }
 
     .nt-focus-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .nt-clock-big {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       line-height: 1;
     }
@@ -979,7 +1108,7 @@
     .nt-pomo-cycles {
       display: flex;
       gap: 4px;
-      margin-top: 6px;
+      margin-top: 5px;
     }
 
     .nt-pdot {
@@ -998,29 +1127,29 @@
 
     .nt-prayer-grid {
       display: grid;
-      grid-template-columns: 1fr 145px;
-      gap: 10px;
+      grid-template-columns: 1fr 140px;
+      gap: 8px;
       align-items: center;
     }
 
     .nt-water-grid {
       display: grid;
-      grid-template-columns: 1fr 130px;
-      gap: 12px;
+      grid-template-columns: 1fr 122px;
+      gap: 10px;
       align-items: end;
     }
 
     .nt-water-bars {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
-      gap: 4px;
-      height: 54px;
+      gap: 3px;
+      height: 50px;
       align-items: end;
     }
 
     .nt-wcol {
       height: 100%;
-      border-radius: 4px;
+      border-radius: 3px;
       background-color: rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: flex-end;
@@ -1031,30 +1160,40 @@
       width: 100%;
       height: 0%;
       background-color: var(--cobalt);
-      transition: height 0.25s ease-out;
+      transition: height 0.24s ease-out;
     }
 
     .nt-wcol.filled span {
-      height: 75%;
+      height: 76%;
     }
 
-    /* Controls 3x2 grid matching notchtiva-controls.png */
+    .nt-clip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11.5px;
+    }
+
     .nt-ctrl-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 7px;
     }
 
     .nt-ctrl-btn {
-      height: 32px;
+      height: 30px;
       border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background-color: rgba(255, 255, 255, 0.055);
       font-size: 11px;
       font-weight: 600;
       color: var(--ink-1);
-      transition: background-color 0.15s ease-out, color 0.15s ease-out;
     }
 
     .nt-ctrl-btn.is-on {
@@ -1063,10 +1202,10 @@
       border-color: transparent;
     }
 
-    /* Bottom Dock: Dots bar morphing on hover/focus into Icon Strip */
+    /* Authentic 11-Dot Bottom Bar matching Notchtiva screenshots */
     .nt-bottom-dock {
       width: 100%;
-      padding: 4px 12px 7px;
+      padding: 4px 10px 7px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1076,11 +1215,11 @@
     }
 
     .nt-dots-bar {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      height: 16px;
+      height: 15px;
     }
 
     .nt-bottom-dock:hover .nt-dots-bar,
@@ -1089,15 +1228,23 @@
     }
 
     .nt-dot {
-      width: 4px;
-      height: 4px;
+      width: 3.5px;
+      height: 3.5px;
       border-radius: 999px;
-      background-color: rgba(255, 255, 255, 0.32);
-      transition: width 0.2s var(--ease-out), background-color 0.2s ease;
+      background-color: rgba(255, 255, 255, 0.3);
+      transition: width 0.22s var(--ease-expo), background-color 0.2s ease;
+    }
+
+    .nt-dot.sep {
+      width: 1px;
+      height: 7px;
+      background-color: rgba(255, 255, 255, 0.16);
+      margin-inline: 1px;
     }
 
     .nt-dot.active {
-      width: 14px;
+      width: 13px;
+      height: 4px;
       background-color: var(--pink);
     }
 
@@ -1105,7 +1252,8 @@
       display: none;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      flex-wrap: wrap;
+      gap: 3px;
       width: 100%;
     }
 
@@ -1115,16 +1263,12 @@
     }
 
     .nt-tab-btn {
-      min-height: 26px;
-      padding: 0 9px;
+      min-height: 24px;
+      padding: 0 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.72);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: background-color 0.14s ease-out, color 0.14s ease-out;
     }
 
     .nt-tab-btn:hover {
@@ -1137,22 +1281,21 @@
       color: #ffffff;
     }
 
-    .sim-tip-row {
-      margin-top: auto;
-      padding-top: 18px;
-      position: relative;
-      z-index: 2;
-      font-family: var(--f-mono);
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.56);
+    /* Quick module strip below preview monitor */
+    .sim-module-bar {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
     }
 
-    /* BAND 2: Shortcuts + Real Footprint (Concise, 0 wall of text) */
+    /* BAND 2: Shortcuts & Native Engineering */
     .keys-band {
       background-color: var(--bg-elev);
       border-top: 1px solid var(--hair);
       border-bottom: 1px solid var(--hair);
-      padding: clamp(3.5rem, 6vw, 5rem) 0;
+      padding: clamp(3.5rem, 6.5vw, 5.2rem) 0;
     }
 
     .keys-grid {
@@ -1229,17 +1372,17 @@
       flex-direction: column;
       justify-content: space-between;
       text-align: left;
-      transition: transform 0.15s ease-out, border-color 0.15s ease-out;
+      transition: transform 0.18s var(--ease-spring), border-color 0.16s ease-out;
     }
 
     .keycap:hover {
       transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.3);
     }
 
     .keycap.is-active {
       border-color: var(--accent);
-      background-color: #151412;
+      background-color: #161410;
     }
 
     .keycap kbd {
@@ -1258,9 +1401,61 @@
       pointer-events: none;
     }
 
-    /* BAND 3: Clean 17-Screen Inspector (No duplicate marquee!) */
-    .views-band {
+    /* BAND 3: Resting States & Architecture Highlights (Replaces bloated grid!) */
+    .idle-band {
       background-color: var(--bg);
+      padding: clamp(3.5rem, 6.5vw, 5.2rem) 0;
+    }
+
+    .idle-grid {
+      margin-top: 1.75rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .idle-card {
+      background-color: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 16px;
+      padding: 1.15rem;
+      display: grid;
+      align-content: start;
+      gap: 0.85rem;
+      transition: transform 0.25s var(--ease-expo), border-color 0.2s ease-out;
+    }
+
+    .idle-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--hair-strong);
+    }
+
+    .idle-mini-screen {
+      height: 76px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #1b283b 0%, #101622 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 8px;
+    }
+
+    .idle-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .idle-card p {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    /* BAND 4: Clean Focused 17-View Stage (NO redundant thumbnail wall!) */
+    .views-band {
+      background-color: var(--bg-elev);
+      border-top: 1px solid var(--hair);
       padding: clamp(3.5rem, 6.5vw, 5.5rem) 0;
     }
 
@@ -1288,6 +1483,11 @@
       background-color: var(--card);
       border: 1px solid var(--hair);
       color: var(--ink-2);
+      transition: background-color 0.15s ease-out, color 0.15s ease-out;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink-1);
     }
 
     .filter-btn[aria-pressed="true"] {
@@ -1299,7 +1499,7 @@
 
     .inspector-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
       gap: 1.5rem;
       align-items: start;
     }
@@ -1330,7 +1530,7 @@
     .inspector-meta {
       background-color: var(--card);
       border: 1px solid var(--hair);
-      padding: 1.35rem;
+      padding: 1.4rem;
       border-radius: 16px;
       display: grid;
       gap: 0.9rem;
@@ -1345,7 +1545,7 @@
     }
 
     .inspector-meta h3 {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       font-weight: 600;
       letter-spacing: -0.02em;
     }
@@ -1361,55 +1561,34 @@
       gap: 0.5rem;
     }
 
-    .thumb-grid {
-      margin-top: 1.25rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-      gap: 10px;
+    /* Clean Dot Progress Rail for 17 views */
+    .stage-dot-rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 0.25rem;
     }
 
-    .thumb-card {
-      background-color: var(--card);
-      border: 1px solid var(--hair);
-      border-radius: 12px;
-      padding: 6px;
-      display: grid;
-      gap: 6px;
-      text-align: left;
-      transition: border-color 0.16s ease-out;
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.2);
+      transition: width 0.2s var(--ease-expo), background-color 0.2s ease;
     }
 
-    .thumb-card[aria-pressed="true"] {
-      border-color: var(--accent);
-      background-color: var(--card-2);
+    .stage-dot:hover {
+      background-color: rgba(255, 255, 255, 0.5);
     }
 
-    .thumb-shot {
-      aspect-ratio: 76 / 53;
-      border-radius: 8px;
-      overflow: hidden;
-      background-color: #07080a;
+    .stage-dot[aria-pressed="true"] {
+      width: 24px;
+      background-color: var(--accent);
     }
 
-    .thumb-shot img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center top;
-    }
-
-    .thumb-title {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 0 4px 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* BAND 4: Install & Essential Answers */
+    /* BAND 5: Install & Essential Answers */
     .install-band {
-      background-color: var(--bg-elev);
+      background-color: var(--bg);
       border-top: 1px solid var(--hair);
       padding: clamp(3.5rem, 6vw, 5rem) 0;
     }
@@ -1495,7 +1674,7 @@
     }
 
     .site-footer {
-      background-color: var(--bg);
+      background-color: var(--bg-elev);
       border-top: 1px solid var(--hair);
       padding: 1.65rem 0;
     }
@@ -1514,6 +1693,13 @@
       display: flex;
       flex-wrap: wrap;
       gap: 1.25rem;
+    }
+
+    .footer-links a:hover,
+    .footer-owner:hover {
+      color: var(--ink-1);
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
 
     dialog.lightbox {
@@ -1583,6 +1769,10 @@
       .install-grid {
         grid-template-columns: minmax(0, 1fr);
       }
+
+      .idle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 600px) {
@@ -1590,14 +1780,18 @@
       .hero-ctas { width: 100%; }
       .btn-white--lg, .btn-outline { width: 100%; }
       .sim-controls-bar { justify-content: center; }
-      .sim-desktop { padding: 10px 10px 22px; min-height: 320px; }
+      .sim-desktop { padding: 10px 10px 0; height: 340px; }
       .nt-island { border-radius: 20px; }
+      .nt-card-body { padding: 11px 12px 4px; }
+      .nt-music-footer { gap: 4px; }
+      .nt-range { width: 38px; }
+      .nt-vol-row { gap: 2px; }
+      .nt-lyrics-col { display: none; }
       .nt-prayer-grid, .nt-water-grid { grid-template-columns: 1fr; }
       .nt-ctrl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .key-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .keycap--dim { display: none; }
-      .thumb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .nt-tab-btn { padding: 0 7px; font-size: 10px; }
+      .idle-grid { grid-template-columns: 1fr; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1606,10 +1800,13 @@
         animation: none !important;
         transition-duration: 0.01ms !important;
       }
+      .js [data-glide] { opacity: 1; transform: none; }
     }
   </style>
 </head>
 <body>
+  <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+
   <header class="site-header" id="siteHeader">
     <div class="nav-pill">
       <a class="brand" href="#try" aria-label="Notchtiva home">
@@ -1621,6 +1818,7 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#try" data-i18n="nav_try">Try Live</a>
         <a href="#shortcuts" data-i18n="nav_keys">Hotkeys</a>
+        <a href="#idle" data-i18n="nav_idle">Idle Presets</a>
         <a href="#views" data-i18n="nav_views">Views</a>
         <a href="./docs.html" data-i18n="nav_docs">Docs</a>
         <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
@@ -1644,6 +1842,7 @@
   <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
     <a href="#try" data-i18n="nav_try">Try Live</a>
     <a href="#shortcuts" data-i18n="nav_keys">Hotkeys</a>
+    <a href="#idle" data-i18n="nav_idle">Idle Presets</a>
     <a href="#views" data-i18n="nav_views">Views</a>
     <a href="./docs.html" data-i18n="nav_docs">Docs</a>
     <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
@@ -1653,14 +1852,14 @@
   <main>
     <section class="hero" id="try">
       <div class="container hero-inner">
-        <h1 class="hero-title">
+        <h1 class="hero-title hero-anim-1">
           <span class="hero-title-main" data-i18n="h1_a">A quiet top bar.</span>
           <span class="hero-title-muted" data-i18n="h1_b">Built for Windows &amp; Linux.</span>
         </h1>
 
-        <p class="hero-sub" data-i18n="hero_sub">Music, Live FX calculator, solar prayer arc, water log, and Keep Awake in ~15.8 MB RAM.</p>
+        <p class="hero-sub hero-anim-2" data-i18n="hero_sub">Music, Live FX calculator, solar prayer arc, water log, and Keep Awake in ~15.8 MB RAM.</p>
 
-        <div class="hero-ctas">
+        <div class="hero-ctas hero-anim-3">
           <a class="btn-white btn-white--lg" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z" />
@@ -1670,126 +1869,142 @@
           <a class="btn-outline" href="#views" data-i18n="cta_views">See All 17 Screens</a>
         </div>
 
-        <div class="sim-stage-wrap">
+        <div class="sim-stage-wrap hero-anim-4" id="simStageWrap">
           <div class="sim-controls-bar">
             <div class="sim-pill-group" role="group" aria-label="Shape and collapse state">
               <button type="button" class="sim-ctrl-btn" id="stateExpanded" aria-pressed="true" data-i18n="st_open">Expanded</button>
-              <button type="button" class="sim-ctrl-btn" id="statePill" aria-pressed="false" data-i18n="st_pill">Collapse Pill</button>
-              <button type="button" class="sim-ctrl-btn" id="shapeCapsule" aria-pressed="true">Capsule</button>
-              <button type="button" class="sim-ctrl-btn" id="shapeNotch" aria-pressed="false">Top Notch</button>
+              <button type="button" class="sim-ctrl-btn" id="stateClockPill" aria-pressed="false" data-i18n="st_clock">Clock Pill</button>
+              <button type="button" class="sim-ctrl-btn" id="idleEyes" aria-pressed="false" data-i18n="st_eyes">Cursor Eyes</button>
             </div>
 
-            <div class="sim-pill-group" role="group" aria-label="Surface theme and idle style">
+            <div class="sim-pill-group" role="group" aria-label="Geometry and glass">
+              <button type="button" class="sim-ctrl-btn" id="shapeCapsule" aria-pressed="true">Capsule</button>
+              <button type="button" class="sim-ctrl-btn" id="shapeNotch" aria-pressed="false">Top Notch</button>
               <button type="button" class="sim-ctrl-btn" id="themeObsidian" aria-pressed="true">Obsidian</button>
               <button type="button" class="sim-ctrl-btn" id="themeGlass" aria-pressed="false">Liquid Glass</button>
-              <button type="button" class="sim-ctrl-btn" id="idleEyes" aria-pressed="false" data-i18n="st_eyes">Cursor Eyes</button>
             </div>
           </div>
 
           <div class="sim-desktop" id="simDesktop" aria-label="Interactive Notchtiva preview">
-            <svg class="sim-desktop-dune" viewBox="0 0 840 185" preserveAspectRatio="none" aria-hidden="true">
+            <div class="sim-desktop-glare" aria-hidden="true"></div>
+            <svg class="sim-desktop-dune" viewBox="0 0 840 176" preserveAspectRatio="none" aria-hidden="true">
               <defs>
-                <linearGradient id="duneGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#2c415e" stop-opacity="0.72" />
-                  <stop offset="100%" stop-color="#090d14" stop-opacity="0.96" />
+                <linearGradient id="duneGradA" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#3c5476" stop-opacity="0.72" />
+                  <stop offset="55%" stop-color="#192538" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="#0b1019" stop-opacity="1" />
                 </linearGradient>
               </defs>
-              <path d="M0 138 Q 220 42 420 118 T 840 94 L 840 185 L 0 185 Z" fill="url(#duneGrad)" />
-              <path d="M180 185 Q 420 74 710 185 Z" fill="rgba(7, 10, 16, 0.72)" />
+              <path d="M0 132 Q 210 38 430 112 T 840 88 L 840 176 L 0 176 Z" fill="url(#duneGradA)" />
+              <path d="M160 176 Q 420 66 740 176 Z" fill="rgba(8, 12, 20, 0.78)" />
             </svg>
 
-            <div class="sim-desktop-bar">
-              <span id="simWinStatus">Desktop · Windows 11</span>
-              <span id="simDesktopClock">Thu 16:40</span>
-            </div>
-
             <div class="nt-island is-music-grad" id="ntIsland">
-              <!-- Collapsed Pill View -->
+              <!-- Collapsed Pill View matching notchtiva-idle-clock.png & Eyes -->
               <button type="button" class="nt-pill-trigger" id="ntPillTrigger" hidden aria-label="Expand Notchtiva island">
-                <div class="nt-pill-left" id="pillClockGroup">
-                  <span class="nt-pill-mini-art" id="pillMiniArt"></span>
-                  <span class="nt-pill-label" id="pillStatusText">Terminator · King Promise</span>
-                </div>
+                <span class="sensor-clock-txt" id="pillClockTxt">21:30</span>
+                <span class="sensor-cam-ring" id="pillSensorCam" aria-hidden="true">
+                  <span class="sensor-cam-lens"></span>
+                </span>
                 <div class="nt-pill-eyes" id="pillEyesGroup" hidden aria-hidden="true">
                   <span class="nt-eye"></span>
                   <span class="nt-eye"></span>
                 </div>
-                <div class="nt-minimal-line" id="pillMinimalLine" hidden></div>
-                <div class="nt-wave-bars" id="pillBars" style="height: 14px;">
-                  <span class="nt-wbar"></span>
-                  <span class="nt-wbar"></span>
-                  <span class="nt-wbar"></span>
-                </div>
               </button>
 
-              <!-- Expanded Body View -->
+              <!-- Expanded Card Body -->
               <div class="nt-card-body" id="ntCardBody">
-                <!-- 1. MUSIC PANEL -->
-                <div id="panelMusic">
-                  <div class="nt-music-top">
-                    <div class="nt-cover-wrap">
-                      <div class="nt-cover" id="musicCoverArt">N</div>
-                      <div class="nt-cover-badge" aria-hidden="true">&#9835;</div>
-                    </div>
-                    <div class="nt-track-meta">
-                      <div class="nt-track-title" id="musicTitle">Terminator</div>
-                      <div class="nt-track-artist" id="musicArtist">King Promise · True To Self</div>
-                      <div class="nt-track-lyric" id="musicLyric">I'm at a point in life, if you understand me or not</div>
-                    </div>
-                    <div class="nt-wave-bars" aria-hidden="true">
-                      <span class="nt-wbar"></span>
-                      <span class="nt-wbar"></span>
-                      <span class="nt-wbar"></span>
-                      <span class="nt-wbar"></span>
-                      <span class="nt-wbar"></span>
-                    </div>
-                  </div>
+                <!-- 1. MUSIC PANEL (1:1 layout with cover SVG, pink badge, wavy scrubber & footer) -->
+                <div id="panelMusic" class="nt-music-split panel-pop">
+                  <div class="nt-music-main">
+                    <div class="nt-music-top">
+                      <div class="nt-cover-wrap">
+                        <svg class="nt-cover-svg" id="musicCoverSvg" viewBox="0 0 54 54" aria-hidden="true">
+                          <defs>
+                            <linearGradient id="coverSky" x1="0" y1="0" x2="1" y2="1">
+                              <stop offset="0%" stop-color="#2c3e55" />
+                              <stop offset="55%" stop-color="#a21c33" />
+                              <stop offset="100%" stop-color="#140b14" />
+                            </linearGradient>
+                          </defs>
+                          <rect width="54" height="54" fill="url(#coverSky)" />
+                          <circle cx="34" cy="18" r="10" fill="rgba(255, 86, 120, 0.36)" />
+                          <path d="M14 54 C14 34 34 32 36 54 Z" fill="#0d0e15" />
+                          <circle cx="25" cy="24" r="7" fill="#0d0e15" />
+                        </svg>
+                        <div class="nt-cover-badge" aria-hidden="true">&#9835;</div>
+                      </div>
 
-                  <div class="nt-scrubber-wrap" id="musicScrubber" role="slider" tabindex="0" aria-label="Seek track position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24">
-                    <svg class="nt-wave-svg" viewBox="0 0 420 18" preserveAspectRatio="none" aria-hidden="true">
-                      <line x1="0" y1="9" x2="420" y2="9" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round" />
-                      <path id="waveActivePath" d="M 0 9 Q 8 2 16 9 T 32 9 T 48 9 T 64 9 T 80 9 T 96 9" fill="none" stroke="#ff6c89" stroke-width="2.5" stroke-linecap="round" />
-                      <rect id="waveThumb" x="96" y="2" width="3" height="14" rx="1.5" fill="#ffffff" />
-                    </svg>
-                  </div>
+                      <div class="nt-track-meta">
+                        <div class="nt-track-title" id="musicTitle">Terminator</div>
+                        <div class="nt-track-artist" id="musicArtist">King Promise · True To Self</div>
+                        <div class="nt-track-lyric" id="musicLyric">I'm at a point in life, if you understand me or not</div>
+                      </div>
 
-                  <div class="nt-music-footer">
-                    <span class="nt-time" id="musicElapsed">0:23</span>
-                    <div class="nt-transport">
-                      <button type="button" class="nt-tbtn" id="trackPrev" aria-label="Previous track">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-                      </button>
-                      <button type="button" class="nt-tbtn is-play" id="musicPlayToggle" aria-label="Play or pause">
-                        <svg id="playIconSvg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                      </button>
-                      <button type="button" class="nt-tbtn" id="trackNext" aria-label="Next track">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                      </button>
+                      <div class="nt-wave-bars" aria-hidden="true">
+                        <span class="nt-wbar"></span>
+                        <span class="nt-wbar"></span>
+                        <span class="nt-wbar"></span>
+                        <span class="nt-wbar"></span>
+                        <span class="nt-wbar"></span>
+                      </div>
                     </div>
-                    <div class="nt-vol-row">
-                      <input type="range" class="nt-range" id="musicVolSlider" min="0" max="100" value="76" aria-label="Volume" />
+
+                    <div class="nt-scrubber-wrap" id="musicScrubber" role="slider" tabindex="0" aria-label="Seek track position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10">
+                      <svg class="nt-wave-svg" viewBox="0 0 380 18" preserveAspectRatio="none" aria-hidden="true">
+                        <line x1="0" y1="9" x2="380" y2="9" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round" />
+                        <path id="waveActivePath" d="M 0 9 Q 8 2 16 9 T 32 9" fill="none" stroke="#ff6c89" stroke-width="2.4" stroke-linecap="round" />
+                        <rect id="waveThumb" x="38" y="2" width="3" height="14" rx="1.5" fill="#ffffff" />
+                      </svg>
+                    </div>
+
+                    <div class="nt-music-footer">
+                      <span class="nt-time" id="musicElapsed">0:23</span>
+                      <div class="nt-transport">
+                        <button type="button" class="nt-tbtn" id="trackPrev" aria-label="Previous track">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                        </button>
+                        <button type="button" class="nt-tbtn is-play" id="musicPlayToggle" aria-label="Play or pause">
+                          <svg id="playIconSvg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </button>
+                        <button type="button" class="nt-tbtn" id="trackNext" aria-label="Next track">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                        </button>
+                      </div>
+                      <div class="nt-vol-row">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="opacity: 0.78;" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                        <input type="range" class="nt-range" id="musicVolSlider" min="0" max="100" value="76" aria-label="Volume" />
+                        <button type="button" class="nt-tbtn" id="splitLyricsBtn" aria-label="Toggle split synced lyrics" aria-pressed="false" title="Synced Lyrics">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+                        </button>
+                        <button type="button" class="nt-tbtn is-active-mini" id="albumTintBtn" aria-label="Toggle album mesh tint" aria-pressed="true" title="Album Tint">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><circle cx="14" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="14" r="1.5" fill="currentColor"/></svg>
+                        </button>
+                      </div>
                       <span class="nt-time" id="musicRemaining">-3:30</span>
                     </div>
                   </div>
+
+                  <div class="nt-lyrics-col" id="splitLyricsCol" hidden></div>
                 </div>
 
                 <!-- 2. CALC & FX / QUICK NOTE / WEB POPUPS -->
-                <div id="panelWeb" hidden>
+                <div id="panelWeb" class="panel-pop" hidden>
                   <div class="nt-subrow">
                     <div class="nt-pill-tabs" role="tablist" aria-label="Toolbox mode">
                       <button type="button" class="nt-subtab" data-websub="calc" aria-selected="true">Calc &amp; FX</button>
                       <button type="button" class="nt-subtab" data-websub="notes" aria-selected="false">Quick Note</button>
                       <button type="button" class="nt-subtab" data-websub="popups" aria-selected="false">Web Popups</button>
                     </div>
-                    <span class="nt-white-chip" id="fxLiveBadge">Live FX</span>
+                    <span class="nt-white-chip">Live FX</span>
                   </div>
 
                   <div id="subCalc">
                     <div class="nt-input-bar">
                       <span class="mono" style="font-size: 12px; opacity: 0.7;">=</span>
                       <label for="calcInput" class="sr-only">Evaluate expression</label>
-                      <input id="calcInput" class="nt-input" type="text" value="100 usd to idr" placeholder="250k + 11% · 100 usd to idr · 14:00 utc to wib" />
-                      <button type="button" class="nt-res-pill" id="calcResBtn" title="Click to copy result">Rp 1,585,000</button>
+                      <input id="calcInput" class="nt-input" type="text" value="100 usd to idr" />
+                      <button type="button" class="nt-res-pill" id="calcResBtn">Rp 1,585,000</button>
                     </div>
                     <div class="nt-pill-tabs" style="margin-top: 8px;">
                       <button type="button" class="nt-dark-chip" data-cexpr="250k + 11%">+11% PPN</button>
@@ -1813,41 +2028,19 @@
                       <button type="button" class="nt-site-btn" data-popup="Figma">Figma</button>
                       <button type="button" class="nt-site-btn" data-popup="Notion">Notion</button>
                     </div>
-                    <div id="popupPreviewHint" class="mono" style="margin-top: 8px; font-size: 11px; color: var(--ink-2);">Click any pinned site to preview borderless popup.</div>
+                    <div id="popupPreviewHint" class="mono" style="margin-top: 7px; font-size: 10.5px; color: var(--ink-2);">Select any pinned app to open borderless popup</div>
                   </div>
                 </div>
 
-                <!-- 3. REMINDERS & ALERTS -->
-                <div id="panelReminders" hidden>
-                  <div class="nt-subrow">
-                    <span style="font-size: 12.5px; font-weight: 600;">Reminders &amp; Alerts</span>
-                    <span class="mono" style="font-size: 11px; color: var(--ink-2);" id="remCountTag">0 active</span>
-                  </div>
-                  <form id="remForm" style="display: flex; gap: 6px; margin-bottom: 8px;">
-                    <label for="remText" class="sr-only">Reminder message</label>
-                    <input id="remText" class="nt-input" type="text" placeholder="Remind me to..." style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 0 9px; height: 28px;" />
-                    <label for="remMins" class="sr-only">Minutes</label>
-                    <select id="remMins" style="background: #171a23; color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 0 6px; font-size: 11.5px; height: 28px;">
-                      <option value="5">5m</option>
-                      <option value="15" selected>15m</option>
-                      <option value="30">30m</option>
-                    </select>
-                    <button type="submit" class="nt-white-chip" style="height: 28px;">Set</button>
-                  </form>
-                  <div id="remList" style="display: grid; gap: 5px; font-size: 12px; color: var(--ink-2);">
-                    No active reminders. Add one above to test.
-                  </div>
-                </div>
-
-                <!-- 4. WIDGETS: TODAY & FOCUS / PRAYER / WATER -->
-                <div id="panelWidgets" hidden>
+                <!-- 3. WIDGETS: TODAY / PRAYER / WATER -->
+                <div id="panelWidgets" class="panel-pop" hidden>
                   <div class="nt-subrow">
                     <div class="nt-pill-tabs" role="tablist" aria-label="Widgets tabs">
                       <button type="button" class="nt-subtab" data-wsub="focus" aria-selected="true">Today &amp; Focus</button>
                       <button type="button" class="nt-subtab" data-wsub="prayer" aria-selected="false" id="prayerTabLabel">Prayer · Subuh</button>
                       <button type="button" class="nt-subtab" data-wsub="water" aria-selected="false" id="waterTabLabel">Water · 0%</button>
                     </div>
-                    <span class="mono" style="font-size: 11px; color: var(--ink-2);">Thu, 10 Dec</span>
+                    <span class="mono" style="font-size: 10.5px; color: var(--ink-2);">Thu, 10 Dec</span>
                   </div>
 
                   <div class="nt-widget-box" id="wSubFocus">
@@ -1867,32 +2060,32 @@
                         <button type="button" class="nt-dark-chip" id="pomoResetBtn">Reset</button>
                       </div>
                     </div>
-                    <div class="mono" style="margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: var(--ink-2); display: flex; justify-content: space-between;">
+                    <div class="mono" style="margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 10.5px; color: var(--ink-2); display: flex; justify-content: space-between;">
                       <span>CPU 5%</span>
                       <span>RAM 11.6 / 15G</span>
-                      <span>Battery 100%</span>
+                      <span>100%</span>
                     </div>
                   </div>
 
                   <div class="nt-widget-box nt-prayer-grid" id="wSubPrayer" hidden>
                     <div>
-                      <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 6px;">
+                      <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 5px;">
                         <label for="prayerCitySel" class="sr-only">Prayer city</label>
-                        <select id="prayerCitySel" style="background: #171a23; color: #fff; border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 2px 6px; font-size: 11.5px;">
+                        <select id="prayerCitySel" style="background: #171a23; color: #fff; border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 2px 6px; font-size: 11px;">
                           <option value="jakarta">Jakarta</option>
                           <option value="bandung">Bandung</option>
                           <option value="surabaya">Surabaya</option>
                           <option value="tokyo">Tokyo</option>
                           <option value="london">London</option>
                         </select>
-                        <button type="button" class="nt-white-chip" id="prayerMuteBtn" style="height: 22px; font-size: 11px;">Mute: On</button>
+                        <button type="button" class="nt-white-chip" id="prayerMuteBtn" style="height: 22px; font-size: 10.5px;">Mute: On</button>
                       </div>
-                      <div style="font-size: 17px; font-weight: 700;" id="prayerNextName">Subuh</div>
-                      <div class="mono" style="font-size: 11.5px; color: #79aef8;" id="prayerNextTime">04:08 in 6 h 41 min</div>
+                      <div style="font-size: 16px; font-weight: 700;" id="prayerNextName">Subuh</div>
+                      <div class="mono" style="font-size: 11px; color: #79aef8;" id="prayerNextTime">04:08 in 6 h 41 min</div>
                     </div>
-                    <svg viewBox="0 0 145 64" aria-hidden="true">
-                      <line x1="6" y1="50" x2="139" y2="50" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
-                      <path d="M 10 50 Q 72 4 135 50" fill="none" stroke="url(#arcGrad)" stroke-width="2.2" />
+                    <svg viewBox="0 0 140 60" aria-hidden="true">
+                      <line x1="6" y1="48" x2="134" y2="48" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                      <path d="M 10 48 Q 70 4 130 48" fill="none" stroke="url(#arcGrad)" stroke-width="2" />
                       <defs>
                         <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
                           <stop offset="0%" stop-color="#4b8cf5" />
@@ -1900,17 +2093,17 @@
                           <stop offset="100%" stop-color="#f2c26b" />
                         </linearGradient>
                       </defs>
-                      <circle cx="34" cy="30" r="4.5" fill="#f2c26b" />
-                      <text x="72" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="rgba(255,255,255,0.68)">Subuh Dzuhur Ashar Maghrib Isya</text>
+                      <circle cx="32" cy="29" r="4.5" fill="#f2c26b" />
+                      <text x="70" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="rgba(255,255,255,0.65)">Subuh Dzuhur Ashar Maghrib Isya</text>
                     </svg>
                   </div>
 
                   <div class="nt-widget-box nt-water-grid" id="wSubWater" hidden>
                     <div>
-                      <div style="font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums;">
-                        <span id="waterAmt">0.00</span> <span style="font-size: 12px; color: var(--ink-2);">/ 1.5 L</span>
+                      <div style="font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums;">
+                        <span id="waterAmt">0.00</span> <span style="font-size: 11.5px; color: var(--ink-2);">/ 1.5 L</span>
                       </div>
-                      <div class="mono" style="font-size: 11px; color: var(--ink-2); margin-bottom: 8px;" id="waterLeftTxt">Today · 0% · 1500 ml left</div>
+                      <div class="mono" style="font-size: 10.5px; color: var(--ink-2); margin-bottom: 7px;" id="waterLeftTxt">Today · 0% · 1500 ml left</div>
                       <div style="display: flex; gap: 6px;">
                         <button type="button" class="nt-white-chip" id="waterAddBtn">+250 ml Drink</button>
                         <button type="button" class="nt-dark-chip" id="waterUndoBtn">Undo</button>
@@ -1931,38 +2124,45 @@
                   </div>
                 </div>
 
-                <!-- 5. FILE SHELF -->
-                <div id="panelShelf" hidden>
+                <!-- 4. CLIPBOARD VAULT (1:1 matching notchtiva-clipboard.png) -->
+                <div id="panelClip" class="panel-pop" hidden>
                   <div class="nt-subrow">
-                    <span style="font-size: 12.5px; font-weight: 600;" id="shelfTitle">File Shelf · 0</span>
-                    <button type="button" class="nt-white-chip" id="shelfLanBtn">Send to Phone</button>
+                    <div class="nt-pill-tabs">
+                      <span class="nt-subtab" aria-selected="true">All</span>
+                      <span class="nt-subtab" aria-selected="false">Text</span>
+                      <span class="nt-subtab" aria-selected="false">Links</span>
+                      <span class="nt-subtab" aria-selected="false">Images</span>
+                    </div>
+                    <button type="button" class="mono" id="clipClearBtn" style="font-size: 10.5px; color: var(--ink-2);">Clear</button>
                   </div>
-                  <div class="nt-input-bar">
-                    <label for="shelfPathInput" class="sr-only">Stage file path</label>
-                    <input id="shelfPathInput" class="nt-input" type="text" placeholder="Drop files or type filename..." />
-                    <button type="button" class="nt-dark-chip" id="shelfStageBtn">Stage</button>
-                  </div>
-                  <div id="shelfList" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--ink-2);">
-                    <button type="button" class="nt-dark-chip" id="shelfDemoBtn">+ Sample brief.pdf</button>
+                  <div style="display: grid; gap: 5px;" id="clipRows">
+                    <div class="nt-clip-row">
+                      <span>5fc325cd29ff...cf0b9fd</span>
+                      <button type="button" class="nt-dark-chip" data-clipcopy="5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd" style="height: 22px;">Pin</button>
+                    </div>
+                    <div class="nt-clip-row">
+                      <span>https://github.com/JosuaZxz/Notchtiva</span>
+                      <button type="button" class="nt-dark-chip" data-clipcopy="https://github.com/JosuaZxz/Notchtiva" style="height: 22px;">Pin</button>
+                    </div>
                   </div>
                 </div>
 
-                <!-- 6. QUICK CONTROLS -->
-                <div id="panelControls" hidden>
+                <!-- 5. QUICK CONTROLS (1:1 matching notchtiva-controls.png) -->
+                <div id="panelControls" class="panel-pop" hidden>
                   <div class="nt-subrow">
-                    <span style="font-size: 12.5px; font-weight: 600;">Quick Controls</span>
-                    <span class="mono" style="font-size: 11px; color: var(--ink-2);">Win32 / DWM</span>
+                    <span style="font-size: 12px; font-weight: 600;">Quick Controls</span>
+                    <span class="mono" id="ctrlStateBadge" style="font-size: 10.5px; color: var(--ink-2);">Win32 / DWM</span>
                   </div>
-                  <div style="display: grid; gap: 6px; font-size: 11.5px;">
+                  <div style="display: grid; gap: 5px; font-size: 11px;">
                     <label style="display: flex; align-items: center; gap: 8px;">
-                      <span style="width: 44px; color: var(--ink-2);">Volume</span>
+                      <span style="width: 42px; color: var(--ink-2);">Volume</span>
                       <input type="range" id="ctrlVol" class="nt-range" style="flex: 1;" min="0" max="100" value="76" />
-                      <span class="mono" id="ctrlVolVal" style="width: 34px; text-align: right;">76%</span>
+                      <span class="mono" id="ctrlVolVal" style="width: 32px; text-align: right;">76%</span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px;">
-                      <span style="width: 44px; color: var(--ink-2);">Bright</span>
+                      <span style="width: 42px; color: var(--ink-2);">Bright</span>
                       <input type="range" id="ctrlBright" class="nt-range" style="flex: 1;" min="40" max="100" value="100" />
-                      <span class="mono" id="ctrlBrightVal" style="width: 34px; text-align: right;">100%</span>
+                      <span class="mono" id="ctrlBrightVal" style="width: 32px; text-align: right;">100%</span>
                     </label>
                   </div>
                   <div class="nt-ctrl-grid">
@@ -1976,36 +2176,47 @@
                 </div>
               </div>
 
-              <!-- Signature Bottom Pagination Dots + Hover Dock -->
+              <!-- Signature 11-Dot Pagination Bar morphing into module icons -->
               <div class="nt-bottom-dock" id="ntDock">
                 <div class="nt-dots-bar" aria-hidden="true">
                   <span class="nt-dot active" data-dot="music"></span>
                   <span class="nt-dot" data-dot="web"></span>
-                  <span class="nt-dot" data-dot="reminders"></span>
                   <span class="nt-dot" data-dot="widgets"></span>
-                  <span class="nt-dot" data-dot="shelf"></span>
+                  <span class="nt-dot" data-dot="clip"></span>
                   <span class="nt-dot" data-dot="controls"></span>
+                  <span class="nt-dot"></span>
+                  <span class="nt-dot"></span>
+                  <span class="nt-dot"></span>
+                  <span class="nt-dot"></span>
+                  <span class="nt-dot"></span>
+                  <span class="nt-dot sep"></span>
+                  <span class="nt-dot"></span>
                 </div>
-                <div class="nt-icon-strip" role="tablist" aria-label="Notchtiva panels">
+                <div class="nt-icon-strip" role="tablist" aria-label="Notchtiva modules">
                   <button type="button" class="nt-tab-btn" role="tab" data-panel="music" aria-selected="true">Music</button>
-                  <button type="button" class="nt-tab-btn" role="tab" data-panel="web" aria-selected="false">Calc &amp; Web</button>
-                  <button type="button" class="nt-tab-btn" role="tab" data-panel="reminders" aria-selected="false">Alerts</button>
+                  <button type="button" class="nt-tab-btn" role="tab" data-panel="web" aria-selected="false">Calc &amp; FX</button>
                   <button type="button" class="nt-tab-btn" role="tab" data-panel="widgets" aria-selected="false">Today</button>
-                  <button type="button" class="nt-tab-btn" role="tab" data-panel="shelf" aria-selected="false">Shelf</button>
+                  <button type="button" class="nt-tab-btn" role="tab" data-panel="clip" aria-selected="false">Clipboard</button>
                   <button type="button" class="nt-tab-btn" role="tab" data-panel="controls" aria-selected="false">Controls</button>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="sim-tip-row" data-i18n="sim_tip">Hover dots below the island to switch all 6 interactive panels</div>
+          <div class="sim-module-bar" role="group" aria-label="Quick module switch">
+            <button type="button" class="sim-ctrl-btn" data-quickpanel="music" aria-pressed="true">Music</button>
+            <button type="button" class="sim-ctrl-btn" data-quickpanel="web" aria-pressed="false">Calc &amp; FX</button>
+            <button type="button" class="sim-ctrl-btn" data-quickpanel="widgets" aria-pressed="false">Today · Prayer · Water</button>
+            <button type="button" class="sim-ctrl-btn" data-quickpanel="clip" aria-pressed="false">Clipboard</button>
+            <button type="button" class="sim-ctrl-btn" data-quickpanel="controls" aria-pressed="false">Controls</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- BAND 2: Shortcuts & Real Footprint -->
+    <!-- BAND 2: Shortcuts & Native Footprint -->
     <section class="keys-band" id="shortcuts">
-      <div class="container keys-grid">
+      <div class="container keys-grid" data-glide>
         <div>
           <h2 class="sec-h2">
             <span data-i18n="k_a">Always one</span>
@@ -2045,9 +2256,62 @@
       </div>
     </section>
 
-    <!-- BAND 3: All 17 Verified App Screens (Lightweight 1-stage gallery + lazy thumbs) -->
+    <!-- BAND 3: Resting Idle Modes & Native Architecture (Clean & scannable) -->
+    <section class="idle-band" id="idle">
+      <div class="container" data-glide>
+        <h2 class="sec-h2">
+          <span data-i18n="idle_a">Four quiet shapes</span>
+          <span class="h2-muted" data-i18n="idle_b">at rest.</span>
+        </h2>
+
+        <div class="idle-grid">
+          <article class="idle-card">
+            <div class="idle-mini-screen">
+              <div style="width: 116px; height: 26px; border-radius: 999px; background: #020203; border: 1px solid rgba(255,255,255,0.14); padding: 0 9px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 600;">
+                <span>21:30</span>
+                <span class="sensor-cam-ring" style="width: 12px; height: 12px;"><span class="sensor-cam-lens"></span></span>
+              </div>
+            </div>
+            <h3 data-i18n="id1_t">Clock Sensor</h3>
+            <p data-i18n="id1_p">Compact obsidian clock and camera lens pill aligned to top monitor edge.</p>
+          </article>
+
+          <article class="idle-card">
+            <div class="idle-mini-screen">
+              <div style="width: 124px; height: 26px; border-radius: 999px; background: #020203; border: 1px solid rgba(255,255,255,0.14); padding: 0 9px; display: flex; align-items: center; justify-content: space-between; font-size: 10px;">
+                <span style="width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(135deg,#d60e37,#1e4fa6);"></span>
+                <span>Notchtiva</span>
+              </div>
+            </div>
+            <h3 data-i18n="id2_t">Media Capsule</h3>
+            <p data-i18n="id2_p">Shows playing artwork and title beside system icons without taking focus.</p>
+          </article>
+
+          <article class="idle-card">
+            <div class="idle-mini-screen">
+              <div style="width: 112px; height: 26px; border-radius: 999px; background: #020203; border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; gap: 11px;">
+                <span style="width: 6px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #7ab8ff;"></span>
+                <span style="width: 6px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #7ab8ff;"></span>
+              </div>
+            </div>
+            <h3 data-i18n="id3_t">Cursor Eyes</h3>
+            <p data-i18n="id3_p">Minimal glowing eyes preset that glances toward pointer movement.</p>
+          </article>
+
+          <article class="idle-card">
+            <div class="idle-mini-screen" style="padding-top: 0;">
+              <div style="width: 104px; height: 10px; border-radius: 0 0 8px 8px; background: #020203; border: 1px solid rgba(255,255,255,0.14); border-top: 0;"></div>
+            </div>
+            <h3 data-i18n="id4_t">Minimal Bar</h3>
+            <p data-i18n="id4_p">Tucks flush against the bezel until hovered or triggered via Ctrl+Alt+N.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 4: Clean Focused 17-View Stage (Zero redundant thumbnail grid!) -->
     <section class="views-band" id="views">
-      <div class="container">
+      <div class="container" data-glide>
         <div class="sec-head">
           <h2 class="sec-h2">
             <span data-i18n="v_a">Seventeen real views.</span>
@@ -2080,6 +2344,7 @@
               <span data-i18n="g_bind">Shortcut</span>
               <span id="galKeyLabel" style="color: var(--ink-1);">Ctrl+Alt+P</span>
             </div>
+            <div class="stage-dot-rail" id="stageDotRail" role="group" aria-label="Jump to view"></div>
             <div class="inspector-ctrls">
               <button type="button" class="filter-btn" id="galPrev">Prev</button>
               <button type="button" class="filter-btn" id="galNext">Next</button>
@@ -2090,14 +2355,12 @@
 
         <p id="emptyViews" hidden style="padding: 1.5rem 0; color: var(--ink-2);">No matching views.</p>
         <p id="errorViews" hidden style="padding: 1.5rem 0; color: #f87171;">Preview failed to load. Check GitHub Releases.</p>
-
-        <div class="thumb-grid" id="thumbGrid" role="list" aria-label="Choose a screen capture"></div>
       </div>
     </section>
 
-    <!-- BAND 4: Install & Essential Answers -->
+    <!-- BAND 5: Install & Essential Answers -->
     <section class="install-band" id="install">
-      <div class="container install-grid">
+      <div class="container install-grid" data-glide>
         <div class="install-panel">
           <h2 class="sec-h2" style="font-size: clamp(1.6rem, 2.8vw, 2.2rem);" data-i18n="inst_h">Install v0.5.2</h2>
 
@@ -2138,7 +2401,7 @@
           </details>
           <details class="faq-item">
             <summary><span data-i18n="fq3_q">What is the License for Notchtiva?</span><span>+</span></summary>
-            <p class="faq-answer" data-i18n="fq3_a">Free Source-Available Software for personal, educational, and non-commercial use. No commercial resale or rebranding without written permission.</p>
+            <p class="faq-answer" data-i18n="fq3_a">Copyright &copy; 2026 JosuaZxz. Free Source-Available Software for personal, educational, and non-commercial use without resale or rebranding.</p>
           </details>
         </div>
       </div>
@@ -2147,7 +2410,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Notchtiva v0.5.2 · Copyright 2026</span>
+      <span>Copyright &copy; 2026 <a class="footer-owner" href="https://github.com/JosuaZxz" target="_blank" rel="noopener noreferrer">JosuaZxz</a> · Notchtiva v0.5.2</span>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="https://github.com/JosuaZxz/Notchtiva">GitHub</a>
         <a href="./docs.html" data-i18n="nav_docs">Docs</a>
@@ -2178,8 +2441,8 @@
     (function () {
       const VIEWS = [
         { key: 'music', cat: 'media', file: 'notchtiva-music.png', keybind: 'Ctrl+Alt+P', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Music & LRCLIB Lyrics', id_title: 'Pemutar Musik & Lirik LRCLIB', en_sub: 'Adaptive album gradient, wavy progress scrubber, and LRCLIB synced lyrics.', id_sub: 'Gradien sampul album adaptif, progress waveform, dan lirik sinkron LRCLIB.' },
-        { key: 'idle_clock', cat: 'media', file: 'notchtiva-idle-clock.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Idle · Clock & Media Strip', id_title: 'Diam · Jam & Info Lagu', en_sub: 'Compact top-edge pill showing live time alongside current track artwork.', id_sub: 'Kapsul ringkas di tepi atas menampilkan waktu dan lagu aktif.' },
-        { key: 'idle_capsule', cat: 'media', file: 'notchtiva-idle-capsule.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Idle · Capsule Style', id_title: 'Diam · Gaya Kapsul', en_sub: 'Soft pill silhouette blending beside top status icons.', id_sub: 'Siluet kapsul bersih yang menyatu di tepi atas layar.' },
+        { key: 'idle_clock', cat: 'media', file: 'notchtiva-idle-clock.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Idle · Clock & Media Strip', id_title: 'Diam · Jam & Info Lagu', en_sub: 'Compact top-edge pill showing live time alongside optical lens sensor.', id_sub: 'Kapsul ringkas di tepi atas menampilkan jam dan sensor kamera.' },
+        { key: 'idle_capsule', cat: 'media', file: 'notchtiva-idle-capsule.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Idle · Capsule Style', id_title: 'Diam · Gaya Kapsul', en_sub: 'Soft pill silhouette blending quietly beside top status icons.', id_sub: 'Siluet kapsul bersih yang menyatu di tepi atas layar.' },
         { key: 'idle_eyes', cat: 'media', file: 'notchtiva-idle-eyes.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Idle · Cursor Eyes', id_title: 'Diam · Animasi Mata', en_sub: 'Lightweight cursor-tracking eyes idle preset.', id_sub: 'Preset mata ringan yang mengikuti kursor tanpa membebani CPU.' },
         { key: 'idle_minimal', cat: 'media', file: 'notchtiva-idle-minimal.png', keybind: 'Ctrl+Alt+H', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Idle · Minimal Bar', id_title: 'Diam · Bar Minimal', en_sub: 'Narrow edge indicator that expands on click or hover.', id_sub: 'Indikator tipis yang terbuka cepat saat diklik atau disentuh kursor.' },
         { key: 'settings', cat: 'media', file: 'notchtiva-settings.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Island Preferences & Style', id_title: 'Pengaturan & Gaya Island', en_sub: 'Configure shape, theme, Liquid Glass finish, and hotkeys.', id_sub: 'Atur bentuk, tema, Liquid Glass, dan pintasan keyboard.' },
@@ -2198,18 +2461,22 @@
 
       const I18N = {
         en: {
-          nav_try: 'Try Live', nav_keys: 'Hotkeys', nav_views: 'Views', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_dl: 'Download',
+          nav_try: 'Try Live', nav_keys: 'Hotkeys', nav_idle: 'Idle Presets', nav_views: 'Views', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_dl: 'Download',
           h1_a: 'A quiet top bar.', h1_b: 'Built for Windows & Linux.',
           hero_sub: 'Music, Live FX calculator, solar prayer arc, water log, and Keep Awake in ~15.8 MB RAM.',
           cta_win: 'Download (.exe · 2.02 MiB)', cta_views: 'See All 17 Screens',
-          st_open: 'Expanded', st_pill: 'Collapse Pill', st_eyes: 'Cursor Eyes',
-          sim_tip: 'Hover dots below the island to switch all 6 interactive panels',
+          st_open: 'Expanded', st_clock: 'Clock Pill', st_eyes: 'Cursor Eyes',
           k_a: 'Always one', k_b: 'hotkey away.',
           sc_n: 'Toggle island expansion without stealing focus',
           sc_m: 'Mute system microphone during calls',
           sc_p: 'Play or pause active media',
           sc_h: 'Hide or restore the island immediately',
           fp_ram: 'idle RAM', fp_setup: 'Windows setup', fp_hooks: 'Explorer hooks',
+          idle_a: 'Four quiet shapes', idle_b: 'at rest.',
+          id1_t: 'Clock Sensor', id1_p: 'Compact obsidian clock and camera lens pill aligned to top monitor edge.',
+          id2_t: 'Media Capsule', id2_p: 'Shows playing artwork and title beside system icons without taking focus.',
+          id3_t: 'Cursor Eyes', id3_p: 'Minimal glowing eyes preset that glances toward pointer movement.',
+          id4_t: 'Minimal Bar', id4_p: 'Tucks flush against the bezel until hovered or triggered via Ctrl+Alt+N.',
           v_a: 'Seventeen real views.', v_b: 'Zero mockup crops.',
           f_all: 'All (17)', f_media: 'Idle & Media (6)', f_daily: 'Daily & Calc (5)', f_system: 'System & AI (6)',
           g_bind: 'Shortcut', g_zoom: 'Inspect Full Size', inst_h: 'Install v0.5.2', copy_cmd: 'Copy Command',
@@ -2218,21 +2485,25 @@
           fq2_q: 'Does Spotify, YouTube Music, or Apple Music work out of the box?',
           fq2_a: 'Yes. It reads Windows SMTC and Linux MPRIS natively across browsers and desktop players.',
           fq3_q: 'What is the License for Notchtiva?',
-          fq3_a: 'Free Source-Available Software for personal, educational, and non-commercial use. No commercial resale or rebranding without written permission.'
+          fq3_a: 'Copyright (c) 2026 JosuaZxz. Free Source-Available Software for personal, educational, and non-commercial use without resale or rebranding.'
         },
         id: {
-          nav_try: 'Coba Langsung', nav_keys: 'Pintasan', nav_views: 'Tampilan', nav_docs: 'Dokumentasi', nav_changelog: 'Riwayat Rilis', nav_dl: 'Unduh',
+          nav_try: 'Coba Langsung', nav_keys: 'Pintasan', nav_idle: 'Gaya Diam', nav_views: 'Tampilan', nav_docs: 'Dokumentasi', nav_changelog: 'Riwayat Rilis', nav_dl: 'Unduh',
           h1_a: 'Satu bilah tenang.', h1_b: 'Khusus Windows & Linux.',
           hero_sub: 'Musik, kalkulator Live FX, jadwal shalat, catatan air, dan Keep Awake dalam ~15.8 MB RAM.',
           cta_win: 'Unduh (.exe · 2.02 MiB)', cta_views: 'Lihat 17 Layar Asli',
-          st_open: 'Terbuka', st_pill: 'Lipat Kapsul', st_eyes: 'Mata Kursor',
-          sim_tip: 'Arahkan kursor ke titik di bawah island untuk pindah ke 6 panel interaktif',
+          st_open: 'Terbuka', st_clock: 'Kapsul Jam', st_eyes: 'Mata Kursor',
           k_a: 'Selalu siap lewat', k_b: 'satu pintasan.',
           sc_n: 'Buka atau lipat island tanpa mencuri fokus aplikasi aktif',
           sc_m: 'Bisukan mikrofon sistem saat sedang rapat',
           sc_p: 'Putar atau jeda pemutar musik aktif',
           sc_h: 'Sembunyikan atau munculkan ulang island seketika',
           fp_ram: 'RAM diam', fp_setup: 'installer Windows', fp_hooks: 'hook Explorer',
+          idle_a: 'Empat tampilan ringkas', idle_b: 'saat diam.',
+          id1_t: 'Kapsul Jam & Sensor', id1_p: 'Kapsul hitam pekat dengan jam dan lensa optik di tepi atas monitor.',
+          id2_t: 'Kapsul Media', id2_p: 'Menampilkan sampul dan judul lagu di tepi atas tanpa merebut fokus.',
+          id3_t: 'Mata Kursor', id3_p: 'Animasi dua mata minimalis yang melirik arah gerak kursor.',
+          id4_t: 'Bar Minimal', id4_p: 'Menyatu rata ke bezel atas dan muncul saat disentuh atau lewat Ctrl+Alt+N.',
           v_a: 'Tujuh belas layar asli.', v_b: 'Tanpa gambar rekayasa.',
           f_all: 'Semua (17)', f_media: 'Diam & Media (6)', f_daily: 'Harian & Hitung (5)', f_system: 'Sistem & AI (6)',
           g_bind: 'Pintasan', g_zoom: 'Perbesar Gambar', inst_h: 'Pasang v0.5.2', copy_cmd: 'Salin Perintah',
@@ -2241,7 +2512,7 @@
           fq2_q: 'Apakah Spotify, YouTube Music, atau Apple Music langsung terbaca?',
           fq2_a: 'Ya. Notchtiva membaca SMTC Windows dan MPRIS Linux langsung dari aplikasi maupun browser.',
           fq3_q: 'Apa lisensi resmi Notchtiva?',
-          fq3_a: 'Gratis (Source-Available) untuk pemakaian pribadi dan pendidikan. Dilarang menjual ulang atau mengganti merek tanpa izin tertulis.'
+          fq3_a: 'Hak Cipta (c) 2026 JosuaZxz. Gratis (Source-Available) untuk pemakaian pribadi dan pendidikan tanpa menjual ulang atau mengubah merek.'
         }
       };
 
@@ -2254,21 +2525,23 @@
 
       const TRACKS = [
         {
-          title: 'Terminator', artist: 'King Promise · True To Self', short: 'Terminator · King Promise',
-          artText: 'N', duration: 233, pos: 23, altTheme: false,
+          title: 'Terminator', artist: 'King Promise · True To Self',
+          duration: 233, pos: 23, altTheme: false,
           lyrics: [
-            "I'm at a point in life, if you understand me or not",
-            'Everybody got their own race, own pace to the top',
-            'Keep the circle tight, keep the energy clean'
+            { t: 10, txt: "I'm at a point in life, if you understand me or not" },
+            { t: 48, txt: 'Everybody got their own race, own pace to the top' },
+            { t: 112, txt: 'Keep the circle tight, keep the energy clean' },
+            { t: 175, txt: 'No stress on my mind, we move quietly' }
           ]
         },
         {
-          title: 'Midnight City', artist: 'M83 · Hurry Up, Were Dreaming', short: 'Midnight City · M83',
-          artText: 'M', duration: 243, pos: 64, altTheme: true,
+          title: 'Midnight City', artist: 'M83 · Hurry Up, Were Dreaming',
+          duration: 243, pos: 64, altTheme: true,
           lyrics: [
-            'Waiting in a car, waiting for a ride in the dark',
-            'The night city grows and calls us back again',
-            'Looking at the neon glow along the skyline'
+            { t: 20, txt: 'Waiting in a car, waiting for a ride in the dark' },
+            { t: 62, txt: 'The night city grows and calls us back again' },
+            { t: 128, txt: 'Looking at the neon glow along the skyline' },
+            { t: 190, txt: 'City is my church, streetlights guide the run' }
           ]
         }
       ];
@@ -2289,6 +2562,8 @@
       let activeHotkeyKey = 'sc_n';
       let isCollapsed = false;
       let isEyesPreset = false;
+      let albumTint = true;
+      let splitLyrics = false;
       let trackIdx = 0;
       let isPlaying = true;
       let trackPos = TRACKS[0].pos;
@@ -2296,8 +2571,6 @@
       let pomoSec = 1500;
       let pomoTimer = null;
       let waterMl = 0;
-      let reminders = [];
-      let shelfItems = [];
       let keepAwake = false;
       let nightLight = false;
       let galCat = 'all';
@@ -2305,11 +2578,47 @@
       let lbIdx = 0;
       let lastFocusEl = null;
 
-      // 1. Header morph cleanly (no border at y=0)
+      // 1. Light scroll motion: Header morph + amber scroll line + soft monitor parallax depth
       const siteHeader = document.getElementById('siteHeader');
-      const syncHeader = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 36);
-      window.addEventListener('scroll', syncHeader, { passive: true });
-      syncHeader();
+      const scrollLine = document.getElementById('scrollLine');
+      const simStageWrap = document.getElementById('simStageWrap');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let scrollTicking = false;
+      function updateScrollMotion() {
+        scrollTicking = false;
+        const y = window.scrollY;
+        siteHeader.classList.toggle('is-scrolled', y > 36);
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollLine.style.transform = `scaleX(${Math.min(1, Math.max(0, y / docH)).toFixed(4)})`;
+        if (!reduceMotion && y < 700) {
+          const shift = Math.min(18, y * 0.032);
+          simStageWrap.style.transform = `translate3d(0, -${shift.toFixed(1)}px, 0)`;
+        }
+      }
+      window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScrollMotion);
+        }
+      }, { passive: true });
+      updateScrollMotion();
+
+      // Scroll-triggered section glides
+      const glides = [...document.querySelectorAll('[data-glide]')];
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              en.target.classList.add('is-in');
+              io.unobserve(en.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        glides.forEach((el) => io.observe(el));
+      } else {
+        glides.forEach((el) => el.classList.add('is-in'));
+      }
 
       // 2. Interactive Island Sandbox Logic
       const islandEl = document.getElementById('ntIsland');
@@ -2317,59 +2626,69 @@
       const pillTrigger = document.getElementById('ntPillTrigger');
       const cardBody = document.getElementById('ntCardBody');
       const dockEl = document.getElementById('ntDock');
-      const pillClockGroup = document.getElementById('pillClockGroup');
+      const pillClockTxt = document.getElementById('pillClockTxt');
+      const pillSensorCam = document.getElementById('pillSensorCam');
       const pillEyesGroup = document.getElementById('pillEyesGroup');
-      const pillBars = document.getElementById('pillBars');
 
-      function updateIslandBg() {
-        islandEl.classList.toggle('is-music-grad', !isCollapsed && activePanel === 'music');
+      function updateIslandAppearance() {
+        islandEl.classList.toggle('is-music-grad', !isCollapsed && activePanel === 'music' && albumTint);
         islandEl.classList.toggle('track-alt', TRACKS[trackIdx].altTheme);
+        islandEl.classList.toggle('has-split-lyrics', !isCollapsed && activePanel === 'music' && splitLyrics);
       }
 
-      function setExpanded(open) {
-        isCollapsed = !open;
+      function setIdleMode(mode) {
+        // mode: 'open' | 'clock' | 'eyes'
+        isCollapsed = mode !== 'open';
+        isEyesPreset = mode === 'eyes';
         islandEl.classList.toggle('is-collapsed', isCollapsed);
+        islandEl.classList.toggle('mode-clock', mode === 'clock');
         pillTrigger.hidden = !isCollapsed;
         cardBody.hidden = isCollapsed;
         dockEl.hidden = isCollapsed;
-        document.getElementById('stateExpanded').setAttribute('aria-pressed', String(!isCollapsed));
-        document.getElementById('statePill').setAttribute('aria-pressed', String(isCollapsed));
-        pillClockGroup.hidden = isEyesPreset;
-        pillBars.hidden = isEyesPreset;
-        pillEyesGroup.hidden = !isEyesPreset;
-        updateIslandBg();
+        pillClockTxt.hidden = mode !== 'clock';
+        pillSensorCam.hidden = mode !== 'clock';
+        pillEyesGroup.hidden = mode !== 'eyes';
+        document.getElementById('stateExpanded').setAttribute('aria-pressed', String(mode === 'open'));
+        document.getElementById('stateClockPill').setAttribute('aria-pressed', String(mode === 'clock'));
+        document.getElementById('idleEyes').setAttribute('aria-pressed', String(mode === 'eyes'));
+        updateIslandAppearance();
       }
 
       function selectPanel(id) {
         activePanel = id;
-        const map = { music: 'panelMusic', web: 'panelWeb', reminders: 'panelReminders', widgets: 'panelWidgets', shelf: 'panelShelf', controls: 'panelControls' };
+        if (isCollapsed) setIdleMode('open');
+        const map = { music: 'panelMusic', web: 'panelWeb', widgets: 'panelWidgets', clip: 'panelClip', controls: 'panelControls' };
         Object.entries(map).forEach(([k, domId]) => {
-          document.getElementById(domId).hidden = k !== id;
+          const el = document.getElementById(domId);
+          el.hidden = k !== id;
         });
         document.querySelectorAll('.nt-tab-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.panel === id)));
-        document.querySelectorAll('.nt-dot').forEach((d) => d.classList.toggle('active', d.dataset.dot === id));
-        updateIslandBg();
+        document.querySelectorAll('[data-quickpanel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.quickpanel === id)));
+        document.querySelectorAll('.nt-dot[data-dot]').forEach((d) => d.classList.toggle('active', d.dataset.dot === id));
+        updateIslandAppearance();
       }
 
-      document.querySelectorAll('.nt-tab-btn').forEach((btn) => btn.addEventListener('click', () => selectPanel(btn.dataset.panel)));
-      document.querySelectorAll('.nt-dot').forEach((dot) => dot.addEventListener('click', () => selectPanel(dot.dataset.dot)));
-      pillTrigger.addEventListener('click', () => { isEyesPreset = false; document.getElementById('idleEyes').setAttribute('aria-pressed', 'false'); setExpanded(true); });
+      document.querySelectorAll('.nt-tab-btn').forEach((b) => b.addEventListener('click', () => selectPanel(b.dataset.panel)));
+      document.querySelectorAll('.nt-dot[data-dot]').forEach((d) => d.addEventListener('click', () => selectPanel(d.dataset.dot)));
+      document.querySelectorAll('[data-quickpanel]').forEach((b) => b.addEventListener('click', () => selectPanel(b.dataset.quickpanel)));
+      pillTrigger.addEventListener('click', () => setIdleMode('open'));
 
-      document.getElementById('stateExpanded').addEventListener('click', () => { isEyesPreset = false; document.getElementById('idleEyes').setAttribute('aria-pressed', 'false'); setExpanded(true); });
-      document.getElementById('statePill').addEventListener('click', () => setExpanded(false));
-      document.getElementById('idleEyes').addEventListener('click', () => {
-        isEyesPreset = !isEyesPreset;
-        document.getElementById('idleEyes').setAttribute('aria-pressed', String(isEyesPreset));
-        if (isEyesPreset) setExpanded(false);
-        else setExpanded(true);
-      });
+      document.getElementById('stateExpanded').addEventListener('click', () => setIdleMode('open'));
+      document.getElementById('stateClockPill').addEventListener('click', () => setIdleMode('clock'));
+      document.getElementById('idleEyes').addEventListener('click', () => setIdleMode(isEyesPreset ? 'open' : 'eyes'));
 
       desktopEl.addEventListener('pointermove', (e) => {
-        if (!isCollapsed || !isEyesPreset) return;
-        const r = islandEl.getBoundingClientRect();
-        const dx = Math.max(-5, Math.min(5, ((e.clientX - (r.left + r.width / 2)) / 240) * 5));
-        const dy = Math.max(-3, Math.min(3, ((e.clientY - (r.top + r.height / 2)) / 140) * 3));
-        pillEyesGroup.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        const r = desktopEl.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width) * 100;
+        const py = ((e.clientY - r.top) / r.height) * 100;
+        desktopEl.style.setProperty('--mx', `${px.toFixed(1)}%`);
+        desktopEl.style.setProperty('--my', `${py.toFixed(1)}%`);
+        if (isCollapsed && isEyesPreset) {
+          const ir = islandEl.getBoundingClientRect();
+          const dx = Math.max(-5, Math.min(5, ((e.clientX - (ir.left + ir.width / 2)) / 220) * 5));
+          const dy = Math.max(-3, Math.min(3, ((e.clientY - (ir.top + ir.height / 2)) / 120) * 3));
+          pillEyesGroup.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        }
       });
 
       document.getElementById('shapeCapsule').addEventListener('click', () => {
@@ -2382,7 +2701,6 @@
         document.getElementById('shapeCapsule').setAttribute('aria-pressed', 'false');
         document.getElementById('shapeNotch').setAttribute('aria-pressed', 'true');
       });
-
       document.getElementById('themeObsidian').addEventListener('click', () => {
         islandEl.classList.remove('is-glass');
         document.getElementById('themeObsidian').setAttribute('aria-pressed', 'true');
@@ -2394,42 +2712,65 @@
         document.getElementById('themeGlass').setAttribute('aria-pressed', 'true');
       });
 
-      // Music Panel simulation
+      // Music Panel + Split Lyrics + Album Tint
       function fmtSec(s) {
         const m = Math.floor(s / 60);
         const r = Math.floor(s % 60);
         return m + ':' + String(r).padStart(2, '0');
       }
 
+      function renderSplitLyrics(activeIdx) {
+        const t = TRACKS[trackIdx];
+        const col = document.getElementById('splitLyricsCol');
+        col.hidden = !splitLyrics;
+        if (!splitLyrics) return;
+        col.innerHTML = t.lyrics.map((row, i) => `
+          <button type="button" class="nt-lrc-btn ${i === activeIdx ? 'is-on' : ''}" data-seek="${row.t}">${row.txt}</button>
+        `).join('');
+        col.querySelectorAll('.nt-lrc-btn').forEach((b) => {
+          b.addEventListener('click', () => { trackPos = Number(b.dataset.seek); syncMusicUi(); });
+        });
+      }
+
       function syncMusicUi() {
         const t = TRACKS[trackIdx];
-        document.getElementById('musicCoverArt').textContent = t.artText;
         document.getElementById('musicTitle').textContent = t.title;
         document.getElementById('musicArtist').textContent = t.artist;
-        document.getElementById('pillStatusText').textContent = t.short;
         const pct = Math.min(1, Math.max(0, trackPos / t.duration));
-        const x = Math.round(16 + pct * 388);
+        const x = Math.round(16 + pct * 352);
         const pts = [];
-        for (let i = 0; i <= x; i += 16) {
-          pts.push(`L ${i} ${i % 32 === 0 ? 12 : 6}`);
-        }
+        for (let i = 0; i <= x; i += 14) pts.push(`L ${i} ${i % 28 === 0 ? 12 : 6}`);
         document.getElementById('waveActivePath').setAttribute('d', `M 0 9 ${pts.join(' ')}`);
         document.getElementById('waveThumb').setAttribute('x', String(x));
         document.getElementById('musicElapsed').textContent = fmtSec(trackPos);
         document.getElementById('musicRemaining').textContent = '-' + fmtSec(Math.max(0, t.duration - trackPos));
-        const lIdx = Math.min(t.lyrics.length - 1, Math.floor(pct * t.lyrics.length));
-        document.getElementById('musicLyric').textContent = t.lyrics[lIdx];
+        let activeIdx = 0;
+        t.lyrics.forEach((row, i) => { if (trackPos >= row.t) activeIdx = i; });
+        document.getElementById('musicLyric').textContent = t.lyrics[activeIdx].txt;
+        renderSplitLyrics(activeIdx);
         document.getElementById('musicScrubber').setAttribute('aria-valuenow', String(Math.round(pct * 100)));
         islandEl.classList.toggle('is-paused', !isPlaying);
         document.getElementById('playIconSvg').innerHTML = isPlaying
           ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
           : '<path d="M8 5v14l11-7z"/>';
-        updateIslandBg();
+        updateIslandAppearance();
       }
 
       document.getElementById('musicPlayToggle').addEventListener('click', () => { isPlaying = !isPlaying; syncMusicUi(); });
       document.getElementById('trackPrev').addEventListener('click', () => { trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length; trackPos = TRACKS[trackIdx].pos; syncMusicUi(); });
       document.getElementById('trackNext').addEventListener('click', () => { trackIdx = (trackIdx + 1) % TRACKS.length; trackPos = TRACKS[trackIdx].pos; syncMusicUi(); });
+      document.getElementById('splitLyricsBtn').addEventListener('click', (e) => {
+        splitLyrics = !splitLyrics;
+        e.currentTarget.classList.toggle('is-active-mini', splitLyrics);
+        e.currentTarget.setAttribute('aria-pressed', String(splitLyrics));
+        syncMusicUi();
+      });
+      document.getElementById('albumTintBtn').addEventListener('click', (e) => {
+        albumTint = !albumTint;
+        e.currentTarget.classList.toggle('is-active-mini', albumTint);
+        e.currentTarget.setAttribute('aria-pressed', String(albumTint));
+        updateIslandAppearance();
+      });
       document.getElementById('musicScrubber').addEventListener('click', (e) => {
         const r = e.currentTarget.getBoundingClientRect();
         const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -2473,7 +2814,7 @@
           if (u1 === 'f' && u2 === 'c') return ((v - 32) / 1.8).toFixed(1) + ' C';
           if (u1 === 'km' && u2 === 'mi') return (v * 0.62137).toFixed(2) + ' mi';
         }
-        const cleaned = q.replace(/(\d+(?:\.\d+)?)jt\b/gi, (_, n) => String(parseFloat(n) * 1e6)).replace(/(\d+(?:\.\d+)?)k\b/gi, (_, n) => String(parseFloat(n) * 1e3)).replace(/(\d+(?:\.\d+)?)%/g, '($1/100)').replace(/\s+/g, '');
+        const cleaned = q.replace(/(\d+(?:\.\d+)?)jt\b/gi, (_, n) => String(parseFloat(n) * 1e6)).replace(/(\d+(?:\.\d+)?)k\b/gi, (_, n) => String(parseFloat(n) * 1e3)).replace(/\s+/g, '');
         if (/^[0-9+\-*/().]+$/.test(cleaned)) {
           try {
             const pctExpr = q.match(/^(\d+(?:\.\d+)?k?)\s*([+\-])\s*(\d+(?:\.\d+)?)%$/i);
@@ -2500,10 +2841,9 @@
         const val = calcResBtn.textContent;
         calcResBtn.classList.add('is-copied');
         calcResBtn.textContent = 'Copied!';
-        setTimeout(() => { calcResBtn.classList.remove('is-copied'); calcResBtn.textContent = val; }, 1100);
+        setTimeout(() => { calcResBtn.classList.remove('is-copied'); calcResBtn.textContent = val; }, 1000);
       });
       document.querySelectorAll('[data-cexpr]').forEach((b) => b.addEventListener('click', () => { calcInput.value = b.dataset.cexpr; runCalc(); }));
-
       document.querySelectorAll('[data-websub]').forEach((b) => {
         b.addEventListener('click', () => {
           const s = b.dataset.websub;
@@ -2513,43 +2853,11 @@
           document.getElementById('subPopups').hidden = s !== 'popups';
         });
       });
-
       document.querySelectorAll('[data-popup]').forEach((b) => {
-        b.addEventListener('click', () => {
-          document.getElementById('popupPreviewHint').textContent = `Opened borderless Web Popup window: ${b.dataset.popup}`;
-        });
+        b.addEventListener('click', () => { document.getElementById('popupPreviewHint').textContent = `Opened popup: ${b.dataset.popup}`; });
       });
 
-      // Reminders panel
-      function renderReminders() {
-        document.getElementById('remCountTag').textContent = `${reminders.length} active`;
-        const list = document.getElementById('remList');
-        if (!reminders.length) {
-          list.innerHTML = '<span>No active reminders. Add one above to test.</span>';
-          return;
-        }
-        list.innerHTML = reminders.map((r, i) => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 8px; border-radius:8px; background:rgba(255,255,255,0.06);">
-            <span style="color:#fff;">${r.title} (${r.mins}m)</span>
-            <button type="button" class="nt-dark-chip" data-remdone="${i}" style="height:22px;">Done</button>
-          </div>
-        `).join('');
-        list.querySelectorAll('[data-remdone]').forEach((btn) => btn.addEventListener('click', () => {
-          reminders.splice(Number(btn.dataset.remdone), 1);
-          renderReminders();
-        }));
-      }
-      document.getElementById('remForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const inp = document.getElementById('remText');
-        const txt = inp.value.trim() || 'Stretch break';
-        reminders.unshift({ title: txt, mins: document.getElementById('remMins').value });
-        reminders = reminders.slice(0, 2);
-        inp.value = '';
-        renderReminders();
-      });
-
-      // Widgets Panel (Focus / Prayer / Water)
+      // Widgets (Focus / Prayer / Water)
       document.querySelectorAll('[data-wsub]').forEach((b) => {
         b.addEventListener('click', () => {
           const w = b.dataset.wsub;
@@ -2559,7 +2867,6 @@
           document.getElementById('wSubWater').hidden = w !== 'water';
         });
       });
-
       document.getElementById('pomoStartBtn').addEventListener('click', () => {
         pomoRunning = !pomoRunning;
         document.getElementById('pomoStartBtn').textContent = pomoRunning ? 'Pause' : 'Start';
@@ -2577,7 +2884,6 @@
         document.getElementById('pomoStartBtn').textContent = 'Start';
         document.getElementById('focusClock').textContent = '25:00';
       });
-
       document.getElementById('prayerCitySel').addEventListener('change', (e) => {
         const [name, timeStr] = PRAYERS[e.target.value] || PRAYERS.jakarta;
         document.getElementById('prayerNextName').textContent = name;
@@ -2585,10 +2891,8 @@
         document.getElementById('prayerTabLabel').textContent = `Prayer · ${name}`;
       });
       document.getElementById('prayerMuteBtn').addEventListener('click', (e) => {
-        const muted = e.currentTarget.textContent.includes('Off');
-        e.currentTarget.textContent = muted ? 'Mute: On' : 'Mute: Off';
+        e.currentTarget.textContent = e.currentTarget.textContent.includes('Off') ? 'Mute: On' : 'Mute: Off';
       });
-
       function syncWater() {
         const pct = Math.min(100, Math.round((waterMl / 1500) * 100));
         document.getElementById('waterAmt').textContent = (waterMl / 1000).toFixed(2);
@@ -2596,48 +2900,31 @@
         document.getElementById('waterLeftTxt').textContent = `Today · ${pct}% · ${Math.max(0, 1500 - waterMl)} ml left`;
         const cols = document.querySelectorAll('#waterBars .nt-wcol');
         const activeCols = Math.round((waterMl / 1500) * cols.length);
-        cols.forEach((col, i) => col.classList.toggle('filled', i < activeCols));
+        cols.forEach((c, i) => c.classList.toggle('filled', i < activeCols));
       }
       document.getElementById('waterAddBtn').addEventListener('click', () => { waterMl = Math.min(1500, waterMl + 250); syncWater(); });
       document.getElementById('waterUndoBtn').addEventListener('click', () => { waterMl = Math.max(0, waterMl - 250); syncWater(); });
 
-      // Shelf Panel
-      function renderShelf() {
-        document.getElementById('shelfTitle').textContent = `File Shelf · ${shelfItems.length}`;
-        const list = document.getElementById('shelfList');
-        const chips = shelfItems.map((name, i) => `<button type="button" class="nt-dark-chip" data-del="${i}">${name} ×</button>`).join('');
-        list.innerHTML = chips + '<button type="button" class="nt-dark-chip" id="shelfDemoBtn">+ Sample brief.pdf</button>';
-        list.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => { shelfItems.splice(Number(b.dataset.del), 1); renderShelf(); }));
-        document.getElementById('shelfDemoBtn').addEventListener('click', () => { shelfItems.push(`brief_${shelfItems.length + 1}.pdf`); renderShelf(); });
-      }
-      document.getElementById('shelfDemoBtn').addEventListener('click', () => { shelfItems.push('brief_1.pdf'); renderShelf(); });
-      document.getElementById('shelfStageBtn').addEventListener('click', () => {
-        const inp = document.getElementById('shelfPathInput');
-        shelfItems.push(inp.value.trim() || 'note.txt');
-        inp.value = '';
-        renderShelf();
+      // Clipboard & Controls
+      document.querySelectorAll('[data-clipcopy]').forEach((b) => {
+        b.addEventListener('click', () => { b.textContent = 'Pinned'; });
       });
-      document.getElementById('shelfLanBtn').addEventListener('click', (e) => {
-        e.currentTarget.textContent = e.currentTarget.textContent === 'Send to Phone' ? 'Wi-Fi Pin: 4829' : 'Send to Phone';
+      document.getElementById('clipClearBtn').addEventListener('click', () => {
+        document.getElementById('clipRows').innerHTML = '<div class="mono" style="font-size:11px; color:var(--ink-2); padding:8px 0;">Clipboard cleared. Copy anything to record.</div>';
       });
-
-      // Controls Panel
-      function syncDesktopStatus() {
-        document.getElementById('simWinStatus').textContent = keepAwake ? 'AWAKE · Windows 11' : 'Desktop · Windows 11';
+      function syncDesktopVisuals() {
+        document.getElementById('ctrlStateBadge').textContent = keepAwake ? 'AWAKE ON · Win32' : 'Win32 / DWM';
         const bright = document.getElementById('ctrlBright').value;
         desktopEl.style.filter = `brightness(${bright / 100}) ${nightLight ? 'sepia(0.24) saturate(0.95)' : ''}`;
       }
-      document.getElementById('cAwake').addEventListener('click', (e) => { keepAwake = !keepAwake; e.currentTarget.classList.toggle('is-on', keepAwake); e.currentTarget.setAttribute('aria-pressed', String(keepAwake)); syncDesktopStatus(); });
+      document.getElementById('cAwake').addEventListener('click', (e) => { keepAwake = !keepAwake; e.currentTarget.classList.toggle('is-on', keepAwake); e.currentTarget.setAttribute('aria-pressed', String(keepAwake)); syncDesktopVisuals(); });
       document.getElementById('cMute').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
       document.getElementById('cWifi').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
       document.getElementById('cBt').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
-      document.getElementById('cNight').addEventListener('click', (e) => { nightLight = !nightLight; e.currentTarget.classList.toggle('is-on', nightLight); e.currentTarget.setAttribute('aria-pressed', String(nightLight)); syncDesktopStatus(); });
-      document.getElementById('cStrip').addEventListener('click', (e) => {
-        const on = e.currentTarget.classList.toggle('is-on');
-        e.currentTarget.textContent = on ? 'Game Strip On' : 'Game Strip Off';
-      });
+      document.getElementById('cNight').addEventListener('click', (e) => { nightLight = !nightLight; e.currentTarget.classList.toggle('is-on', nightLight); e.currentTarget.setAttribute('aria-pressed', String(nightLight)); syncDesktopVisuals(); });
+      document.getElementById('cStrip').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.textContent = on ? 'Game Strip On' : 'Game Strip Off'; });
       document.getElementById('ctrlVol').addEventListener('input', (e) => { document.getElementById('ctrlVolVal').textContent = e.target.value + '%'; document.getElementById('musicVolSlider').value = e.target.value; });
-      document.getElementById('ctrlBright').addEventListener('input', (e) => { document.getElementById('ctrlBrightVal').textContent = e.target.value + '%'; syncDesktopStatus(); });
+      document.getElementById('ctrlBright').addEventListener('input', (e) => { document.getElementById('ctrlBrightVal').textContent = e.target.value + '%'; syncDesktopVisuals(); });
 
       // 3. Hotkey Matrix
       document.querySelectorAll('.keycap[data-combo]').forEach((btn) => {
@@ -2649,7 +2936,7 @@
         });
       });
 
-      // 4. 17-Screen Inspector & Lightbox
+      // 4. Clean Focused 17-Screen Stage (dot-rail only, zero redundant grid!)
       function filteredList() {
         return galCat === 'all' ? VIEWS : VIEWS.filter((v) => v.cat === galCat);
       }
@@ -2658,40 +2945,35 @@
         const list = filteredList();
         const emptyEl = document.getElementById('emptyViews');
         const errEl = document.getElementById('errorViews');
-        const grid = document.getElementById('thumbGrid');
+        const rail = document.getElementById('stageDotRail');
         errEl.hidden = true;
-        if (!list.length) { emptyEl.hidden = false; grid.innerHTML = ''; return; }
+        if (!list.length) { emptyEl.hidden = false; rail.innerHTML = ''; return; }
         emptyEl.hidden = true;
         if (galIdx >= list.length) galIdx = 0;
         const active = list[galIdx];
         const gImg = document.getElementById('galImg');
         gImg.onerror = () => { errEl.hidden = false; };
+        gImg.classList.remove('shot-reveal');
+        void gImg.offsetWidth;
         gImg.src = './screenshots/' + active.file;
         gImg.alt = lang === 'en' ? active.en_title : active.id_title;
+        gImg.classList.add('shot-reveal');
+
         document.getElementById('galCounter').textContent = (galIdx + 1) + ' / ' + list.length;
         document.getElementById('galTitle').textContent = lang === 'en' ? active.en_title : active.id_title;
         document.getElementById('galCopy').textContent = lang === 'en' ? active.en_sub : active.id_sub;
         document.getElementById('galCatLabel').textContent = lang === 'en' ? active.en_cat : active.id_cat;
         document.getElementById('galKeyLabel').textContent = active.keybind;
 
-        grid.innerHTML = '';
+        rail.innerHTML = '';
         list.forEach((item, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'thumb-card';
-          btn.setAttribute('role', 'listitem');
-          btn.setAttribute('aria-pressed', String(i === galIdx));
-          const frame = document.createElement('div'); frame.className = 'thumb-shot';
-          const im = document.createElement('img');
-          im.src = './screenshots/' + item.file;
-          im.alt = lang === 'en' ? item.en_title : item.id_title;
-          im.width = 760; im.height = 530; im.loading = 'lazy';
-          frame.appendChild(im);
-          const lbl = document.createElement('div'); lbl.className = 'thumb-title';
-          lbl.textContent = lang === 'en' ? item.en_title : item.id_title;
-          btn.appendChild(frame); btn.appendChild(lbl);
-          btn.addEventListener('click', () => { galIdx = i; renderGallery(); });
-          grid.appendChild(btn);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'stage-dot';
+          b.setAttribute('aria-pressed', String(i === galIdx));
+          b.setAttribute('aria-label', lang === 'en' ? item.en_title : item.id_title);
+          b.addEventListener('click', () => { galIdx = i; renderGallery(); });
+          rail.appendChild(b);
         });
       }
 

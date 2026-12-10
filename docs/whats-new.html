@@ -55,6 +55,16 @@
       overflow-x: clip;
     }
 
+    ::selection {
+      background-color: rgba(242, 169, 59, 0.36);
+      color: #ffffff;
+    }
+
+    ::-moz-selection {
+      background-color: rgba(242, 169, 59, 0.36);
+      color: #ffffff;
+    }
+
     code, pre {
       font-family: var(--f-mono);
     }
@@ -529,7 +539,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>&copy; 2026 Notchtiva</span>
+      <span>Copyright &copy; 2026 <a href="https://github.com/JosuaZxz" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; text-underline-offset: 4px;">JosuaZxz</a> · Notchtiva</span>
       <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
         <a href="./docs.html" data-i18n="nav_docs">Docs</a>
         <a href="./index.html" data-i18n="back_home_full">Back to Notchtiva Overview</a>
