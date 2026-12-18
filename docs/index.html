@@ -151,7 +151,7 @@
       top: 66px;
       left: 0;
       right: 0;
-      height: calc(24 * var(--edge-cell));
+      height: calc(18 * var(--edge-cell));
       background-color: var(--lime);
       background-image: url('./assets/dither-waves.svg');
       background-repeat: repeat-x;
@@ -340,10 +340,20 @@
     }
 
     .site-header.is-scrolled .nav-shell {
-      max-width: 760px;
-      height: 56px;
-      padding: 0 30px;
-      gap: 0.95rem;
+      max-width: 880px;
+      height: 58px;
+      padding: 0 38px;
+      gap: 0.9rem;
+    }
+
+    .site-header.is-scrolled .nav-links {
+      gap: 1.05rem;
+    }
+
+    .site-header.is-scrolled .btn-nav-blue {
+      min-height: 36px;
+      padding: 0 13px;
+      font-size: 13px;
     }
 
     .site-header.is-scrolled .nav-shadow,
@@ -624,62 +634,35 @@
       max-width: 100%;
     }
 
-    /* Center Emblem Stage: sits directly over the pixel wave horizon with fine stippled halo canvas clearing coarse pixels */
+    /* Center Emblem Stage: rests cleanly in the open Midnight Slate cove of the stepped pixel wave */
     .hero-face {
       position: relative;
-      width: min(640px, 100%);
-      height: calc(24 * var(--edge-cell));
+      width: min(460px, 100%);
+      height: calc(18 * var(--edge-cell));
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding-top: 10px;
+      justify-content: flex-end;
+      padding-bottom: 20px;
     }
 
-    .hero-halo-canvas {
-      position: absolute;
-      left: 50%;
-      top: 56%;
-      width: min(560px, 100vw);
-      height: 256px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: -1;
-      image-rendering: auto;
-      -webkit-mask-image: radial-gradient(closest-side, #000 38%, transparent 100%);
-      mask-image: radial-gradient(closest-side, #000 38%, transparent 100%);
-    }
-
-    .hero-tag-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background-color: var(--white);
-      color: var(--ink-dark);
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      box-shadow: 0 8px 22px rgba(4, 7, 15, 0.28);
-    }
-
-    /* Unmistakable high-contrast Notchtiva Eyes Capsule Emblem */
+    /* High-contrast Notchtiva Eyes Capsule Emblem (pure clean Slate backing + crisp optical rim, zero muddy grey halo) */
     .hero-eyes-pill {
-      width: 164px;
-      height: 54px;
+      position: relative;
+      width: 158px;
+      height: 48px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #1b202d 0%, #07080d 55%, #0b0d14 100%);
-      border: 2px solid rgba(255, 255, 255, 0.88);
+      background: linear-gradient(180deg, #1b2232 0%, #07090f 52%, #0c0f17 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 22px;
+      gap: 20px;
       box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.22),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.65),
-        0 18px 40px rgba(4, 7, 15, 0.56);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.22),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.72),
+        0 16px 36px rgba(4, 7, 15, 0.62),
+        0 0 34px rgba(242, 169, 59, 0.14);
     }
 
     .h-eye {
@@ -722,7 +705,7 @@
     .tok-cluster {
       display: inline-flex;
       align-items: center;
-      gap: 0.1em;
+      gap: 0;
     }
 
     .tok-pill {
@@ -754,12 +737,11 @@
 
     .tok-word {
       display: inline-block;
-      transition: transform 0.22s var(--ease-out), opacity 0.18s var(--ease-out);
+      transition: transform 0.16s var(--ease-out);
     }
 
     .tok-word.is-swapping {
-      opacity: 0;
-      transform: translate3d(0, -8px, 0);
+      transform: translate3d(0, -140%, 0);
     }
 
     .hero-cta-wrap {
@@ -866,7 +848,7 @@
       position: relative;
       z-index: 4;
       width: min(100%, 414px);
-      height: 184px;
+      height: 196px;
       border-radius: 26px;
       background-color: var(--isl-surface);
       color: var(--isl-text);
@@ -887,13 +869,13 @@
 
     .nt-island.has-split-lyrics {
       width: min(100%, 524px);
-      height: 196px;
+      height: 206px;
     }
 
-    .nt-island.panel-web { height: 152px; }
-    .nt-island.panel-widgets { height: 178px; }
-    .nt-island.panel-clip { height: 162px; }
-    .nt-island.panel-controls { height: 186px; }
+    .nt-island.panel-web { height: 166px; }
+    .nt-island.panel-widgets { height: 192px; }
+    .nt-island.panel-clip { height: 174px; }
+    .nt-island.panel-controls { height: 198px; }
 
     .ha-screen.is-notch-flush .nt-island {
       border-top: 0;
@@ -992,7 +974,7 @@
       position: relative;
       flex: 1;
       min-height: 0;
-      padding: 13px 15px 4px;
+      padding: 13px 15px 2px;
       overflow: hidden;
     }
 
@@ -1017,7 +999,6 @@
     .nt-music-split {
       display: flex;
       gap: 12px;
-      height: 100%;
     }
 
     .nt-music-main {
@@ -1026,6 +1007,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 6px;
     }
 
     .nt-music-top {
@@ -1035,8 +1017,8 @@
     }
 
     .nt-cover-wrap {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
       overflow: hidden;
       flex-shrink: 0;
@@ -2328,9 +2310,8 @@
       :root { --edge-cell: 8px; }
       .nav-cta-desktop { display: none; }
       .btn-lime, .btn-blue { width: 100%; min-height: 54px; font-size: 16.5px; }
-      .hero-face { height: calc(24 * var(--edge-cell)); }
-      .hero-halo-canvas { height: 220px; }
-      .hero-eyes-pill { width: 136px; height: 46px; gap: 16px; }
+      .hero-face { height: calc(18 * var(--edge-cell)); padding-bottom: 14px; }
+      .hero-eyes-pill { width: 136px; height: 42px; gap: 15px; }
       .h-eye { width: 10px; height: 15px; }
       .hero-h1 { font-size: 1.95rem; margin-top: 12px; }
       .sim-ctrl-btn { min-height: 28px; padding: 0 8px; font-size: 11px; }
@@ -2423,8 +2404,6 @@
 
       <div class="container hero-core">
         <div class="hero-face hero-anim-1" id="heroMascotWrap">
-          <canvas class="hero-halo-canvas" id="haloCanvas" width="300" height="150" aria-hidden="true"></canvas>
-          <span class="hero-tag-pill">v0.5.2 · ~15.8 MB RAM</span>
           <div class="hero-eyes-pill" aria-hidden="true">
             <span class="h-eye hero-eye"></span>
             <span class="h-eye hero-eye"></span>
@@ -3124,45 +3103,6 @@
     (function () {
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // 0. Static Fine-Pixel Stippled Radial Halo Canvas (renders ONCE, zero runtime CPU loop)
-      (function paintHalo() {
-        const cv = document.getElementById('haloCanvas');
-        if (!cv || !cv.getContext) return;
-        const w = cv.width, h = cv.height;
-        const ctx = cv.getContext('2d');
-        // Warm pearl core transitioning smoothly through twilight steel into #111622
-        const grad = ctx.createRadialGradient(w * 0.5, h * 0.52, 12, w * 0.5, h * 0.52, w * 0.46);
-        grad.addColorStop(0, 'rgba(242, 237, 228, 0.94)');
-        grad.addColorStop(0.28, 'rgba(218, 212, 200, 0.82)');
-        grad.addColorStop(0.56, 'rgba(92, 108, 140, 0.52)');
-        grad.addColorStop(1, 'rgba(17, 22, 34, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        let seed = 918273;
-        const rand = () => {
-          seed = (seed * 1664525 + 1013904223) >>> 0;
-          return seed / 4294967296;
-        };
-        const img = ctx.getImageData(0, 0, w, h);
-        const d = img.data;
-        for (let y = 0; y < h; y++) {
-          const ny = (y - h * 0.52) / (h * 0.48);
-          for (let x = 0; x < w; x++) {
-            const nx = (x - w * 0.5) / (w * 0.48);
-            const r = Math.hypot(nx, ny);
-            if (r > 0.98) continue;
-            const i = (y * w + x) * 4;
-            const n = rand();
-            if (r > 0.34) {
-              const fade = Math.max(0, 1 - (r - 0.34) / 0.64);
-              d[i + 3] = Math.round(d[i + 3] * (0.45 + 0.55 * n) * (0.65 + 0.35 * fade));
-            }
-          }
-        }
-        ctx.putImageData(img, 0, 0);
-      })();
-
       const VIEWS = [
         { key: 'music', cat: 'media', file: 'notchtiva-music.png', keybind: 'Ctrl+Alt+P', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Music & LRCLIB Lyrics', id_title: 'Musik & Lirik LRCLIB', en_sub: 'Adaptive album gradient, wavy scrubber, and synced lyrics.', id_sub: 'Gradien sampul album, scrubber gelombang, dan lirik sinkron.' },
         { key: 'idle_clock', cat: 'media', file: 'notchtiva-idle-clock.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Clock & Media Strip', id_title: 'Kapsul Jam & Info Lagu', en_sub: 'Compact top-edge pill with live time and sensor dot.', id_sub: 'Kapsul ringkas dengan jam dan indikator sensor.' },
@@ -3400,7 +3340,7 @@
             setTimeout(() => {
               el.textContent = set[i];
               el.classList.remove('is-swapping');
-            }, 220 + i * 35);
+            }, 150 + i * 25);
           });
         }, 3400);
       }
