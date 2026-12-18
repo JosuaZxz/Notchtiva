@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Download Notchtiva v0.5.2 | Windows &amp; Linux Builds</title>
-  <meta name="description" content="Download official Notchtiva v0.5.2 installers for Windows 10/11 (.exe, Scoop, Winget) and Linux (.deb, portable AppImage) with SHA-256 verification and SmartScreen guide." />
+  <meta name="description" content="Download official Notchtiva v0.5.2 installers for Windows 10/11 (.exe, Scoop, Winget) and Linux (.deb, portable AppImage) with SHA-256 verification and CLI installers." />
   <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -571,147 +571,21 @@
       font-weight: 700;
     }
 
-    /* Honest SmartScreen Notice Box & 2-Step Walkthrough */
-    .win-ss-jump {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 6px 2px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-card);
-      text-decoration: underline;
-      text-decoration-color: var(--amber);
-      text-decoration-thickness: 2px;
-      text-underline-offset: 4px;
-      width: fit-content;
-    }
-
-    .smartscreen-box {
+    /* Release Verification Note Card */
+    .release-note-box {
       border-radius: 16px;
-      background-color: #fdf6e9;
-      border: 1px solid #8a4b00;
+      background-color: #f3efe6;
+      border: 1px solid rgba(17, 22, 34, 0.14);
       padding: 1rem 1.1rem;
       font-size: 13.5px;
-      color: #2f230f;
+      color: var(--ink-card);
       display: grid;
-      gap: 0.75rem;
+      gap: 0.45rem;
     }
 
-    .smartscreen-box strong {
-      color: #1a1204;
+    .release-note-box strong {
+      color: var(--ink-dark);
       font-size: 14px;
-    }
-
-    .ss-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.65rem;
-    }
-
-    .ss-steps {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .ss-step-btn {
-      min-height: 44px;
-      padding: 0 13px;
-      border-radius: 10px;
-      background-color: #efe5d3;
-      color: #1a1204;
-      font-size: 12.5px;
-      font-weight: 700;
-      border: 1px solid #8a4b00;
-      transition: background-color 0.16s ease, color 0.16s ease;
-    }
-
-    .ss-step-btn[aria-pressed="true"] {
-      background-color: #12151f;
-      color: #ffffff;
-      border-color: #12151f;
-    }
-
-    .ss-sim {
-      background-color: #e5e5e5;
-      color: #111318;
-      border: 1.5px solid #5c606b;
-      border-radius: 12px;
-      padding: 0.95rem 1rem;
-      display: grid;
-      gap: 0.55rem;
-    }
-
-    .ss-sim-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #111318;
-    }
-
-    .ss-sim-body {
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: #242730;
-    }
-
-    .ss-sim-more {
-      min-height: 44px;
-      padding: 0 10px;
-      width: fit-content;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border-radius: 8px;
-      background-color: rgba(242, 169, 59, 0.28);
-      border: 2px solid #8a4b00;
-      color: #0b4a8f;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .ss-sim-meta {
-      font-family: var(--f-mono);
-      font-size: 11.5px;
-      color: #111318;
-      background-color: rgba(255, 255, 255, 0.65);
-      border: 1px solid #5c606b;
-      border-radius: 8px;
-      padding: 0.45rem 0.65rem;
-      word-break: break-word;
-    }
-
-    .ss-sim-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      margin-top: 0.2rem;
-    }
-
-    .ss-keycap {
-      min-height: 36px;
-      padding: 0 14px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      background-color: #ffffff;
-      color: #111318;
-      border: 1px solid #5c606b;
-      user-select: none;
-    }
-
-    .ss-keycap.is-run {
-      border: 2px solid #8a4b00;
-      background-color: #f2a93b;
-      font-weight: 700;
     }
 
     .sha-line {
@@ -925,15 +799,14 @@
                 </div>
               </div>
 
-              <div style="margin-top: 1.25rem; display: grid; gap: 0.35rem;">
+              <div style="margin-top: 1.25rem; display: grid; gap: 0.75rem;">
                 <a class="btn-amber" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z"/></svg>
                   <span data-i18n="win_btn">Download Setup (.exe · 2.02 MiB)</span>
                 </a>
-                <a class="win-ss-jump" href="#smartscreen-guide" data-i18n="win_ss_jump">First launch shows SmartScreen? See "More info" -> "Run anyway" below</a>
               </div>
 
-              <div class="sha-line" style="margin-top: 0.7rem;">
+              <div class="sha-line" style="margin-top: 0.9rem;">
                 <strong>SHA-256:</strong> 5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd
               </div>
             </div>
@@ -953,32 +826,9 @@
                 </div>
               </div>
 
-              <div class="smartscreen-box" id="smartscreen-guide">
-                <div class="ss-head">
-                  <strong data-i18n="ss_title">First time opening the setup? Unlock "Run anyway" in 2 clicks</strong>
-                  <div class="ss-steps" role="group" aria-label="SmartScreen preview steps">
-                    <button type="button" class="ss-step-btn" data-ss-step="1" aria-pressed="true" data-i18n="ss_tab1">1. Warning</button>
-                    <button type="button" class="ss-step-btn" data-ss-step="2" aria-pressed="false" data-i18n="ss_tab2">2. Run anyway</button>
-                  </div>
-                </div>
-                <p data-i18n="ss_body">Community GitHub releases are unsigned (no paid EV certificate yet), so Windows shows SmartScreen once and hides "Run anyway" until you click "More info". Verify the SHA-256 above, then follow the interactive preview:</p>
-
-                <div class="ss-sim" id="ssSim" aria-live="polite">
-                  <div class="ss-sim-title">Windows protected your PC</div>
-                  <div class="ss-sim-body" data-i18n="ss_sim_desc">Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</div>
-
-                  <button type="button" class="ss-sim-more" id="ssMoreBtn" data-i18n="ss_more_cta">Click "More info" here</button>
-
-                  <div class="ss-sim-meta" id="ssMetaBox" hidden>
-                    App: Notchtiva_0.5.2_x64-setup.exe<br />
-                    Publisher: Unknown publisher
-                  </div>
-
-                  <div class="ss-sim-actions">
-                    <span class="ss-keycap is-run" id="ssRunCap" hidden data-i18n="ss_run_lbl">Run anyway</span>
-                    <span class="ss-keycap" data-i18n="ss_dont_lbl">Don't run</span>
-                  </div>
-                </div>
+              <div class="release-note-box">
+                <strong data-i18n="win_note_t">Verified GitHub Actions Build</strong>
+                <p data-i18n="win_note_b">Compiled directly from public source with reproducible SHA-256 checksums published in SHA256SUMS.txt. Installs cleanly per-user without admin UAC prompts.</p>
               </div>
             </div>
           </article>
@@ -1026,7 +876,7 @@
                 </div>
               </div>
 
-              <div class="smartscreen-box" style="background-color: #f3efe6; border-color: rgba(17, 22, 34, 0.14); color: var(--ink-card);">
+              <div class="release-note-box">
                 <strong data-i18n="lin_note_t">Runtime note for AppImage</strong>
                 <p data-i18n="lin_note_b">Ubuntu 24.04+ needs libfuse2t64 (or run with --appimage-extract-and-run). Media playback connects automatically via D-Bus MPRIS2.</p>
               </div>
@@ -1126,7 +976,7 @@
           <ul>
             <li><a href="./docs.html" data-i18n="nav_docs">Docs</a></li>
             <li><a href="./whats-new.html" data-i18n="nav_changelog">Changelog</a></li>
-            <li><a href="#smartscreen-guide" data-i18n="ft_ss">SmartScreen Guide</a></li>
+            <li><a href="./docs.html#install" data-i18n="ft_inst">Install Guide</a></li>
           </ul>
         </div>
 
@@ -1271,30 +1121,6 @@
         appimage: 'chmod +x Notchtiva_0.5.2_amd64.AppImage\n./Notchtiva_0.5.2_amd64.AppImage'
       };
 
-      // Interactive SmartScreen 2-Step Simulator
-      const ssMoreBtn = document.getElementById('ssMoreBtn');
-      const ssMetaBox = document.getElementById('ssMetaBox');
-      const ssRunCap = document.getElementById('ssRunCap');
-      function setSmartScreenStep(step) {
-        const isTwo = String(step) === '2';
-        document.querySelectorAll('[data-ss-step]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b.dataset.ssStep === String(step)));
-        });
-        if (ssMoreBtn) ssMoreBtn.hidden = isTwo;
-        if (ssMetaBox) ssMetaBox.hidden = !isTwo;
-        if (ssRunCap) ssRunCap.hidden = !isTwo;
-      }
-      document.querySelectorAll('[data-ss-step]').forEach((b) => {
-        b.addEventListener('click', () => setSmartScreenStep(b.dataset.ssStep));
-      });
-      if (ssMoreBtn) {
-        ssMoreBtn.addEventListener('click', () => {
-          setSmartScreenStep('2');
-          const step2Btn = document.querySelector('[data-ss-step="2"]');
-          if (step2Btn) step2Btn.focus();
-        });
-      }
-
       const winCliCode = document.getElementById('winCliCode');
       const winCopyStatus = document.getElementById('winCopyStatus');
       document.querySelectorAll('[data-wcli]').forEach((b) => b.addEventListener('click', () => {
@@ -1332,13 +1158,8 @@
           tab_all: 'All Platforms',
           win_kicker: 'Windows 10 & 11 (x64)', win_req: 'NSIS currentUser installer (no UAC admin prompt). Uses built-in WebView2 runtime.',
           win_btn: 'Download Setup (.exe · 2.02 MiB)',
-          win_ss_jump: 'First launch shows SmartScreen? See "More info" -> "Run anyway" below',
-          ss_title: 'First time opening the setup? Unlock "Run anyway" in 2 clicks',
-          ss_tab1: '1. Warning', ss_tab2: '2. Run anyway',
-          ss_body: 'Community GitHub releases are unsigned (no paid EV certificate yet), so Windows shows SmartScreen once and hides "Run anyway" until you click "More info". Verify the SHA-256 above, then follow the interactive preview:',
-          ss_sim_desc: 'Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.',
-          ss_more_cta: 'Click "More info" here',
-          ss_run_lbl: 'Run anyway', ss_dont_lbl: "Don't run",
+          win_note_t: 'Verified GitHub Actions Build',
+          win_note_b: 'Compiled directly from public source with reproducible SHA-256 checksums published in SHA256SUMS.txt. Installs cleanly per-user without admin UAC prompts.',
           lin_kicker: 'Linux x86_64 (X11 / Wayland)', lin_req: 'Native MPRIS2 media sync & WebKitGTK 4.1 overlay. Built on Ubuntu 24.04.',
           deb_title: 'Debian / Ubuntu (.deb)', dl_deb: 'Download .deb',
           app_title: 'Portable AppImage', dl_app: 'Download AppImage',
@@ -1347,7 +1168,7 @@
           arch_h: 'All Releases & Checksums',
           arch_sub: 'Every installer and Linux package published directly from GitHub Actions with SHA-256 verification.',
           rel_notes: 'Release Notes', copy_cmd: 'Copy Command',
-          ft_prod: 'Product', ft_docs: 'Documentation', ft_res: 'Source', ft_ss: 'SmartScreen Guide'
+          ft_prod: 'Product', ft_docs: 'Documentation', ft_res: 'Source', ft_inst: 'Install Guide'
         },
         id: {
           nav_home: 'Beranda', nav_dl: 'Unduh', nav_docs: 'Docs', nav_changelog: 'Riwayat', nav_picks: 'Pilih OS',
@@ -1356,13 +1177,8 @@
           tab_all: 'Semua Platform',
           win_kicker: 'Windows 10 & 11 (x64)', win_req: 'Installer NSIS per-user (tanpa UAC admin). Memakai WebView2 bawaan Windows.',
           win_btn: 'Unduh Setup (.exe · 2.02 MiB)',
-          win_ss_jump: 'Muncul SmartScreen? Lihat langkah klik "More info" -> "Run anyway" di bawah',
-          ss_title: 'Baru pertama buka installer? Munculkan "Run anyway" dalam 2 klik',
-          ss_tab1: '1. Peringatan', ss_tab2: '2. Run anyway',
-          ss_body: 'Rilis komunitas di GitHub belum memakai sertifikat EV berbayar, sehingga SmartScreen muncul sekali saat unduhan browser dan menyembunyikan tombol "Run anyway" sebelum Anda klik "More info". Cocokkan SHA-256 di atas lalu ikuti contoh ini:',
-          ss_sim_desc: 'Microsoft Defender SmartScreen mencegah aplikasi tak dikenal berjalan. Menjalankan aplikasi ini dapat berisiko bagi PC Anda.',
-          ss_more_cta: 'Klik "More info" di sini',
-          ss_run_lbl: 'Run anyway', ss_dont_lbl: "Don't run",
+          win_note_t: 'Build Resmi GitHub Actions',
+          win_note_b: 'Dikompilasi langsung dari kode sumber publik dengan checksum SHA-256 resmi di SHA256SUMS.txt. Terpasang per-user tanpa izin admin UAC.',
           lin_kicker: 'Linux x86_64 (X11 / Wayland)', lin_req: 'Integrasi media MPRIS2 & WebKitGTK 4.1. Dibangun di Ubuntu 24.04.',
           deb_title: 'Debian / Ubuntu (.deb)', dl_deb: 'Unduh .deb',
           app_title: 'AppImage Portabel', dl_app: 'Unduh AppImage',
@@ -1371,7 +1187,7 @@
           arch_h: 'Semua Versi & Checksum',
           arch_sub: 'Seluruh installer Windows dan paket Linux resmi hasil build GitHub Actions dengan verifikasi SHA-256.',
           rel_notes: 'Catatan Rilis', copy_cmd: 'Salin Perintah',
-          ft_prod: 'Produk', ft_docs: 'Dokumentasi', ft_res: 'Sumber', ft_ss: 'Panduan SmartScreen'
+          ft_prod: 'Produk', ft_docs: 'Dokumentasi', ft_res: 'Sumber', ft_inst: 'Panduan Pasang'
         }
       };
 
