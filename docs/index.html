@@ -2969,8 +2969,8 @@
           </div>
 
           <div class="code-box">
-            <pre><code id="installCode">winget install --manifest ./notchtiva.yaml
-# Or download directly: Notchtiva_0.5.2_x64-setup.exe</code></pre>
+            <pre><code id="installCode">Get-FileHash "$env:USERPROFILE\Downloads\Notchtiva_0.5.2_x64-setup.exe" -Algorithm SHA256
+# Match: 5FC325CD29FF09BF77D3C2073D14C99E51AE63BAD64B6CBC946B73B23CF0B9FD</code></pre>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
               <button type="button" class="btn-lime" id="copyCmdBtn" style="min-height:40px; padding:0 18px; font-size:13.5px; border-radius:10px;" data-i18n="copy_cmd">Copy Command</button>
               <span id="copyStatus" class="mono" style="font-size:12.5px; color:var(--amber);" role="status" aria-live="polite"></span>
@@ -2991,7 +2991,7 @@
             </button>
             <div class="acc-collapse" id="faq1">
               <div class="acc-inner">
-                <p class="acc-answer" data-i18n="fq1_a">GitHub release builds are currently unsigned. Browser downloads carry a Windows Zone.Identifier tag that triggers SmartScreen once (unlike local dev builds on your own PC). Match the SHA-256 hash, then choose More info and Run anyway.</p>
+                <p class="acc-answer" data-i18n="fq1_a">Community GitHub releases are unsigned (no paid EV certificate yet), so Windows shows SmartScreen once on browser downloads and hides "Run anyway" behind "More info". Verify the SHA-256 hash, then click More info -> Run anyway (see the visual steps on the Download page).</p>
               </div>
             </div>
           </div>
@@ -3160,7 +3160,7 @@
           pv2_t: 'Opt-in network', pv2_p: 'Lyrics, FX, and weather only on demand.',
           pv3_t: 'SHA-256 verified', pv3_p: 'Full Rust and web source on GitHub.',
           inst_h: 'Install v0.5.2', copy_cmd: 'Copy Command',
-          fq1_q: 'Why does SmartScreen warn on launch?', fq1_a: 'GitHub release builds are currently unsigned. Browser downloads carry a Windows Zone.Identifier tag that triggers SmartScreen once (unlike local dev builds on your own PC). Match the SHA-256 hash, then choose More info and Run anyway.',
+          fq1_q: 'Why does SmartScreen warn on launch?', fq1_a: 'Community GitHub releases are unsigned (no paid EV certificate yet), so Windows shows SmartScreen once on browser downloads and hides "Run anyway" behind "More info". Verify the SHA-256 hash, then click More info -> Run anyway (see the visual steps on the Download page).',
           fq2_q: 'Which music players work?', fq2_a: 'Spotify, YouTube Music, Apple Music, and browsers via native Windows SMTC and Linux MPRIS.',
           fq3_q: 'Privacy & License', fq3_a: 'Copyright (c) 2026 JosuaZxz. Free Source-Available Software for personal and educational use.',
           end_h: 'Try Notchtiva free.', end_sub: 'Native Rust. Zero bloat.',
@@ -3193,7 +3193,7 @@
           pv2_t: 'Jaringan opt-in', pv2_p: 'Lirik, kurs, dan cuaca hanya saat diminta.',
           pv3_t: 'Terverifikasi SHA-256', pv3_p: 'Seluruh kode sumber terbuka di GitHub.',
           inst_h: 'Pasang v0.5.2', copy_cmd: 'Salin Perintah',
-          fq1_q: 'Kenapa SmartScreen muncul?', fq1_a: 'Rilis GitHub saat ini belum memakai tanda tangan digital. File unduhan browser membawa tag Zone.Identifier yang memicu SmartScreen sekali (berbeda dengan build lokal di PC-mu). Cocokkan SHA-256, klik More info lalu Run anyway.',
+          fq1_q: 'Kenapa SmartScreen muncul?', fq1_a: 'Rilis GitHub saat ini belum memakai sertifikat EV berbayar, sehingga unduhan browser memicu SmartScreen sekali dan menyembunyikan tombol "Run anyway" di balik "More info". Cocokkan SHA-256, klik More info lalu Run anyway (lihat contoh visualnya di halaman Unduh).',
           fq2_q: 'Pemutar musik apa saja yang cocok?', fq2_a: 'Spotify, YouTube Music, Apple Music, dan browser via SMTC Windows & MPRIS Linux.',
           fq3_q: 'Privasi & Lisensi', fq3_a: 'Hak Cipta (c) 2026 JosuaZxz. Gratis Source-Available untuk pemakaian pribadi dan belajar.',
           end_h: 'Coba Notchtiva gratis.', end_sub: 'Rust murni. Tanpa bloat.',
@@ -3213,9 +3213,9 @@
       ];
 
       const METHODS = {
-        exe: 'winget install --manifest ./notchtiva.yaml\n# Or download directly: Notchtiva_0.5.2_x64-setup.exe',
+        exe: 'Get-FileHash "$env:USERPROFILE\\Downloads\\Notchtiva_0.5.2_x64-setup.exe" -Algorithm SHA256\n# Match: 5FC325CD29FF09BF77D3C2073D14C99E51AE63BAD64B6CBC946B73B23CF0B9FD',
         scoop: 'scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva\nscoop install notchtiva',
-        winget: '# Install directly from verified local manifest\nwinget install --manifest ./notchtiva.yaml',
+        winget: '# microsoft/winget-pkgs PR #500426 is queued for review.\n# Or install from cloned repo manifest:\nwinget install --manifest .\\packaging\\winget\\JosuaZxz\\Notchtiva\\0.5.2',
         linux: 'curl -L -o Notchtiva.AppImage https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.AppImage\nchmod +x Notchtiva.AppImage && ./Notchtiva.AppImage'
       };
 
