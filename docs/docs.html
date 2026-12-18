@@ -14,6 +14,16 @@
     document.documentElement.classList.add('js');
   </script>
   <style>
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.34s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     :root {
       --bg: #111622;
       --bg-alt: #161d2c;
@@ -167,15 +177,15 @@
       isolation: isolate;
       clip-path: var(--notch-clip);
       -webkit-clip-path: var(--notch-clip);
-      -webkit-backdrop-filter: blur(7px) saturate(195%) brightness(1.07);
-      backdrop-filter: blur(7px) saturate(195%) brightness(1.07);
+      -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+      backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
     }
 
     .nav-overlay {
       z-index: 1;
       clip-path: var(--notch-clip);
       -webkit-clip-path: var(--notch-clip);
-      background: linear-gradient(180deg, rgba(248, 245, 240, 0.76) 0%, rgba(238, 241, 247, 0.68) 100%);
+      background: linear-gradient(180deg, rgba(246, 243, 236, 0.86) 0%, rgba(238, 241, 246, 0.8) 100%);
     }
 
     .nav-sheen {
@@ -216,10 +226,9 @@
     }
 
     .brand-name {
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: -0.025em;
     }
 
     .site-header.is-scrolled .brand-name {
@@ -813,7 +822,7 @@
     <aside class="docs-sidebar" aria-label="Documentation index">
       <div class="search-box">
         <label for="docSearch" class="sr-only">Filter documentation sections</label>
-        <input type="search" id="docSearch" class="search-input" placeholder="Filter topics (fx, hotkeys, smartscreen)..." data-i18n-placeholder="search_ph" />
+        <input type="search" id="docSearch" class="search-input" placeholder="Filter topics..." data-i18n-placeholder="search_ph" />
         <span class="search-kbd" aria-hidden="true">/</span>
       </div>
 
@@ -1182,7 +1191,7 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
       const I18N = {
         en: {
           nav_home: 'Showcase', nav_views: 'Views', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_dl: 'Download v0.5.2',
-          search_ph: 'Filter topics (fx, hotkeys, smartscreen)...', search_empty: 'No matching documentation topics found.',
+          search_ph: 'Filter topics...', search_empty: 'No matching documentation topics found.',
           grp_core: 'Foundations', grp_modules: 'Modules', grp_system: 'Setup & Reference',
           toc_overview: 'Overview & Architecture', toc_ergonomics: 'Ergonomics & Shortcuts', toc_glass: 'Optical Glass & Themes',
           toc_media: 'Media & LRCLIB Lyrics', toc_calc: 'Calc, Live FX & Notes', toc_daily: 'Prayer, Focus & Water',
@@ -1240,7 +1249,7 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
         },
         id: {
           nav_home: 'Beranda', nav_views: 'Galeri', nav_docs: 'Dokumen', nav_changelog: 'Rilis Baru', nav_dl: 'Unduh v0.5.2',
-          search_ph: 'Cari topik (fx, pintasan, smartscreen)...', search_empty: 'Tidak ada topik dokumentasi yang cocok.',
+          search_ph: 'Cari topik...', search_empty: 'Tidak ada topik dokumentasi yang cocok.',
           grp_core: 'Dasar Sistem', grp_modules: 'Modul', grp_system: 'Pasang & Referensi',
           toc_overview: 'Ringkasan & Arsitektur', toc_ergonomics: 'Interaksi & Pintasan', toc_glass: 'Kaca Optik & Tema',
           toc_media: 'Media & Lirik LRCLIB', toc_calc: 'Calc, Kurs FX & Catatan', toc_daily: 'Shalat, Fokus & Air',

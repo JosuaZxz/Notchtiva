@@ -14,6 +14,16 @@
     document.documentElement.classList.add('js');
   </script>
   <style>
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.34s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     :root {
       --bg: #111622;
       --bg-alt: #161d2c;
@@ -145,15 +155,15 @@
       isolation: isolate;
       clip-path: var(--notch-clip);
       -webkit-clip-path: var(--notch-clip);
-      -webkit-backdrop-filter: blur(7px) saturate(195%) brightness(1.07);
-      backdrop-filter: blur(7px) saturate(195%) brightness(1.07);
+      -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+      backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
     }
 
     .nav-overlay {
       z-index: 1;
       clip-path: var(--notch-clip);
       -webkit-clip-path: var(--notch-clip);
-      background: linear-gradient(180deg, rgba(248, 245, 240, 0.76) 0%, rgba(238, 241, 247, 0.68) 100%);
+      background: linear-gradient(180deg, rgba(246, 243, 236, 0.86) 0%, rgba(238, 241, 246, 0.8) 100%);
     }
 
     .nav-sheen {
