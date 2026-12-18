@@ -510,13 +510,14 @@
       <div class="nav-actions">
         <nav style="display: flex; align-items: center; gap: 0.75rem;" aria-label="Primary navigation">
           <a class="nav-back" href="./index.html" data-i18n="back_home">Overview</a>
+          <a class="nav-back" href="./download.html" data-i18n="nav_dl_tab">Download</a>
           <a class="nav-back" href="./docs.html" data-i18n="nav_docs">Docs</a>
         </nav>
         <div class="lang-group" role="group" aria-label="Language switch">
           <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
         </div>
-        <a class="btn-chrome nav-cta-desktop" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Download v0.5.2</a>
+        <a class="btn-chrome nav-cta-desktop" href="./download.html" data-i18n="nav_dl">Download v0.5.2</a>
       </div>
     </div>
   </header>
@@ -548,7 +549,7 @@
           <code>5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd</code>
         </div>
         <div class="rel-links">
-          <a class="rel-link-btn rel-link-primary" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="dl_exe">Download Setup (.exe)</a>
+          <a class="rel-link-btn rel-link-primary" href="./download.html" data-i18n="dl_exe">Open Download Page (Win / Linux)</a>
           <a class="rel-link-btn" href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2" target="_blank" rel="noopener noreferrer" data-i18n="view_gh">View Release on GitHub</a>
           <a class="rel-link-btn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a>
         </div>
@@ -641,14 +642,14 @@
 
       const I18N = {
         en: {
-          back_home: 'Overview', nav_docs: 'Docs', nav_dl: 'Download v0.5.2', title: 'Release Notes',
+          back_home: 'Overview', nav_dl_tab: 'Download', nav_docs: 'Docs', nav_dl: 'Download v0.5.2', title: 'Release Notes',
           sub: 'Verified desktop releases across Windows 11 x64 and Linux amd64 builds.', badge_latest: 'Latest',
           v52_lead: 'Calc & Live FX, Quick Note, 12 Web Popups, Win32 Keep Awake, and smooth music playback cleanup.',
           v52_1: 'Replaced static math and web drawers with Quick Calc & Live FX across 12 currencies, unit conversions, timezone math, Quick Note with Copy/Save, and 12 dedicated popup windows.',
           v52_2: 'Resolved music player progressive slowdown by bounding album cover cache, deduplicating LRCLIB fetches, and removing timer stacking (~15.8 MB idle RAM, 22.5 us passive poll tick).',
           v52_3: 'Added direct Win32 SetThreadExecutionState Keep Awake switch inside Quick Controls beside mic mute and volume.',
           v52_4: 'Shipped Windows x64 NSIS setup (2.02 MiB) plus Linux amd64 .deb and .AppImage bundles on GitHub Releases.',
-          dl_exe: 'Download Setup (.exe)', view_gh: 'View Release on GitHub',
+          dl_exe: 'Open Download Page (Win / Linux)', view_gh: 'View Release on GitHub',
           v51_lead: 'LRCLIB synced lyrics improvements, SMTC stability fixes, and Linux packaging.',
           v51_1: 'Synchronized multi-player playback timeline over Windows SMTC and Linux MPRIS backends.',
           v51_2: 'Added automated GitHub Actions release builds for Linux .deb and .AppImage targets.',
@@ -658,14 +659,14 @@
           back_home_full: 'Back to Notchtiva Overview'
         },
         id: {
-          back_home: 'Beranda', nav_docs: 'Dokumen', nav_dl: 'Unduh v0.5.2', title: 'Catatan Rilis',
+          back_home: 'Beranda', nav_dl_tab: 'Unduh', nav_docs: 'Dokumen', nav_dl: 'Unduh v0.5.2', title: 'Catatan Rilis',
           sub: 'Riwayat rilis resmi Notchtiva untuk build Windows 11 x64 dan Linux amd64.', badge_latest: 'Terbaru',
           v52_lead: 'Calc & Kurs FX langsung, Catatan Cepat, 12 Web Popups, Win32 Keep Awake, serta perbaikan performa pemutar musik.',
           v52_1: 'Mengganti menu hitung dan web statis dengan Calc & Live FX untuk 12 mata uang, konversi unit dan zona waktu, Catatan Cepat dengan Copy/Save, serta 12 jendela web khusus.',
           v52_2: 'Menyelesaikan kelambatan bertahap pemutar musik lewat pembatasan cache sampul album, penghapusan request LRCLIB ganda, dan pembersihan penumpukan timer (~15.8 MB RAM diam, 22.5 us tick pasif).',
           v52_3: 'Menambahkan saklar langsung Win32 SetThreadExecutionState Keep Awake pada tab Kontrol di samping tombol mikrofon dan volume.',
           v52_4: 'Menyediakan installer Windows x64 (2.02 MiB) bersama paket Linux amd64 .deb dan .AppImage resmi di GitHub Releases.',
-          dl_exe: 'Unduh Setup (.exe)', view_gh: 'Lihat Rilis di GitHub',
+          dl_exe: 'Buka Halaman Unduh (Win / Linux)', view_gh: 'Lihat Rilis di GitHub',
           v51_lead: 'Pembaruan sinkronisasi lirik LRCLIB, perbaikan stabilitas SMTC, dan paket rilis Linux.',
           v51_1: 'Menyelaraskan garis waktu lagu lintas pemutar media via Windows SMTC dan Linux MPRIS.',
           v51_2: 'Menambahkan otomatisasi rilis paket Linux .deb dan .AppImage melalui GitHub Actions.',
