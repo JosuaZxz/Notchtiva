@@ -317,7 +317,7 @@
       align-items: center;
       gap: 1.25rem;
       color: var(--ink-dark);
-      will-change: max-width, height;
+      transition: max-width 0.28s var(--ease-out), height 0.24s var(--ease-out), padding 0.26s var(--ease-out), gap 0.24s var(--ease-out);
     }
 
     .nav-shadow,
@@ -332,6 +332,33 @@
       height: 100%;
       pointer-events: none;
       opacity: 0;
+      transition: opacity 0.24s var(--ease-out);
+    }
+
+    .site-header.is-scrolled {
+      padding: 0 12px;
+    }
+
+    .site-header.is-scrolled .nav-shell {
+      max-width: 760px;
+      height: 56px;
+      padding: 0 30px;
+      gap: 0.95rem;
+    }
+
+    .site-header.is-scrolled .nav-shadow,
+    .site-header.is-scrolled .nav-glass,
+    .site-header.is-scrolled .nav-overlay,
+    .site-header.is-scrolled .nav-sheen,
+    .site-header.is-scrolled .nav-fold,
+    .site-header.is-scrolled .nav-rim {
+      opacity: 1;
+    }
+
+    .site-header.is-scrolled .brand-name {
+      max-width: 0;
+      opacity: 0;
+      margin-left: -9px;
     }
 
     .nav-shadow {
@@ -411,7 +438,7 @@
       max-width: 112px;
       overflow: hidden;
       white-space: nowrap;
-      will-change: max-width, opacity;
+      transition: max-width 0.24s var(--ease-out), opacity 0.2s var(--ease-out), margin-left 0.24s var(--ease-out);
     }
 
     .nav-links {
@@ -2264,6 +2291,22 @@
         justify-content: space-between;
       }
 
+      .site-header.is-scrolled {
+        padding: 0 8px;
+      }
+
+      .site-header.is-scrolled .nav-shell {
+        max-width: 100%;
+        height: 54px;
+        padding: 0 24px;
+      }
+
+      .site-header.is-scrolled .brand-name {
+        max-width: 112px;
+        opacity: 1;
+        margin-left: 0;
+      }
+
       .nav-links { display: none; }
       .menu-toggle { display: inline-flex; }
 
@@ -2290,6 +2333,7 @@
       .hero-eyes-pill { width: 136px; height: 46px; gap: 16px; }
       .h-eye { width: 10px; height: 15px; }
       .hero-h1 { font-size: 1.95rem; margin-top: 12px; }
+      .sim-ctrl-btn { min-height: 28px; padding: 0 8px; font-size: 11px; }
       .ha-screen { height: 300px; border-width: 4px; border-radius: 22px 22px 0 0; padding: 12px 10px 0; }
       .nt-island { border-radius: 20px; }
       .nt-lyrics-col { display: none; }
@@ -3268,19 +3312,13 @@
       let lbIdx = 0;
       let lastFocusEl = null;
 
-      // 1. Time-Based Top-Docked Liquid Glass Notch Morph (guaranteed completion at p=1.0)
+      // 1. Top-Docked Liquid Glass Notch Scroll Morph (CSS-driven state + ResizeObserver clip sync)
       const siteHeader = document.getElementById('siteHeader');
       const navShell = document.getElementById('navShell');
-      const navShadow = document.getElementById('navShadow');
-      const navGlass = document.getElementById('navGlass');
-      const navOverlay = document.getElementById('navOverlay');
-      const navSheen = document.getElementById('navSheen');
-      const navFold = document.getElementById('navFold');
       const navRimSvg = document.getElementById('navRimSvg');
       const navRimPath = document.getElementById('navRimPath');
       const navShadowSvg = document.getElementById('navShadowSvg');
       const navShadowPath = document.getElementById('navShadowPath');
-      const brandName = document.getElementById('brandName');
       const scrollLine = document.getElementById('scrollLine');
 
       function syncNotchClip() {
@@ -3299,57 +3337,6 @@
         navShadowPath.setAttribute('d', clip);
       }
 
-      let morphP = 0;
-      let morphStartP = 0;
-      let morphTarget = 0;
-      let morphStartT = 0;
-      let morphRaf = 0;
-      const MORPH_DUR = 240;
-
-      function applyNotchMorph(p) {
-        const isMobile = window.innerWidth <= 820;
-        const maxW = isMobile ? window.innerWidth - 16 : 1140;
-        const minW = isMobile ? window.innerWidth - 16 : 760;
-        const w = maxW + (minW - maxW) * p;
-        const h = (isMobile ? 64 : 68) + ((isMobile ? 54 : 56) - (isMobile ? 64 : 68)) * p;
-        const padX = (isMobile ? 14 : 16) + ((isMobile ? 24 : 30) - (isMobile ? 14 : 16)) * p;
-        siteHeader.style.padding = `0 ${isMobile ? (16 - 8 * p).toFixed(1) : (16 - 4 * p).toFixed(1)}px`;
-        navShell.style.maxWidth = `${w.toFixed(1)}px`;
-        navShell.style.height = `${h.toFixed(1)}px`;
-        navShell.style.padding = `0 ${padX.toFixed(1)}px`;
-        const op = p.toFixed(3);
-        navShadow.style.opacity = op;
-        navGlass.style.opacity = op;
-        navOverlay.style.opacity = op;
-        navSheen.style.opacity = op;
-        navFold.style.opacity = op;
-        navRimSvg.style.opacity = op;
-        if (brandName && !isMobile) {
-          brandName.style.maxWidth = `${(112 * (1 - p)).toFixed(1)}px`;
-          brandName.style.opacity = String(Math.max(0, 1 - p * 1.6).toFixed(3));
-          brandName.style.marginLeft = `${(-9 * p).toFixed(1)}px`;
-        } else if (brandName) {
-          brandName.style.maxWidth = '112px';
-          brandName.style.opacity = '1';
-          brandName.style.marginLeft = '0px';
-        }
-        syncNotchClip();
-      }
-
-      function stepHeaderMorph(now) {
-        morphRaf = 0;
-        if (reduceMotion) {
-          morphP = morphTarget;
-          applyNotchMorph(morphP);
-          return;
-        }
-        const t = Math.min(1, (now - morphStartT) / MORPH_DUR);
-        const eased = 1 - Math.pow(1 - t, 3);
-        morphP = morphStartP + (morphTarget - morphStartP) * eased;
-        applyNotchMorph(morphP);
-        if (t < 1) morphRaf = requestAnimationFrame(stepHeaderMorph);
-      }
-
       const glides = [...document.querySelectorAll('[data-glide]')];
       const revealGlides = () => {
         glides.forEach((el) => {
@@ -3359,14 +3346,24 @@
         });
       };
 
+      let wasScrolled = null;
+      let clipTimer = 0;
       function updateScroll() {
         const y = window.scrollY;
-        const nextTarget = y > 24 ? 1 : 0;
-        if (nextTarget !== morphTarget) {
-          morphTarget = nextTarget;
-          morphStartP = morphP;
-          morphStartT = performance.now();
-          if (!morphRaf) morphRaf = requestAnimationFrame(stepHeaderMorph);
+        const scrolled = y > 24;
+        siteHeader.classList.toggle('is-scrolled', scrolled);
+        if (scrolled !== wasScrolled) {
+          wasScrolled = scrolled;
+          syncNotchClip();
+          if (!reduceMotion) {
+            const start = performance.now();
+            cancelAnimationFrame(clipTimer);
+            const pump = (now) => {
+              syncNotchClip();
+              if (now - start < 320) clipTimer = requestAnimationFrame(pump);
+            };
+            clipTimer = requestAnimationFrame(pump);
+          }
         }
         const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         scrollLine.style.transform = `scaleX(${Math.min(1, Math.max(0, y / docH)).toFixed(4)})`;
@@ -3374,16 +3371,11 @@
       }
 
       window.addEventListener('scroll', updateScroll, { passive: true });
-      window.addEventListener('resize', () => applyNotchMorph(morphP));
-      window.addEventListener('load', () => {
-        morphTarget = window.scrollY > 24 ? 1 : 0;
-        morphP = morphTarget;
-        applyNotchMorph(morphP);
-        revealGlides();
-      });
+      window.addEventListener('resize', syncNotchClip);
+      window.addEventListener('load', () => { syncNotchClip(); updateScroll(); });
       if ('ResizeObserver' in window && navShell) new ResizeObserver(syncNotchClip).observe(navShell);
-      applyNotchMorph(window.scrollY > 24 ? 1 : 0);
-      revealGlides();
+      syncNotchClip();
+      updateScroll();
 
       if (!reduceMotion && 'IntersectionObserver' in window) {
         const io = new IntersectionObserver((entries) => {
