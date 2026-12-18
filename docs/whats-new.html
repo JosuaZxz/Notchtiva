@@ -15,16 +15,16 @@
   </script>
   <style>
     :root {
-      --bg: #050507;
-      --bg-alt: #0b0c10;
-      --surface: #101218;
-      --surface-2: #171a23;
-      --ink-1: #f7f8f8;
-      --ink-2: #9ea4b0;
-      --ink-3: #828896;
-      --btn-bg: #ffffff;
-      --btn-ink: #0f0f12;
-      --accent: #f2a93b;
+      --bg: #040928;
+      --bg-alt: #081142;
+      --surface: #0b1652;
+      --surface-2: #122170;
+      --ink-1: #ffffff;
+      --ink-2: #c9d4f8;
+      --ink-3: #99a9e0;
+      --btn-bg: #ccff00;
+      --btn-ink: #0b0b0c;
+      --accent: #ccff00;
       --radius-lg: 20px;
       --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -56,13 +56,13 @@
     }
 
     ::selection {
-      background-color: rgba(242, 169, 59, 0.36);
-      color: #ffffff;
+      background-color: #f2a93b;
+      color: #0b0b0c;
     }
 
     ::-moz-selection {
-      background-color: rgba(242, 169, 59, 0.36);
-      color: #ffffff;
+      background-color: #f2a93b;
+      color: #0b0b0c;
     }
 
     code, pre {
@@ -235,11 +235,12 @@
       justify-content: center;
       min-height: 40px;
       padding: 0 18px;
-      border-radius: 999px;
+      border-radius: 12px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--btn-ink);
-      background: linear-gradient(180deg, #ffffff 0%, #ebebea 60%, #dadad7 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 55%), #ccff00;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -2px 2px rgba(31,77,0,0.3);
       white-space: nowrap;
       transition: transform 0.25s var(--ease-expo);
     }

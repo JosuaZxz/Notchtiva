@@ -3,36 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notchtiva | Top-Edge Dynamic Island for Windows &amp; Linux</title>
-  <meta name="description" content="Try Notchtiva live on the web. Native Rust top-edge notch with synced LRCLIB music, Live FX calculator, solar prayer arc, water log, clipboard vault, and Keep Awake in ~15.8 MB RAM." />
+  <title>Notchtiva | Dynamic Island Utility Bar for Windows &amp; Linux</title>
+  <meta name="description" content="Native Rust top-edge notch for Windows 10/11 and Linux. Synced LRCLIB lyrics, Live FX calculator, solar prayer arc, water tracker, file shelf, and Keep Awake in ~15.8 MB RAM." />
   <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     document.documentElement.classList.remove('no-js');
     document.documentElement.classList.add('js');
   </script>
   <style>
     :root {
-      --bg: #050507;
-      --bg-elev: #0b0c10;
-      --card: #101218;
-      --card-2: #171a23;
-      --hair: rgba(255, 255, 255, 0.085);
-      --hair-strong: rgba(255, 255, 255, 0.16);
-      --ink-1: #f7f8f8;
-      --ink-2: #9ea4b0;
-      --ink-3: #848a98;
-      --accent: #f2a93b;
-      --pink: #f35d7a;
-      --cobalt: #5b8def;
-      --emerald: #34d399;
+      --blue: #0000ff;
+      --blue-deep: #0000d6;
+      --lime: #ccff00;
+      --lime-ink: #183c00;
+      --lime-sub: #1f4d00;
+      --amber: #f2a93b;
+      --white: #ffffff;
+      --ink-dark: #0b0b0c;
+      --ink-card: #171818;
+      --ink-card-sub: #4a4e58;
+      --ink-on-blue: #ffffff;
+      --ink-sub-blue: rgba(255, 255, 255, 0.88);
+      --f-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
       --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-spring: cubic-bezier(0.18, 0.9, 0.25, 1);
-      --max-w: 1120px;
+      --max-w: 1140px;
     }
 
     *, *::before, *::after {
@@ -42,35 +42,35 @@
     }
 
     ::selection {
-      background-color: rgba(242, 169, 59, 0.36);
-      color: #ffffff;
+      background-color: var(--amber);
+      color: var(--ink-dark);
     }
 
     ::-moz-selection {
-      background-color: rgba(242, 169, 59, 0.36);
-      color: #ffffff;
+      background-color: var(--amber);
+      color: var(--ink-dark);
     }
 
     html {
-      background-color: var(--bg);
-      color: var(--ink-1);
+      background-color: var(--blue);
+      color: var(--ink-on-blue);
       overflow-x: clip;
       scroll-behavior: smooth;
-      scroll-padding-top: 88px;
-      caret-color: var(--accent);
-      accent-color: var(--accent);
+      scroll-padding-top: 96px;
+      caret-color: var(--amber);
+      accent-color: var(--amber);
     }
 
     section[id] {
-      scroll-margin-top: 88px;
+      scroll-margin-top: 96px;
     }
 
     body {
       font-family: var(--f-sans);
       font-size: 16px;
       line-height: 1.5;
-      background-color: var(--bg);
-      color: var(--ink-1);
+      background-color: var(--blue);
+      color: var(--ink-on-blue);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: clip;
@@ -103,7 +103,7 @@
     }
 
     :focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2.5px solid var(--amber);
       outline-offset: 2px;
     }
 
@@ -121,114 +121,235 @@
       margin-inline: auto;
     }
 
-    /* Ultra-light scroll hairline progress (pure transform, 0 paint cost) */
+    /* Ultra-light scroll hairline progress */
     .scroll-line {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 2px;
-      z-index: 80;
-      background: linear-gradient(90deg, var(--accent), #ffd089);
+      height: 3px;
+      z-index: 90;
+      background: linear-gradient(90deg, var(--lime), var(--amber));
       transform-origin: left center;
       transform: scaleX(0);
       pointer-events: none;
       will-change: transform;
     }
 
-    /* Seamless Flush Header at y=0, morphing into Capsule Pill on scroll */
+    /* Signature Pixel Dither Band Dividers (zero loop overhead) */
+    .dither-strip {
+      position: relative;
+      width: 100%;
+      height: 168px;
+      background-color: var(--lime);
+      background-image: url('./assets/dither-edge.svg');
+      background-repeat: repeat-x;
+      background-position: center bottom;
+      background-size: 644px 196px;
+      pointer-events: none;
+      margin-bottom: -1px;
+    }
+
+    .dither-strip.is-hero-top {
+      height: 196px;
+    }
+
+    .dither-strip.is-inverted {
+      margin-top: -1px;
+      margin-bottom: 0;
+      transform: scale(-1);
+    }
+
+    /* Glossy Tactile Bevel Buttons (signature getjarvis.eu button craft) */
+    .btn-lime {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 60px;
+      padding: 0 28px;
+      border-radius: 16px;
+      font-family: var(--f-display);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-dark);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.14) 44%, rgba(255, 255, 255, 0) 58%, rgba(31, 77, 0, 0.12) 100%),
+        var(--lime);
+      box-shadow:
+        inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.95),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+        inset 0 -3px 4px -1px rgba(31, 77, 0, 0.32),
+        0 2px 4px rgba(0, 0, 70, 0.22),
+        0 10px 24px -6px rgba(0, 0, 60, 0.45);
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease-out;
+      white-space: nowrap;
+    }
+
+    .btn-lime:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow:
+        inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.98),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+        inset 0 -3px 4px -1px rgba(31, 77, 0, 0.35),
+        0 14px 30px -6px rgba(0, 0, 60, 0.52);
+    }
+
+    .btn-blue {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 60px;
+      padding: 0 28px;
+      border-radius: 16px;
+      font-family: var(--f-display);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 44%, rgba(0, 0, 60, 0.14) 100%),
+        var(--blue);
+      box-shadow:
+        inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.55),
+        inset 0 -3px 4px -1px rgba(0, 0, 80, 0.4),
+        0 2px 4px rgba(0, 0, 70, 0.2),
+        0 10px 24px -6px rgba(0, 0, 255, 0.35);
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease-out;
+      white-space: nowrap;
+    }
+
+    .btn-blue:hover {
+      transform: translateY(-2px) scale(1.015);
+    }
+
+    .btn-nav-blue {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-family: var(--f-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      background: var(--blue);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.35),
+        0 4px 14px -3px rgba(0, 0, 120, 0.32);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: transform 0.2s var(--ease-spring), background-color 0.16s ease-out;
+    }
+
+    .btn-nav-blue:hover {
+      transform: translateY(-1px);
+      background: var(--blue-deep);
+    }
+
+    /* Flush Top Navbar over #CCFF00 -> Morphs into Frosted Notch Capsule */
     .site-header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 50;
+      z-index: 60;
       padding: 0;
       pointer-events: none;
-      transition: padding 0.35s var(--ease-expo);
+      transition: padding 0.36s var(--ease-out);
     }
 
-    .nav-pill {
+    .nav-shell {
       pointer-events: auto;
       width: 100%;
-      max-width: 100%;
+      max-width: var(--max-w);
       margin-inline: auto;
-      height: 68px;
-      padding: 0 max(1.5rem, calc((100vw - var(--max-w)) / 2));
-      border-radius: 0;
+      height: 76px;
+      padding: 0 1.25rem;
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
-      gap: 1rem;
+      gap: 1.5rem;
+      border-radius: 0;
       background: transparent;
       border: 1px solid transparent;
-      transition: max-width 0.38s var(--ease-expo), height 0.32s var(--ease-expo), padding 0.38s var(--ease-expo), border-radius 0.38s var(--ease-expo), background-color 0.28s ease-out, border-color 0.28s ease-out;
+      color: var(--ink-dark);
+      transition: max-width 0.34s var(--ease-out), height 0.28s var(--ease-out), padding 0.34s var(--ease-out), border-radius 0.34s var(--ease-out), background-color 0.16s ease-out, border-color 0.16s ease-out, box-shadow 0.2s ease-out;
     }
 
     .site-header.is-scrolled {
-      padding: 12px 1.25rem 0;
+      padding: 10px 1.25rem 0;
     }
 
-    .site-header.is-scrolled .nav-pill {
-      max-width: 1060px;
-      height: 54px;
+    /* Dose Cap Slot 1/2 for Frosted Liquid Glass */
+    .site-header.is-scrolled .nav-shell {
+      max-width: 1040px;
+      height: 58px;
       padding: 0 10px 0 18px;
       border-radius: 999px;
-      background: rgba(14, 15, 20, 0.84);
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
-      border-color: var(--hair-strong);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      background: rgba(8, 12, 54, 0.86);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(16px) saturate(160%);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 16px 36px rgba(0, 0, 28, 0.38);
+      color: var(--white);
+    }
+
+    .site-header.is-scrolled .brand,
+    .site-header.is-scrolled .nav-links a,
+    .site-header.is-scrolled .menu-toggle {
+      color: var(--white);
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      justify-self: start;
+      gap: 9px;
       min-height: 44px;
     }
 
     .brand-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
       object-fit: cover;
     }
 
     .brand-name {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-ver {
-      font-family: var(--f-mono);
-      font-size: 11px;
-      color: var(--ink-3);
-      background-color: rgba(255, 255, 255, 0.06);
-      padding: 2px 7px;
-      border-radius: 999px;
+      font-family: var(--f-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1.2rem;
+      gap: 1.35rem;
     }
 
     .nav-links a {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
-      color: var(--ink-2);
       padding: 8px 2px;
       min-height: 44px;
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
       position: relative;
-      transition: color 0.16s ease-out;
+      opacity: 0.9;
+      transition: opacity 0.16s ease-out;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      opacity: 1;
     }
 
     .nav-links a::after {
@@ -236,17 +357,17 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 9px;
-      height: 1.5px;
-      background-color: var(--accent);
+      bottom: 8px;
+      height: 2px;
+      border-radius: 2px;
+      background-color: var(--blue);
       transform: scaleX(0);
       transform-origin: left;
-      transition: transform 0.25s var(--ease-expo);
+      transition: transform 0.25s var(--ease-out);
     }
 
-    .nav-links a:hover,
-    .nav-links a:focus-visible {
-      color: var(--ink-1);
+    .site-header.is-scrolled .nav-links a::after {
+      background-color: var(--lime);
     }
 
     .nav-links a:hover::after {
@@ -254,7 +375,6 @@
     }
 
     .nav-actions {
-      justify-self: end;
       display: flex;
       align-items: center;
       gap: 0.6rem;
@@ -263,9 +383,13 @@
     .lang-group {
       display: inline-flex;
       align-items: center;
-      background-color: rgba(255, 255, 255, 0.06);
+      background-color: rgba(11, 11, 12, 0.12);
       border-radius: 999px;
       padding: 2px;
+    }
+
+    .site-header.is-scrolled .lang-group {
+      background-color: rgba(255, 255, 255, 0.12);
     }
 
     .lang-btn {
@@ -274,75 +398,41 @@
       padding: 0 8px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-2);
-      transition: background-color 0.16s ease-out, color 0.16s ease-out;
+      font-weight: 700;
+      color: inherit;
+      opacity: 0.72;
+      transition: background-color 0.16s ease-out, color 0.16s ease-out, opacity 0.16s ease-out;
     }
 
     .lang-btn[aria-pressed="true"] {
-      background-color: rgba(255, 255, 255, 0.16);
-      color: var(--ink-1);
+      opacity: 1;
+      background-color: var(--ink-dark);
+      color: var(--white);
     }
 
-    .btn-white {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 36px;
-      padding: 0 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      background-color: #f7f8f8;
-      color: #0b0c0e;
-      white-space: nowrap;
-      transition: transform 0.2s var(--ease-spring), background-color 0.18s ease-out;
+    .site-header.is-scrolled .lang-btn[aria-pressed="true"] {
+      background-color: var(--lime);
+      color: var(--ink-dark);
     }
 
-    .btn-white:hover {
-      background-color: #ffffff;
-      transform: translateY(-2px);
-    }
-
-    .btn-white--lg {
-      min-height: 44px;
-      padding: 0 22px;
-      font-size: 14px;
-    }
-
-    .btn-outline {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 20px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink-1);
-      background-color: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--hair-strong);
-      white-space: nowrap;
-      transition: transform 0.2s var(--ease-spring), background-color 0.16s ease-out, border-color 0.16s ease-out;
-    }
-
-    .btn-outline:hover {
-      background-color: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.3);
-      transform: translateY(-2px);
+    .site-header.is-scrolled .btn-nav-blue {
+      background: var(--lime);
+      color: var(--ink-dark);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
     .menu-toggle {
       display: none;
       width: 44px;
       height: 44px;
-      border-radius: 999px;
-      background-color: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      background-color: rgba(11, 11, 12, 0.1);
       align-items: center;
       justify-content: center;
+    }
+
+    .site-header.is-scrolled .menu-toggle {
+      background-color: rgba(255, 255, 255, 0.14);
     }
 
     .mobile-drawer {
@@ -351,12 +441,13 @@
       top: 76px;
       left: 1.25rem;
       right: 1.25rem;
-      z-index: 48;
-      background-color: #101218;
-      border: 1px solid var(--hair-strong);
-      border-radius: 16px;
-      padding: 0.75rem;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+      z-index: 58;
+      background-color: #090e38;
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 22px;
+      padding: 0.85rem;
+      box-shadow: 0 24px 54px rgba(0, 0, 28, 0.65);
     }
 
     .mobile-drawer.is-open {
@@ -368,21 +459,21 @@
       min-height: 44px;
       display: flex;
       align-items: center;
-      padding: 0 0.85rem;
-      border-radius: 10px;
+      padding: 0 0.9rem;
+      border-radius: 12px;
       font-size: 15px;
       font-weight: 500;
     }
 
     .mobile-drawer a:hover {
-      background-color: rgba(255, 255, 255, 0.07);
+      background-color: rgba(255, 255, 255, 0.1);
     }
 
-    /* GPU Hero Choreography + Scroll Glides */
+    /* GPU Hero Motion & Scroll Reveals */
     @keyframes heroRise {
       from {
         opacity: 0;
-        transform: translate3d(0, 18px, 0) scale(0.985);
+        transform: translate3d(0, 20px, 0) scale(0.985);
       }
       to {
         opacity: 1;
@@ -390,132 +481,220 @@
       }
     }
 
-    .hero-anim-1 { animation: heroRise 0.55s var(--ease-expo) 0s both; }
-    .hero-anim-2 { animation: heroRise 0.6s var(--ease-expo) 0.07s both; }
-    .hero-anim-3 { animation: heroRise 0.65s var(--ease-expo) 0.14s both; }
-    .hero-anim-4 { animation: heroRise 0.75s var(--ease-expo) 0.2s both; }
+    @keyframes pillSwap {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .hero-anim-1 { animation: heroRise 0.55s var(--ease-out) 0s both; }
+    .hero-anim-2 { animation: heroRise 0.6s var(--ease-out) 0.08s both; }
+    .hero-anim-3 { animation: heroRise 0.65s var(--ease-out) 0.16s both; }
+    .hero-anim-4 { animation: heroRise 0.72s var(--ease-out) 0.22s both; }
 
     .js [data-glide] {
-      opacity: 0;
-      transform: translate3d(0, 26px, 0);
-      transition: opacity 0.6s var(--ease-expo), transform 0.68s var(--ease-expo);
+      opacity: 1;
+      transform: translate3d(0, 18px, 0);
+      transition: transform 0.55s var(--ease-out);
     }
 
     .js [data-glide].is-in {
-      opacity: 1;
       transform: none;
     }
 
-    @keyframes panelPop {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 6px, 0) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
+    .pill-swap {
+      animation: pillSwap 0.28s var(--ease-out);
     }
 
-    .panel-pop {
-      animation: panelPop 0.24s var(--ease-expo);
-    }
-
-    @keyframes shotReveal {
-      from {
-        opacity: 0.2;
-        transform: scale(0.982);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .shot-reveal {
-      animation: shotReveal 0.34s var(--ease-expo);
-    }
-
-    /* BAND 1: Minimal Hero + 1:1 Authentic Notchtiva Desert Stage */
-    .hero {
+    /* BAND 1: Acid-Lime Top Band -> Pixel Dither -> Ultramarine Blue Hero + Black Monitor Notch */
+    .hero-band {
+      background-color: var(--blue);
       position: relative;
-      background:
-        radial-gradient(64% 48% at 50% -4%, rgba(62, 92, 148, 0.24) 0%, transparent 72%),
-        var(--bg);
-      padding: clamp(4.75rem, 8vh, 5.75rem) 0 2.5rem;
+      padding-bottom: 1.5rem;
     }
 
-    .hero-inner {
+    .hero-core {
+      position: relative;
+      z-index: 4;
+      margin-top: -116px;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       justify-items: center;
       text-align: center;
     }
 
-    .hero-inner > * {
+    .hero-core > * {
       min-width: 0;
       max-width: 100%;
     }
 
-    .hero-title {
-      font-size: clamp(2.05rem, 4.3vw, 3.35rem);
-      font-weight: 600;
-      line-height: 1.06;
-      letter-spacing: -0.04em;
-      max-width: 24ch;
-    }
-
-    .hero-title-main {
-      display: block;
-      color: var(--ink-1);
-    }
-
-    .hero-title-muted {
-      display: block;
-      color: #8a8f98;
-    }
-
-    .hero-sub {
-      margin-top: 0.75rem;
-      font-size: 15.5px;
-      color: var(--ink-2);
-      max-width: 78ch;
-    }
-
-    .hero-ctas {
-      margin-top: 1.35rem;
+    /* Stippled Dot Aura + Blinking Cursor Eyes Emblem on Pixel Edge */
+    .hero-mascot-stage {
+      position: relative;
+      padding: 20px 36px 8px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-
-    /* Interactive App Stage */
-    .sim-stage-wrap {
-      width: min(100%, 840px);
-      min-width: 0;
-      margin-top: clamp(1.5rem, 3.4vh, 2.3rem);
-      will-change: transform;
-    }
-
-    .sim-controls-bar {
-      display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.55rem;
+      gap: 10px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.34) 1px, transparent 1px);
+      background-size: 6px 6px;
+      -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 54%, #000 32%, transparent 72%);
+      mask-image: radial-gradient(ellipse 68% 68% at 50% 54%, #000 32%, transparent 72%);
+    }
+
+    .hero-mascot-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 0.75rem;
     }
 
-    .sim-pill-group {
+    .hero-mascot-halo {
+      position: relative;
+      padding: 12px 28px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.25) 0%, rgba(0, 0, 255, 0) 70%);
+    }
+
+    .hero-status-chip {
       display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--white);
+      color: var(--ink-dark);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(0, 0, 80, 0.3);
+    }
+
+    .hero-eyes-pill {
+      width: 118px;
+      height: 38px;
+      border-radius: 999px;
+      background-color: #07080b;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: 0 12px 26px rgba(0, 0, 45, 0.45);
+    }
+
+    .h-eye {
+      width: 9px;
+      height: 13px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 0 8px rgba(130, 200, 255, 0.75);
+      transition: transform 0.1s ease-out;
+    }
+
+    .hero-h1 {
+      font-family: var(--f-display);
+      font-size: clamp(2.15rem, 5.2vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.042em;
+      color: var(--white);
+      max-width: 18ch;
+    }
+
+    /* Rotating Pill-Token Subheadline matching getjarvis.eu */
+    .hero-pill-line {
+      margin-top: 1.1rem;
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 3px;
-      background-color: var(--card);
-      border: 1px solid var(--hair);
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: var(--f-display);
+      font-size: clamp(1.1rem, 2.05vw, 1.85rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      line-height: 1.3;
+    }
+
+    .tok-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 14px 3px 10px;
       border-radius: 999px;
+      background-color: var(--white);
+      color: var(--ink-dark);
+      font-weight: 600;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -2px 0 rgba(0, 0, 80, 0.12),
+        0 6px 14px rgba(0, 0, 75, 0.28);
+    }
+
+    .tok-ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      transform: rotate(-7deg);
+      flex-shrink: 0;
+    }
+
+    .hero-cta-wrap {
+      margin-top: 1.55rem;
+      display: grid;
+      justify-items: center;
+      gap: 0.65rem;
+    }
+
+    .hero-micro {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-micro a {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      font-weight: 500;
+    }
+
+    /* Iconic Fading Black-Bezeled Desktop Screen holding the REAL Interactive Notchtiva Island */
+    .bezel-wrap {
+      width: min(100%, 940px);
+      min-width: 0;
+      margin-top: 2rem;
+    }
+
+    .bezel-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .bezel-switch-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
       padding: 3px;
+      border-radius: 999px;
+      background-color: rgba(0, 0, 120, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .sim-ctrl-btn {
@@ -523,75 +702,54 @@
       padding: 0 11px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-2);
-      transition: background-color 0.16s ease-out, color 0.16s ease-out, transform 0.15s ease-out;
-    }
-
-    .sim-ctrl-btn:hover {
-      color: var(--ink-1);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      transition: background-color 0.16s ease-out, color 0.16s ease-out;
     }
 
     .sim-ctrl-btn[aria-pressed="true"] {
-      background-color: #f7f8f8;
-      color: #0b0c0e;
-      font-weight: 600;
+      background-color: var(--lime);
+      color: var(--ink-dark);
     }
 
-    /* Pure Starry Dune Screen (NO clutter text overlays) */
-    .sim-desktop {
+    .ha-screen {
       position: relative;
-      min-width: 0;
       width: 100%;
-      height: 372px;
-      border-radius: 22px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+      height: 356px;
+      border-radius: 28px 28px 0 0;
+      border: 6px solid #06070a;
+      border-bottom: 0;
       overflow: hidden;
       background:
-        radial-gradient(2px 2px at 14% 22%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 84% 18%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 28% 42%, rgba(255, 255, 255, 0.3) 50%, transparent 100%),
-        radial-gradient(2px 2px at 72% 38%, rgba(255, 255, 255, 0.38) 50%, transparent 100%),
-        radial-gradient(64% 48% at 50% 8%, rgba(65, 92, 134, 0.34) 0%, transparent 72%),
-        linear-gradient(180deg, #1b283b 0%, #2a3e58 46%, #141c2b 100%);
+        radial-gradient(2px 2px at 14% 22%, rgba(255, 255, 255, 0.42) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 84% 18%, rgba(255, 255, 255, 0.32) 50%, transparent 100%),
+        radial-gradient(64% 48% at 50% 8%, rgba(56, 86, 146, 0.36) 0%, transparent 72%),
+        linear-gradient(180deg, #0b1224 0%, #162440 48%, rgba(0, 0, 255, 0.22) 100%);
       padding: 12px 14px 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       text-align: left;
-      transition: filter 0.25s ease-out, transform 0.25s ease-out;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+      transition: filter 0.25s ease-out;
     }
 
-    .sim-desktop.is-notch-flush {
+    .ha-screen.is-notch-flush {
       padding-top: 0;
-    }
-
-    .sim-desktop-glare {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0;
-      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.065), transparent 72%);
-      transition: opacity 0.25s ease-out;
-    }
-
-    .sim-desktop:hover .sim-desktop-glare {
-      opacity: 1;
     }
 
     .sim-desktop-dune {
       position: absolute;
       inset: auto 0 0 0;
       width: 100%;
-      height: 176px;
+      height: 165px;
       pointer-events: none;
       z-index: 0;
     }
 
-    /* 1:1 Authentic Notchtiva Island Shell (exact CARD_W = 414px, 524px when lyrics split) */
+    /* Authentic Notchtiva Island Shell (exact CARD_W = 414px, 524px when lyrics split) */
     .nt-island {
       --isl-surface: #020203;
       --isl-text: #f7f8f8;
@@ -604,25 +762,24 @@
       border-radius: 26px;
       background-color: var(--isl-surface);
       color: var(--isl-text);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: width 0.36s var(--ease-spring), min-height 0.36s var(--ease-spring), border-radius 0.3s var(--ease-expo), background-color 0.25s ease-out, border-color 0.25s ease-out;
+      transition: width 0.36s var(--ease-spring), min-height 0.36s var(--ease-spring), border-radius 0.3s var(--ease-out), background-color 0.25s ease-out, border-color 0.25s ease-out;
     }
 
     .nt-island.has-split-lyrics {
       width: min(100%, 524px);
     }
 
-    .sim-desktop.is-notch-flush .nt-island {
+    .ha-screen.is-notch-flush .nt-island {
       border-top: 0;
       border-radius: 0 0 26px 26px;
     }
 
-    /* Collapsed Sensor / Clock / Eyes Pill matching screenshots */
     .nt-island.is-collapsed {
       width: 158px;
       min-height: 36px;
@@ -635,15 +792,16 @@
       min-height: 34px;
     }
 
-    .sim-desktop.is-notch-flush .nt-island.is-collapsed {
+    .ha-screen.is-notch-flush .nt-island.is-collapsed {
       border-radius: 0 0 18px 18px;
     }
 
+    /* Dose Cap Slot 2/2 for Frosted Liquid Glass (Simulated app shader mode) */
     .nt-island.is-glass {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(16, 20, 32, 0.54) 58%, rgba(8, 10, 16, 0.72));
-      -webkit-backdrop-filter: blur(20px) saturate(1.35);
-      backdrop-filter: blur(20px) saturate(1.35);
-      border-color: rgba(255, 255, 255, 0.26);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(16, 20, 32, 0.56) 58%, rgba(8, 10, 16, 0.72));
+      -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      backdrop-filter: blur(18px) saturate(1.35);
+      border-color: rgba(255, 255, 255, 0.28);
     }
 
     .nt-island.is-music-grad:not(.is-glass) {
@@ -651,7 +809,7 @@
         radial-gradient(75% 110% at 18% 45%, #d60e37 0%, rgba(214, 14, 55, 0.56) 48%, transparent 76%),
         radial-gradient(85% 115% at 88% 40%, #1e4fa6 0%, rgba(30, 79, 166, 0.48) 54%, transparent 82%),
         #0c1220;
-      border-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.16);
     }
 
     .nt-island.track-alt.is-music-grad:not(.is-glass) {
@@ -661,7 +819,6 @@
         #0b1120;
     }
 
-    /* Collapsed Pill Styles matching notchtiva-idle-clock.png & eyes */
     .nt-pill-trigger {
       width: 100%;
       min-height: 34px;
@@ -676,7 +833,6 @@
     .sensor-clock-txt {
       font-size: 11.5px;
       font-weight: 600;
-      letter-spacing: -0.01em;
       font-variant-numeric: tabular-nums;
     }
 
@@ -688,7 +844,6 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       display: grid;
       place-items: center;
-      box-shadow: inset 0 0 4px rgba(100, 165, 255, 0.3);
       flex-shrink: 0;
     }
 
@@ -706,7 +861,7 @@
       gap: 15px;
       width: 100%;
       min-height: 30px;
-      transition: transform 0.12s ease-out;
+      transition: transform 0.1s ease-out;
     }
 
     .nt-eye {
@@ -717,7 +872,6 @@
       box-shadow: 0 0 8px rgba(120, 190, 255, 0.65);
     }
 
-    /* Card Inner Area */
     .nt-card-body {
       padding: 13px 16px 4px;
       flex: 1;
@@ -727,7 +881,6 @@
       min-height: 152px;
     }
 
-    /* Music Layout 1:1 matching notchtiva-music.png + split lyrics column */
     .nt-music-split {
       display: flex;
       align-items: stretch;
@@ -753,19 +906,13 @@
       font-size: 11px;
       line-height: 1.25;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.36);
+      color: rgba(255, 255, 255, 0.38);
       padding: 2px 4px;
       border-radius: 5px;
-      transition: color 0.16s ease, background-color 0.16s ease, transform 0.18s var(--ease-expo);
     }
 
-    .nt-lrc-btn.is-on {
-      color: #ffffff;
-      transform: scale(1.03);
-    }
-
+    .nt-lrc-btn.is-on,
     .nt-lrc-btn:hover {
-      background-color: rgba(255, 255, 255, 0.1);
       color: #ffffff;
     }
 
@@ -780,7 +927,7 @@
       width: 54px;
       height: 54px;
       flex-shrink: 0;
-      transition: transform 0.24s var(--ease-expo), opacity 0.24s ease;
+      transition: transform 0.24s var(--ease-out), opacity 0.24s ease;
     }
 
     .nt-island.is-paused .nt-cover-wrap {
@@ -913,15 +1060,10 @@
       display: grid;
       place-items: center;
       color: rgba(255, 255, 255, 0.86);
-      transition: background-color 0.15s ease-out, transform 0.14s ease-out;
     }
 
     .nt-tbtn:hover {
       background-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .nt-tbtn:active {
-      transform: scale(0.92);
     }
 
     .nt-tbtn.is-play {
@@ -957,7 +1099,6 @@
       white-space: nowrap;
     }
 
-    /* Sub-Tabs & Inputs */
     .nt-subrow {
       display: flex;
       align-items: center;
@@ -978,10 +1119,9 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
-      color: var(--ink-2);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       background-color: rgba(255, 255, 255, 0.06);
-      transition: background-color 0.15s ease-out, color 0.15s ease-out;
     }
 
     .nt-subtab[aria-selected="true"] {
@@ -1007,22 +1147,18 @@
       border-radius: 8px;
       font-size: 11px;
       font-weight: 500;
-      color: var(--ink-1);
-      background-color: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       white-space: nowrap;
-    }
-
-    .nt-dark-chip:hover {
-      background-color: rgba(255, 255, 255, 0.15);
     }
 
     .nt-input-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      background-color: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.13);
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
       padding: 4px 8px;
     }
@@ -1051,7 +1187,7 @@
     }
 
     .nt-res-pill.is-copied {
-      background-color: var(--emerald);
+      background-color: #34d399;
       color: #05160d;
     }
 
@@ -1060,9 +1196,9 @@
       height: 78px;
       resize: none;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      background-color: rgba(255, 255, 255, 0.04);
-      color: var(--ink-1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
       padding: 8px 10px;
       font-family: var(--f-sans);
       font-size: 11.5px;
@@ -1078,16 +1214,16 @@
     .nt-site-btn {
       height: 34px;
       border-radius: 9px;
-      background-color: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       font-size: 11px;
       font-weight: 600;
     }
 
     .nt-widget-box {
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      background-color: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background-color: rgba(255, 255, 255, 0.04);
       padding: 9px 11px;
     }
 
@@ -1117,7 +1253,7 @@
       font-size: 10px;
       font-weight: 600;
       background-color: rgba(255, 255, 255, 0.1);
-      color: var(--ink-2);
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .nt-pdot.active {
@@ -1159,7 +1295,7 @@
     .nt-wcol span {
       width: 100%;
       height: 0%;
-      background-color: var(--cobalt);
+      background-color: #5b8def;
       transition: height 0.24s ease-out;
     }
 
@@ -1174,8 +1310,8 @@
       gap: 8px;
       padding: 6px 8px;
       border-radius: 9px;
-      background-color: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       font-size: 11.5px;
     }
 
@@ -1189,11 +1325,11 @@
     .nt-ctrl-btn {
       height: 30px;
       border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      background-color: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: rgba(255, 255, 255, 0.06);
       font-size: 11px;
       font-weight: 600;
-      color: var(--ink-1);
+      color: #ffffff;
     }
 
     .nt-ctrl-btn.is-on {
@@ -1202,7 +1338,6 @@
       border-color: transparent;
     }
 
-    /* Authentic 11-Dot Bottom Bar matching Notchtiva screenshots */
     .nt-bottom-dock {
       width: 100%;
       padding: 4px 10px 7px;
@@ -1232,20 +1367,20 @@
       height: 3.5px;
       border-radius: 999px;
       background-color: rgba(255, 255, 255, 0.3);
-      transition: width 0.22s var(--ease-expo), background-color 0.2s ease;
+      transition: width 0.2s var(--ease-out), background-color 0.2s ease;
     }
 
     .nt-dot.sep {
       width: 1px;
       height: 7px;
-      background-color: rgba(255, 255, 255, 0.16);
+      background-color: rgba(255, 255, 255, 0.18);
       margin-inline: 1px;
     }
 
     .nt-dot.active {
       width: 13px;
       height: 4px;
-      background-color: var(--pink);
+      background-color: #f35d7a;
     }
 
     .nt-icon-strip {
@@ -1268,7 +1403,7 @@
       border-radius: 999px;
       font-size: 10.5px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(255, 255, 255, 0.74);
     }
 
     .nt-tab-btn:hover {
@@ -1281,185 +1416,451 @@
       color: #ffffff;
     }
 
-    /* Quick module strip below preview monitor */
-    .sim-module-bar {
+    /* BAND 2: Acid-Lime Ground + 3D Curved Scenario Carousel + Dual CTAs */
+    .lime-carousel-band {
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      padding: 2rem 0 2.5rem;
+      position: relative;
+      z-index: 3;
+    }
+
+    .ucs-ask-bar {
+      width: min(100%, 460px);
+      margin: 0 auto 1.4rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background-color: #0b0d14;
+      color: var(--white);
+      font-family: var(--f-mono);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 14px 32px rgba(24, 60, 0, 0.22);
+    }
+
+    .ucs-ask-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background-color: var(--lime);
+      color: var(--ink-dark);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .ucs-stage {
+      position: relative;
+      max-width: 1140px;
+      height: 310px;
+      margin-inline: auto;
+      perspective: 1150px;
+      overflow: hidden;
+    }
+
+    .ucs-card {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 280px;
+      height: 274px;
+      margin-left: -140px;
+      background-color: var(--white);
+      color: var(--ink-card);
+      border-radius: 24px;
+      padding: 1.25rem;
+      border: 1px solid rgba(23, 24, 24, 0.1);
+      box-shadow:
+        inset 0 1.5px 0 #ffffff,
+        inset 0 -3px 0 rgba(23, 24, 24, 0.06),
+        0 18px 42px rgba(24, 60, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.55s var(--ease-out), opacity 0.45s ease-out, box-shadow 0.35s ease;
+    }
+
+    .ucs-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ucs-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .ucs-card h3 {
+      font-family: var(--f-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-top: 0.65rem;
+    }
+
+    .ucs-card p {
+      font-size: 13.5px;
+      color: var(--ink-card-sub);
+      line-height: 1.45;
+    }
+
+    .ucs-demo-box {
+      border-radius: 12px;
+      background-color: #f3f5fa;
+      padding: 9px 11px;
+      font-family: var(--f-mono);
+      font-size: 12px;
+      color: var(--ink-dark);
+      border: 1px solid rgba(0, 0, 60, 0.08);
+    }
+
+    .ucs-nav-row {
       margin-top: 0.75rem;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.45rem;
-    }
-
-    /* BAND 2: Shortcuts & Native Engineering */
-    .keys-band {
-      background-color: var(--bg-elev);
-      border-top: 1px solid var(--hair);
-      border-bottom: 1px solid var(--hair);
-      padding: clamp(3.5rem, 6.5vw, 5.2rem) 0;
-    }
-
-    .keys-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-      gap: clamp(2rem, 4.5vw, 4rem);
       align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .ucs-arrow-btn {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background-color: rgba(24, 60, 0, 0.1);
+      color: var(--lime-ink);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.16s ease;
+    }
+
+    .ucs-arrow-btn:hover {
+      background-color: rgba(24, 60, 0, 0.2);
+    }
+
+    .dual-cta-row {
+      margin-top: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    .verified-strip {
+      margin-top: 1.1rem;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--lime-sub);
+    }
+
+    /* BAND 3: Ultramarine 3-Column Glass Cards ("Why Keep Desktop Clutter?") */
+    .glass-cards-band {
+      background-color: var(--blue);
+      padding: clamp(4rem, 7vw, 6.5rem) 0;
+    }
+
+    .sec-head-center {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 2.8rem;
     }
 
     .sec-h2 {
-      font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+      font-family: var(--f-display);
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+
+    .sec-sub {
+      margin-top: 0.8rem;
+      font-size: 17px;
+      color: var(--ink-sub-blue);
+    }
+
+    .oc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .oc-card {
+      border-radius: 24px;
+      padding: 1.85rem 1.5rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      gap: 0.85rem;
+      transition: transform 0.28s var(--ease-out);
+    }
+
+    .oc-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .oc-ico {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background-color: var(--lime);
+      color: var(--ink-dark);
+      display: grid;
+      place-items: center;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        0 10px 24px rgba(0, 0, 80, 0.28);
+    }
+
+    .oc-card h3 {
+      font-family: var(--f-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .oc-card p {
+      font-size: 15px;
+      color: var(--ink-sub-blue);
+    }
+
+    /* BAND 4: Alternating Asymmetric Rows with Glossy White Speech Cards + Lime Pills */
+    .features-band {
+      background-color: var(--blue);
+      padding: clamp(2.5rem, 6vw, 5.5rem) 0 clamp(4rem, 7vw, 6.5rem);
+    }
+
+    .mf-stack {
+      display: grid;
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+
+    .mf-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: clamp(2rem, 4.5vw, 4.5rem);
+      align-items: center;
+    }
+
+    .mf-row.is-flipped .mf-copy {
+      order: 2;
+    }
+
+    .mf-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 8px 18px rgba(0, 0, 60, 0.3);
+      margin-bottom: 1rem;
+    }
+
+    .mf-copy h3 {
+      font-family: var(--f-display);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
       font-weight: 600;
       line-height: 1.08;
       letter-spacing: -0.035em;
     }
 
-    .h2-muted {
-      color: #8a8f98;
+    .mf-copy p {
+      margin-top: 0.85rem;
+      font-size: 16.5px;
+      color: var(--ink-sub-blue);
+      max-width: 44ch;
     }
 
-    .key-status-box {
-      margin-top: 1.25rem;
-      padding: 0.9rem 1.1rem;
-      border-radius: 12px;
-      background-color: var(--card);
-      border: 1px solid var(--hair);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+    .speech-bubble {
+      position: relative;
+      background-color: var(--white);
+      color: var(--ink-card);
+      border-radius: 26px;
+      padding: 1.75rem;
+      box-shadow:
+        inset 0 2px 0 #ffffff,
+        inset 0 -4px 0 rgba(0, 0, 80, 0.08),
+        0 24px 56px rgba(0, 0, 85, 0.38);
+      display: grid;
+      gap: 0.9rem;
+      transition: transform 0.28s var(--ease-out);
     }
 
-    .key-status-combo {
-      font-family: var(--f-mono);
+    .speech-bubble:hover {
+      transform: translateY(-3px);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 34px;
+      width: 22px;
+      height: 22px;
+      background-color: var(--white);
+      transform: rotate(45deg);
+      border-radius: 3px;
+    }
+
+    .speech-pill {
+      position: absolute;
+      top: -13px;
+      right: 22px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background-color: var(--lime);
+      color: var(--ink-dark);
       font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      white-space: nowrap;
+      font-weight: 700;
+      transform: rotate(-3deg);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 8px 16px rgba(0, 0, 60, 0.28);
     }
 
-    .key-status-desc {
-      font-size: 13.5px;
-      color: var(--ink-2);
+    .sb-title {
+      font-family: var(--f-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-card);
     }
 
-    .footprint-row {
-      margin-top: 1rem;
+    .sb-sub {
+      font-size: 14.5px;
+      color: var(--ink-card-sub);
+    }
+
+    .sb-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.25rem;
+      gap: 0.5rem;
+    }
+
+    .sb-chip {
+      padding: 5px 11px;
+      border-radius: 10px;
+      background-color: #eef2ff;
+      color: var(--blue-deep);
       font-family: var(--f-mono);
-      font-size: 12.5px;
-      color: var(--ink-2);
-    }
-
-    .footprint-row strong {
-      color: var(--ink-1);
-    }
-
-    .key-matrix {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .keycap {
-      min-height: 70px;
-      border-radius: 12px;
-      padding: 10px 12px;
-      background-color: #0d0e13;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      text-align: left;
-      transition: transform 0.18s var(--ease-spring), border-color 0.16s ease-out;
-    }
-
-    .keycap:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .keycap.is-active {
-      border-color: var(--accent);
-      background-color: #161410;
-    }
-
-    .keycap kbd {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--ink-1);
+      border: 1px solid rgba(0, 0, 255, 0.14);
     }
 
-    .keycap span {
-      font-size: 11px;
-      color: var(--ink-3);
+    /* BAND 5: Compact Lime CTA -> Above Every Window -> Comparison -> 17 Views Stage */
+    .mid-lime-cta {
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      padding: 2rem 0;
     }
 
-    .keycap--dim {
-      opacity: 0.42;
-      pointer-events: none;
+    .mid-cta-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      text-align: center;
     }
 
-    /* BAND 3: Resting States & Architecture Highlights (Replaces bloated grid!) */
-    .idle-band {
-      background-color: var(--bg);
-      padding: clamp(3.5rem, 6.5vw, 5.2rem) 0;
+    .mid-cta-flex h2 {
+      font-family: var(--f-display);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--lime-ink);
     }
 
-    .idle-grid {
-      margin-top: 1.75rem;
+    .fw-band {
+      background-color: var(--blue);
+      padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+    }
+
+    .fw-split {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: end;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Comparison Row inspired by getjarvis.eu section 8 */
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .cmp-card {
+      border-radius: 24px;
+      padding: 1.65rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: grid;
       gap: 1rem;
     }
 
-    .idle-card {
-      background-color: var(--card);
-      border: 1px solid var(--hair);
-      border-radius: 16px;
-      padding: 1.15rem;
-      display: grid;
-      align-content: start;
-      gap: 0.85rem;
-      transition: transform 0.25s var(--ease-expo), border-color 0.2s ease-out;
-    }
-
-    .idle-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--hair-strong);
-    }
-
-    .idle-mini-screen {
-      height: 76px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #1b283b 0%, #101622 100%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding-top: 8px;
-    }
-
-    .idle-card h3 {
-      font-size: 15px;
+    .cmp-card h3 {
+      font-family: var(--f-display);
+      font-size: 1.3rem;
       font-weight: 600;
-      letter-spacing: -0.015em;
     }
 
-    .idle-card p {
+    .cmp-old-stack {
+      display: grid;
+      gap: 6px;
+    }
+
+    .cmp-grey-pill {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.9);
       font-size: 13px;
-      color: var(--ink-2);
+      text-align: center;
     }
 
-    /* BAND 4: Clean Focused 17-View Stage (NO redundant thumbnail wall!) */
+    .cmp-lime-hero {
+      border-radius: 22px;
+      background-color: var(--lime);
+      color: var(--ink-dark);
+      padding: 2rem 1.5rem;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      gap: 0.45rem;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 14px 32px rgba(0, 0, 80, 0.35);
+    }
+
+    .cmp-lime-hero strong {
+      font-family: var(--f-display);
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+    }
+
+    /* Clean Focused 17-View Inspector */
     .views-band {
-      background-color: var(--bg-elev);
-      border-top: 1px solid var(--hair);
-      padding: clamp(3.5rem, 6.5vw, 5.5rem) 0;
+      background-color: var(--blue);
+      padding: clamp(3rem, 6vw, 5rem) 0;
     }
 
-    .sec-head {
+    .views-head {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
@@ -1479,43 +1880,39 @@
       padding: 0 14px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 500;
-      background-color: var(--card);
-      border: 1px solid var(--hair);
-      color: var(--ink-2);
+      font-weight: 600;
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--white);
       transition: background-color 0.15s ease-out, color 0.15s ease-out;
     }
 
-    .filter-btn:hover {
-      color: var(--ink-1);
-    }
-
     .filter-btn[aria-pressed="true"] {
-      background-color: #f7f8f8;
-      color: #0b0c0e;
-      border-color: #f7f8f8;
-      font-weight: 600;
+      background-color: var(--lime);
+      color: var(--ink-dark);
+      border-color: var(--lime);
     }
 
     .inspector-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
       gap: 1.5rem;
       align-items: start;
     }
 
     .inspector-stage {
-      background-color: var(--card);
-      border: 1px solid var(--hair);
-      padding: 10px;
-      border-radius: 16px;
+      background-color: #060812;
+      border: 4px solid #06070a;
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 24px 56px rgba(0, 0, 80, 0.45);
     }
 
     .stage-frame {
       width: min(100%, 760px);
       aspect-ratio: 76 / 53;
       margin-inline: auto;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       background-color: #07080a;
     }
@@ -1528,12 +1925,13 @@
     }
 
     .inspector-meta {
-      background-color: var(--card);
-      border: 1px solid var(--hair);
-      padding: 1.4rem;
-      border-radius: 16px;
+      background-color: var(--white);
+      color: var(--ink-card);
+      border-radius: 22px;
+      padding: 1.5rem;
       display: grid;
       gap: 0.9rem;
+      box-shadow: inset 0 2px 0 #ffffff, 0 20px 48px rgba(0, 0, 85, 0.35);
     }
 
     .meta-head-row {
@@ -1541,18 +1939,38 @@
       justify-content: space-between;
       font-family: var(--f-mono);
       font-size: 12px;
-      color: var(--ink-3);
+      color: var(--ink-card-sub);
     }
 
     .inspector-meta h3 {
+      font-family: var(--f-display);
       font-size: 1.45rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
+      font-weight: 700;
+      letter-spacing: -0.025em;
     }
 
     .inspector-meta p {
       font-size: 14px;
-      color: var(--ink-2);
+      color: var(--ink-card-sub);
+    }
+
+    .stage-dot-rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: rgba(0, 0, 120, 0.2);
+      transition: width 0.2s var(--ease-out), background-color 0.2s ease;
+    }
+
+    .stage-dot[aria-pressed="true"] {
+      width: 24px;
+      background-color: var(--blue);
     }
 
     .inspector-ctrls {
@@ -1561,85 +1979,98 @@
       gap: 0.5rem;
     }
 
-    /* Clean Dot Progress Rail for 17 views */
-    .stage-dot-rail {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      padding-top: 0.25rem;
-    }
-
-    .stage-dot {
-      width: 8px;
-      height: 8px;
+    .inv-btn {
+      min-height: 40px;
+      padding: 0 15px;
       border-radius: 999px;
-      background-color: rgba(255, 255, 255, 0.2);
-      transition: width 0.2s var(--ease-expo), background-color 0.2s ease;
+      background-color: #eef2ff;
+      color: var(--blue-deep);
+      font-size: 13px;
+      font-weight: 600;
     }
 
-    .stage-dot:hover {
-      background-color: rgba(255, 255, 255, 0.5);
+    .inv-btn.is-primary {
+      background-color: var(--blue);
+      color: var(--white);
     }
 
-    .stage-dot[aria-pressed="true"] {
-      width: 24px;
-      background-color: var(--accent);
+    /* BAND 6: Private & Verified + Install / FAQ + Closing CTA + Footer */
+    .pv-band {
+      background-color: var(--blue);
+      padding: clamp(3rem, 6vw, 4.5rem) 0;
     }
 
-    /* BAND 5: Install & Essential Answers */
+    .pv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .pv-item {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      gap: 0.75rem;
+    }
+
+    .pv-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      display: grid;
+      place-items: center;
+      transition: transform 0.22s var(--ease-spring);
+    }
+
+    .pv-item:hover .pv-badge {
+      transform: translateY(-4px) rotate(-3deg);
+    }
+
     .install-band {
-      background-color: var(--bg);
-      border-top: 1px solid var(--hair);
-      padding: clamp(3.5rem, 6vw, 5rem) 0;
+      background-color: var(--blue);
+      padding: clamp(3rem, 5vw, 4.5rem) 0;
     }
 
     .install-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 1.75rem;
+      gap: 1.5rem;
       align-items: start;
     }
 
     .install-panel {
-      background-color: var(--card);
-      border: 1px solid var(--hair);
-      border-radius: 16px;
-      padding: 1.35rem;
+      background-color: var(--white);
+      color: var(--ink-card);
+      border-radius: 24px;
+      padding: 1.5rem;
       display: grid;
       gap: 1rem;
+      box-shadow: 0 22px 48px rgba(0, 0, 80, 0.35);
     }
 
     .code-box {
-      background-color: #050507;
-      border: 1px solid var(--hair);
-      border-radius: 10px;
-      padding: 0.9rem;
+      background-color: #0b0d17;
+      color: var(--white);
+      border-radius: 14px;
+      padding: 1rem;
       display: grid;
       gap: 0.65rem;
     }
 
     .code-box pre {
       font-size: 12.5px;
-      color: var(--ink-1);
       white-space: pre-wrap;
       word-break: break-word;
     }
 
     .sha-code {
       font-size: 11.5px;
-      color: var(--ink-2);
+      color: var(--ink-card-sub);
       word-break: break-all;
     }
-
-    .sha-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    .sha-links a { text-decoration: underline; text-underline-offset: 4px; }
 
     .faq-stack {
       display: grid;
@@ -1647,59 +2078,100 @@
     }
 
     .faq-item {
-      background-color: var(--card);
-      border: 1px solid var(--hair);
-      border-radius: 14px;
-      padding: 0.1rem 1.1rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 18px;
+      padding: 0.15rem 1.2rem;
     }
 
     .faq-item summary {
       list-style: none;
       cursor: pointer;
-      min-height: 48px;
+      min-height: 50px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 600;
+      color: var(--white);
     }
 
     .faq-item summary::-webkit-details-marker { display: none; }
 
     .faq-answer {
-      padding-bottom: 0.9rem;
+      padding-bottom: 1rem;
       font-size: 14px;
-      color: var(--ink-2);
+      color: var(--ink-sub-blue);
     }
 
+    /* Closing High-Voltage CTA */
+    .closing-band {
+      background:
+        radial-gradient(65% 60% at 50% 45%, rgba(255, 255, 255, 0.24) 0%, transparent 72%),
+        var(--blue);
+      padding: clamp(4.5rem, 8vw, 6.5rem) 0;
+      text-align: center;
+    }
+
+    .closing-title {
+      font-family: var(--f-display);
+      font-size: clamp(2.5rem, 5.5vw, 4.75rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .closing-sub {
+      margin-top: 0.75rem;
+      font-size: 18px;
+      color: var(--ink-sub-blue);
+    }
+
+    /* Ultramarine Footer with Giant Subtle Wordmark like getjarvis.eu */
     .site-footer {
-      background-color: var(--bg-elev);
-      border-top: 1px solid var(--hair);
-      padding: 1.65rem 0;
+      background-color: var(--blue-deep);
+      padding: 3.5rem 0 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
     }
 
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+    .ft-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .ft-col h4 {
       font-size: 13px;
-      color: var(--ink-2);
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 0.75rem;
     }
 
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.25rem;
+    .ft-col ul {
+      list-style: none;
+      display: grid;
+      gap: 0.5rem;
+      font-size: 14px;
     }
 
-    .footer-links a:hover,
-    .footer-owner:hover {
-      color: var(--ink-1);
+    .ft-col a:hover {
       text-decoration: underline;
       text-underline-offset: 4px;
+    }
+
+    .ft-watermark {
+      margin-top: 2.5rem;
+      font-family: var(--f-display);
+      font-size: clamp(3.5rem, 13vw, 11.5rem);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 0.85;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.12);
+      user-select: none;
+      pointer-events: none;
     }
 
     dialog.lightbox {
@@ -1707,15 +2179,15 @@
       width: min(92vw, 760px);
       max-height: 92dvh;
       overflow-y: auto;
-      background-color: var(--card);
-      color: var(--ink-1);
-      border: 1px solid var(--hair-strong);
-      border-radius: 16px;
+      background-color: #0b0d17;
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 20px;
       padding: 1rem 1.25rem;
     }
 
     dialog.lightbox::backdrop {
-      background-color: rgba(4, 4, 6, 0.86);
+      background-color: rgba(0, 0, 35, 0.82);
     }
 
     .lb-head {
@@ -1729,7 +2201,7 @@
       width: min(100%, 720px);
       aspect-ratio: 76 / 53;
       margin-inline: auto;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       background-color: #07080a;
     }
@@ -1751,47 +2223,48 @@
     }
 
     @media (max-width: 960px) {
-      .nav-pill {
+      .nav-shell {
         grid-template-columns: auto auto;
         justify-content: space-between;
-        padding: 0 1.25rem;
-      }
-
-      .site-header.is-scrolled .nav-pill {
-        padding: 0 10px 0 14px;
       }
 
       .nav-links { display: none; }
       .menu-toggle { display: inline-flex; }
 
-      .keys-grid,
+      .oc-grid,
+      .mf-row,
+      .fw-split,
+      .cmp-grid,
       .inspector-grid,
+      .pv-grid,
       .install-grid {
         grid-template-columns: minmax(0, 1fr);
       }
 
-      .idle-grid {
+      .mf-row.is-flipped .mf-copy {
+        order: 0;
+      }
+
+      .ft-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 600px) {
-      .nav-cta-desktop, .brand-ver { display: none; }
-      .hero-ctas { width: 100%; }
-      .btn-white--lg, .btn-outline { width: 100%; }
-      .sim-controls-bar { justify-content: center; }
-      .sim-desktop { padding: 10px 10px 0; height: 340px; }
+      .nav-cta-desktop { display: none; }
+      .btn-lime, .btn-blue { width: 100%; min-height: 54px; font-size: 16px; }
+      .dither-strip.is-hero-top { height: 158px; }
+      .hero-core { margin-top: -86px; }
+      .ha-screen { height: 325px; border-width: 4px; border-radius: 22px 22px 0 0; padding: 10px 10px 0; }
       .nt-island { border-radius: 20px; }
-      .nt-card-body { padding: 11px 12px 4px; }
-      .nt-music-footer { gap: 4px; }
-      .nt-range { width: 38px; }
-      .nt-vol-row { gap: 2px; }
       .nt-lyrics-col { display: none; }
+      .nt-card-body { padding: 11px 12px 4px; }
+      .nt-range { width: 38px; }
       .nt-prayer-grid, .nt-water-grid { grid-template-columns: 1fr; }
       .nt-ctrl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .key-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .keycap--dim { display: none; }
-      .idle-grid { grid-template-columns: 1fr; }
+      .ucs-stage { height: 296px; }
+      .ucs-card { width: 266px; margin-left: -133px; }
+      .ft-grid { grid-template-columns: 1fr; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1808,18 +2281,17 @@
   <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
 
   <header class="site-header" id="siteHeader">
-    <div class="nav-pill">
+    <div class="nav-shell">
       <a class="brand" href="#try" aria-label="Notchtiva home">
-        <img class="brand-icon" src="./assets/notchtiva-logo.png" alt="" width="24" height="24" />
+        <img class="brand-icon" src="./assets/notchtiva-logo.png" alt="" width="26" height="26" />
         <span class="brand-name">Notchtiva</span>
-        <span class="brand-ver">v0.5.2</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#try" data-i18n="nav_try">Try Live</a>
-        <a href="#shortcuts" data-i18n="nav_keys">Hotkeys</a>
-        <a href="#idle" data-i18n="nav_idle">Idle Presets</a>
-        <a href="#views" data-i18n="nav_views">Views</a>
+        <a href="#try" data-i18n="nav_try">Live Notch</a>
+        <a href="#cases" data-i18n="nav_cases">Use Cases</a>
+        <a href="#highlights" data-i18n="nav_modules">Modules</a>
+        <a href="#views" data-i18n="nav_views">17 Views</a>
         <a href="./docs.html" data-i18n="nav_docs">Docs</a>
         <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
       </nav>
@@ -1829,7 +2301,10 @@
           <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
         </div>
-        <a class="btn-white nav-cta-desktop" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Download</a>
+        <a class="btn-nav-blue nav-cta-desktop" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z"/></svg>
+          <span data-i18n="nav_dl">Get for Windows</span>
+        </a>
         <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16" />
@@ -1840,44 +2315,60 @@
   </header>
 
   <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
-    <a href="#try" data-i18n="nav_try">Try Live</a>
-    <a href="#shortcuts" data-i18n="nav_keys">Hotkeys</a>
-    <a href="#idle" data-i18n="nav_idle">Idle Presets</a>
-    <a href="#views" data-i18n="nav_views">Views</a>
+    <a href="#try" data-i18n="nav_try">Live Notch</a>
+    <a href="#cases" data-i18n="nav_cases">Use Cases</a>
+    <a href="#highlights" data-i18n="nav_modules">Modules</a>
+    <a href="#views" data-i18n="nav_views">17 Views</a>
     <a href="./docs.html" data-i18n="nav_docs">Docs</a>
     <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
-    <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Download</a>
+    <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="nav_dl">Get for Windows</a>
   </nav>
 
   <main>
-    <section class="hero" id="try">
-      <div class="container hero-inner">
-        <h1 class="hero-title hero-anim-1">
-          <span class="hero-title-main" data-i18n="h1_a">A quiet top bar.</span>
-          <span class="hero-title-muted" data-i18n="h1_b">Built for Windows &amp; Linux.</span>
-        </h1>
+    <!-- BAND 1: Acid-Lime Pixel Edge -> Electric Blue Hero + Interactive Monitor Notch -->
+    <section class="hero-band" id="try">
+      <div class="dither-strip is-hero-top" aria-hidden="true"></div>
 
-        <p class="hero-sub hero-anim-2" data-i18n="hero_sub">Music, Live FX calculator, solar prayer arc, water log, and Keep Awake in ~15.8 MB RAM.</p>
-
-        <div class="hero-ctas hero-anim-3">
-          <a class="btn-white btn-white--lg" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z" />
-            </svg>
-            <span data-i18n="cta_win">Download (.exe · 2.02 MiB)</span>
-          </a>
-          <a class="btn-outline" href="#views" data-i18n="cta_views">See All 17 Screens</a>
+      <div class="container hero-core">
+        <div class="hero-mascot-wrap hero-anim-1" id="heroMascotWrap">
+          <span class="hero-status-chip" id="heroChipBadge">v0.5.2 · ~15.8 MB RAM</span>
+          <div class="hero-mascot-halo">
+            <div class="hero-eyes-pill" aria-hidden="true">
+              <span class="h-eye hero-eye"></span>
+              <span class="h-eye hero-eye"></span>
+            </div>
+          </div>
         </div>
 
-        <div class="sim-stage-wrap hero-anim-4" id="simStageWrap">
-          <div class="sim-controls-bar">
-            <div class="sim-pill-group" role="group" aria-label="Shape and collapse state">
+        <h1 class="hero-h1 hero-anim-2" data-i18n="h1_main">The dynamic island for your Windows &amp; Linux PC</h1>
+
+        <div class="hero-pill-line hero-anim-3">
+          <span data-i18n="sub_prefix">Built for your</span>
+          <span class="tok-pill"><span class="tok-ico" style="background:#f35d7a;">&#9835;</span><span id="tokWord1">music</span></span>,
+          <span class="tok-pill"><span class="tok-ico" style="background:#0000ff;">=</span><span id="tokWord2">FX math</span></span>
+          <span data-i18n="sub_and">and</span>
+          <span class="tok-pill"><span class="tok-ico" style="background:#183c00;">&#9790;</span><span id="tokWord3">daily focus</span></span>.
+        </div>
+
+        <div class="hero-cta-wrap hero-anim-4">
+          <a class="btn-lime" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z"/></svg>
+            <span data-i18n="hero_cta">Download for Windows</span>
+          </a>
+          <p class="hero-micro">
+            <span data-i18n="micro_a">Free Source-Available</span> · <a href="#install" data-i18n="micro_win">Windows (.exe · 2.02 MiB)</a> &amp; <a href="#install" data-i18n="micro_lin">Linux AppImage</a> · <a href="#views" data-i18n="micro_views">17 Screens</a>
+          </p>
+        </div>
+
+        <!-- Fading Black Monitor Bezel with Live Playable Notchtiva Island -->
+        <div class="bezel-wrap hero-anim-4">
+          <div class="bezel-toolbar">
+            <div class="bezel-switch-group" role="group" aria-label="Notchtiva posture">
               <button type="button" class="sim-ctrl-btn" id="stateExpanded" aria-pressed="true" data-i18n="st_open">Expanded</button>
               <button type="button" class="sim-ctrl-btn" id="stateClockPill" aria-pressed="false" data-i18n="st_clock">Clock Pill</button>
               <button type="button" class="sim-ctrl-btn" id="idleEyes" aria-pressed="false" data-i18n="st_eyes">Cursor Eyes</button>
             </div>
-
-            <div class="sim-pill-group" role="group" aria-label="Geometry and glass">
+            <div class="bezel-switch-group" role="group" aria-label="Notchtiva shape and shader">
               <button type="button" class="sim-ctrl-btn" id="shapeCapsule" aria-pressed="true">Capsule</button>
               <button type="button" class="sim-ctrl-btn" id="shapeNotch" aria-pressed="false">Top Notch</button>
               <button type="button" class="sim-ctrl-btn" id="themeObsidian" aria-pressed="true">Obsidian</button>
@@ -1885,22 +2376,18 @@
             </div>
           </div>
 
-          <div class="sim-desktop" id="simDesktop" aria-label="Interactive Notchtiva preview">
-            <div class="sim-desktop-glare" aria-hidden="true"></div>
-            <svg class="sim-desktop-dune" viewBox="0 0 840 176" preserveAspectRatio="none" aria-hidden="true">
+          <div class="ha-screen" id="simDesktop" aria-label="Live interactive Notchtiva desktop preview">
+            <svg class="sim-desktop-dune" viewBox="0 0 940 165" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="duneGradA" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#3c5476" stop-opacity="0.72" />
-                  <stop offset="55%" stop-color="#192538" stop-opacity="0.92" />
-                  <stop offset="100%" stop-color="#0b1019" stop-opacity="1" />
+                  <stop offset="0%" stop-color="#354e72" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#091020" stop-opacity="0.96" />
                 </linearGradient>
               </defs>
-              <path d="M0 132 Q 210 38 430 112 T 840 88 L 840 176 L 0 176 Z" fill="url(#duneGradA)" />
-              <path d="M160 176 Q 420 66 740 176 Z" fill="rgba(8, 12, 20, 0.78)" />
+              <path d="M0 124 Q 240 34 480 105 T 940 80 L 940 165 L 0 165 Z" fill="url(#duneGradA)" />
             </svg>
 
             <div class="nt-island is-music-grad" id="ntIsland">
-              <!-- Collapsed Pill View matching notchtiva-idle-clock.png & Eyes -->
               <button type="button" class="nt-pill-trigger" id="ntPillTrigger" hidden aria-label="Expand Notchtiva island">
                 <span class="sensor-clock-txt" id="pillClockTxt">21:30</span>
                 <span class="sensor-cam-ring" id="pillSensorCam" aria-hidden="true">
@@ -1912,14 +2399,13 @@
                 </div>
               </button>
 
-              <!-- Expanded Card Body -->
               <div class="nt-card-body" id="ntCardBody">
-                <!-- 1. MUSIC PANEL (1:1 layout with cover SVG, pink badge, wavy scrubber & footer) -->
-                <div id="panelMusic" class="nt-music-split panel-pop">
+                <!-- 1. MUSIC PANEL -->
+                <div id="panelMusic" class="nt-music-split">
                   <div class="nt-music-main">
                     <div class="nt-music-top">
                       <div class="nt-cover-wrap">
-                        <svg class="nt-cover-svg" id="musicCoverSvg" viewBox="0 0 54 54" aria-hidden="true">
+                        <svg class="nt-cover-svg" viewBox="0 0 54 54" aria-hidden="true">
                           <defs>
                             <linearGradient id="coverSky" x1="0" y1="0" x2="1" y2="1">
                               <stop offset="0%" stop-color="#2c3e55" />
@@ -1972,33 +2458,30 @@
                         </button>
                       </div>
                       <div class="nt-vol-row">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="opacity: 0.78;" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
                         <input type="range" class="nt-range" id="musicVolSlider" min="0" max="100" value="76" aria-label="Volume" />
                         <button type="button" class="nt-tbtn" id="splitLyricsBtn" aria-label="Toggle split synced lyrics" aria-pressed="false" title="Synced Lyrics">
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
                         </button>
-                        <button type="button" class="nt-tbtn is-active-mini" id="albumTintBtn" aria-label="Toggle album mesh tint" aria-pressed="true" title="Album Tint">
+                        <button type="button" class="nt-tbtn is-active-mini" id="albumTintBtn" aria-label="Toggle album tint" aria-pressed="true" title="Album Tint">
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><circle cx="14" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="14" r="1.5" fill="currentColor"/></svg>
                         </button>
                       </div>
                       <span class="nt-time" id="musicRemaining">-3:30</span>
                     </div>
                   </div>
-
                   <div class="nt-lyrics-col" id="splitLyricsCol" hidden></div>
                 </div>
 
-                <!-- 2. CALC & FX / QUICK NOTE / WEB POPUPS -->
-                <div id="panelWeb" class="panel-pop" hidden>
+                <!-- 2. CALC & FX / NOTE / WEB POPUPS -->
+                <div id="panelWeb" hidden>
                   <div class="nt-subrow">
-                    <div class="nt-pill-tabs" role="tablist" aria-label="Toolbox mode">
+                    <div class="nt-pill-tabs" role="tablist" aria-label="Toolbox tabs">
                       <button type="button" class="nt-subtab" data-websub="calc" aria-selected="true">Calc &amp; FX</button>
                       <button type="button" class="nt-subtab" data-websub="notes" aria-selected="false">Quick Note</button>
                       <button type="button" class="nt-subtab" data-websub="popups" aria-selected="false">Web Popups</button>
                     </div>
                     <span class="nt-white-chip">Live FX</span>
                   </div>
-
                   <div id="subCalc">
                     <div class="nt-input-bar">
                       <span class="mono" style="font-size: 12px; opacity: 0.7;">=</span>
@@ -2013,12 +2496,10 @@
                       <button type="button" class="nt-dark-chip" data-cexpr="24 px to rem">px &gt; rem</button>
                     </div>
                   </div>
-
                   <div id="subNotes" hidden>
                     <label for="quickNoteArea" class="sr-only">Quick Note</label>
-                    <textarea id="quickNoteArea" class="nt-note-area" placeholder="Jot down notes, links, or IDs here..."></textarea>
+                    <textarea id="quickNoteArea" class="nt-note-area" placeholder="Jot down notes, links, or IDs..."></textarea>
                   </div>
-
                   <div id="subPopups" hidden>
                     <div class="nt-site-grid">
                       <button type="button" class="nt-site-btn" data-popup="YouTube">YouTube</button>
@@ -2028,21 +2509,20 @@
                       <button type="button" class="nt-site-btn" data-popup="Figma">Figma</button>
                       <button type="button" class="nt-site-btn" data-popup="Notion">Notion</button>
                     </div>
-                    <div id="popupPreviewHint" class="mono" style="margin-top: 7px; font-size: 10.5px; color: var(--ink-2);">Select any pinned app to open borderless popup</div>
+                    <div id="popupPreviewHint" class="mono" style="margin-top: 7px; font-size: 10.5px; color: rgba(255,255,255,0.72);">Click any pinned site to open popup</div>
                   </div>
                 </div>
 
-                <!-- 3. WIDGETS: TODAY / PRAYER / WATER -->
-                <div id="panelWidgets" class="panel-pop" hidden>
+                <!-- 3. TODAY / PRAYER / WATER -->
+                <div id="panelWidgets" hidden>
                   <div class="nt-subrow">
                     <div class="nt-pill-tabs" role="tablist" aria-label="Widgets tabs">
                       <button type="button" class="nt-subtab" data-wsub="focus" aria-selected="true">Today &amp; Focus</button>
                       <button type="button" class="nt-subtab" data-wsub="prayer" aria-selected="false" id="prayerTabLabel">Prayer · Subuh</button>
                       <button type="button" class="nt-subtab" data-wsub="water" aria-selected="false" id="waterTabLabel">Water · 0%</button>
                     </div>
-                    <span class="mono" style="font-size: 10.5px; color: var(--ink-2);">Thu, 10 Dec</span>
+                    <span class="mono" style="font-size: 10.5px; color: rgba(255,255,255,0.72);">Dec 2026</span>
                   </div>
-
                   <div class="nt-widget-box" id="wSubFocus">
                     <div class="nt-focus-row">
                       <div>
@@ -2060,13 +2540,10 @@
                         <button type="button" class="nt-dark-chip" id="pomoResetBtn">Reset</button>
                       </div>
                     </div>
-                    <div class="mono" style="margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 10.5px; color: var(--ink-2); display: flex; justify-content: space-between;">
-                      <span>CPU 5%</span>
-                      <span>RAM 11.6 / 15G</span>
-                      <span>100%</span>
+                    <div class="mono" style="margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 10.5px; color: rgba(255,255,255,0.72); display: flex; justify-content: space-between;">
+                      <span>CPU 5%</span><span>RAM 11.6 / 15G</span><span>100%</span>
                     </div>
                   </div>
-
                   <div class="nt-widget-box nt-prayer-grid" id="wSubPrayer" hidden>
                     <div>
                       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 5px;">
@@ -2086,46 +2563,29 @@
                     <svg viewBox="0 0 140 60" aria-hidden="true">
                       <line x1="6" y1="48" x2="134" y2="48" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
                       <path d="M 10 48 Q 70 4 130 48" fill="none" stroke="url(#arcGrad)" stroke-width="2" />
-                      <defs>
-                        <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" stop-color="#4b8cf5" />
-                          <stop offset="65%" stop-color="#8a6cf6" />
-                          <stop offset="100%" stop-color="#f2c26b" />
-                        </linearGradient>
-                      </defs>
+                      <defs><linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#4b8cf5"/><stop offset="65%" stop-color="#8a6cf6"/><stop offset="100%" stop-color="#f2c26b"/></linearGradient></defs>
                       <circle cx="32" cy="29" r="4.5" fill="#f2c26b" />
                       <text x="70" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="rgba(255,255,255,0.65)">Subuh Dzuhur Ashar Maghrib Isya</text>
                     </svg>
                   </div>
-
                   <div class="nt-widget-box nt-water-grid" id="wSubWater" hidden>
                     <div>
-                      <div style="font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums;">
-                        <span id="waterAmt">0.00</span> <span style="font-size: 11.5px; color: var(--ink-2);">/ 1.5 L</span>
-                      </div>
-                      <div class="mono" style="font-size: 10.5px; color: var(--ink-2); margin-bottom: 7px;" id="waterLeftTxt">Today · 0% · 1500 ml left</div>
+                      <div style="font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums;"><span id="waterAmt">0.00</span> <span style="font-size: 11.5px; color: rgba(255,255,255,0.72);">/ 1.5 L</span></div>
+                      <div class="mono" style="font-size: 10.5px; color: rgba(255,255,255,0.72); margin-bottom: 7px;" id="waterLeftTxt">Today · 0% · 1500 ml left</div>
                       <div style="display: flex; gap: 6px;">
                         <button type="button" class="nt-white-chip" id="waterAddBtn">+250 ml Drink</button>
                         <button type="button" class="nt-dark-chip" id="waterUndoBtn">Undo</button>
                       </div>
                     </div>
                     <div class="nt-water-bars" id="waterBars" aria-hidden="true">
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
-                      <div class="nt-wcol"><span></span></div>
+                      <div class="nt-wcol"><span></span></div><div class="nt-wcol"><span></span></div><div class="nt-wcol"><span></span></div><div class="nt-wcol"><span></span></div><div class="nt-wcol"><span></span></div>
+                      <div class="nt-wcol"><span></span></div><div class="nt-wcol"><span></span></div><div class="nt-wcol"><span></span></div><div class="nt-wcol"><span></span></div><div class="nt-wcol"><span></span></div>
                     </div>
                   </div>
                 </div>
 
-                <!-- 4. CLIPBOARD VAULT (1:1 matching notchtiva-clipboard.png) -->
-                <div id="panelClip" class="panel-pop" hidden>
+                <!-- 4. CLIPBOARD VAULT -->
+                <div id="panelClip" hidden>
                   <div class="nt-subrow">
                     <div class="nt-pill-tabs">
                       <span class="nt-subtab" aria-selected="true">All</span>
@@ -2133,34 +2593,34 @@
                       <span class="nt-subtab" aria-selected="false">Links</span>
                       <span class="nt-subtab" aria-selected="false">Images</span>
                     </div>
-                    <button type="button" class="mono" id="clipClearBtn" style="font-size: 10.5px; color: var(--ink-2);">Clear</button>
+                    <button type="button" class="mono" id="clipClearBtn" style="font-size: 10.5px; color: rgba(255,255,255,0.75);">Clear</button>
                   </div>
                   <div style="display: grid; gap: 5px;" id="clipRows">
                     <div class="nt-clip-row">
                       <span>5fc325cd29ff...cf0b9fd</span>
-                      <button type="button" class="nt-dark-chip" data-clipcopy="5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd" style="height: 22px;">Pin</button>
+                      <button type="button" class="nt-dark-chip" data-clipcopy="5fc325cd29ff" style="height: 22px;">Pin</button>
                     </div>
                     <div class="nt-clip-row">
                       <span>https://github.com/JosuaZxz/Notchtiva</span>
-                      <button type="button" class="nt-dark-chip" data-clipcopy="https://github.com/JosuaZxz/Notchtiva" style="height: 22px;">Pin</button>
+                      <button type="button" class="nt-dark-chip" data-clipcopy="repo" style="height: 22px;">Pin</button>
                     </div>
                   </div>
                 </div>
 
-                <!-- 5. QUICK CONTROLS (1:1 matching notchtiva-controls.png) -->
-                <div id="panelControls" class="panel-pop" hidden>
+                <!-- 5. QUICK CONTROLS -->
+                <div id="panelControls" hidden>
                   <div class="nt-subrow">
                     <span style="font-size: 12px; font-weight: 600;">Quick Controls</span>
-                    <span class="mono" id="ctrlStateBadge" style="font-size: 10.5px; color: var(--ink-2);">Win32 / DWM</span>
+                    <span class="mono" id="ctrlStateBadge" style="font-size: 10.5px; color: rgba(255,255,255,0.78);">Win32 / DWM</span>
                   </div>
                   <div style="display: grid; gap: 5px; font-size: 11px;">
                     <label style="display: flex; align-items: center; gap: 8px;">
-                      <span style="width: 42px; color: var(--ink-2);">Volume</span>
+                      <span style="width: 42px; color: rgba(255,255,255,0.75);">Volume</span>
                       <input type="range" id="ctrlVol" class="nt-range" style="flex: 1;" min="0" max="100" value="76" />
                       <span class="mono" id="ctrlVolVal" style="width: 32px; text-align: right;">76%</span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px;">
-                      <span style="width: 42px; color: var(--ink-2);">Bright</span>
+                      <span style="width: 42px; color: rgba(255,255,255,0.75);">Bright</span>
                       <input type="range" id="ctrlBright" class="nt-range" style="flex: 1;" min="40" max="100" value="100" />
                       <span class="mono" id="ctrlBrightVal" style="width: 32px; text-align: right;">100%</span>
                     </label>
@@ -2176,7 +2636,6 @@
                 </div>
               </div>
 
-              <!-- Signature 11-Dot Pagination Bar morphing into module icons -->
               <div class="nt-bottom-dock" id="ntDock">
                 <div class="nt-dots-bar" aria-hidden="true">
                   <span class="nt-dot active" data-dot="music"></span>
@@ -2184,15 +2643,10 @@
                   <span class="nt-dot" data-dot="widgets"></span>
                   <span class="nt-dot" data-dot="clip"></span>
                   <span class="nt-dot" data-dot="controls"></span>
-                  <span class="nt-dot"></span>
-                  <span class="nt-dot"></span>
-                  <span class="nt-dot"></span>
-                  <span class="nt-dot"></span>
-                  <span class="nt-dot"></span>
-                  <span class="nt-dot sep"></span>
-                  <span class="nt-dot"></span>
+                  <span class="nt-dot"></span><span class="nt-dot"></span><span class="nt-dot"></span><span class="nt-dot"></span><span class="nt-dot"></span>
+                  <span class="nt-dot sep"></span><span class="nt-dot"></span>
                 </div>
-                <div class="nt-icon-strip" role="tablist" aria-label="Notchtiva modules">
+                <div class="nt-icon-strip" role="tablist" aria-label="Notchtiva panels">
                   <button type="button" class="nt-tab-btn" role="tab" data-panel="music" aria-selected="true">Music</button>
                   <button type="button" class="nt-tab-btn" role="tab" data-panel="web" aria-selected="false">Calc &amp; FX</button>
                   <button type="button" class="nt-tab-btn" role="tab" data-panel="widgets" aria-selected="false">Today</button>
@@ -2203,120 +2657,206 @@
             </div>
           </div>
 
-          <div class="sim-module-bar" role="group" aria-label="Quick module switch">
-            <button type="button" class="sim-ctrl-btn" data-quickpanel="music" aria-pressed="true">Music</button>
-            <button type="button" class="sim-ctrl-btn" data-quickpanel="web" aria-pressed="false">Calc &amp; FX</button>
-            <button type="button" class="sim-ctrl-btn" data-quickpanel="widgets" aria-pressed="false">Today · Prayer · Water</button>
-            <button type="button" class="sim-ctrl-btn" data-quickpanel="clip" aria-pressed="false">Clipboard</button>
-            <button type="button" class="sim-ctrl-btn" data-quickpanel="controls" aria-pressed="false">Controls</button>
+          <div class="bezel-toolbar" style="margin-top: 0.75rem; margin-bottom: 0;">
+            <div class="bezel-switch-group" role="group" aria-label="Quick module switch">
+              <button type="button" class="sim-ctrl-btn" data-quickpanel="music" aria-pressed="true">Music</button>
+              <button type="button" class="sim-ctrl-btn" data-quickpanel="web" aria-pressed="false">Calc &amp; FX</button>
+              <button type="button" class="sim-ctrl-btn" data-quickpanel="widgets" aria-pressed="false">Today · Prayer · Water</button>
+              <button type="button" class="sim-ctrl-btn" data-quickpanel="clip" aria-pressed="false">Clipboard</button>
+              <button type="button" class="sim-ctrl-btn" data-quickpanel="controls" aria-pressed="false">Controls</button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- BAND 2: Shortcuts & Native Footprint -->
-    <section class="keys-band" id="shortcuts">
-      <div class="container keys-grid" data-glide>
-        <div>
-          <h2 class="sec-h2">
-            <span data-i18n="k_a">Always one</span>
-            <span class="h2-muted" data-i18n="k_b">hotkey away.</span>
-          </h2>
+    <div class="dither-strip is-inverted" aria-hidden="true"></div>
 
-          <div class="key-status-box">
-            <span class="key-status-combo" id="keyComboReadout">Ctrl + Alt + N</span>
-            <span class="key-status-desc" id="keyDescReadout" data-i18n="sc_n">Toggle island expansion without stealing focus</span>
-          </div>
-
-          <div class="footprint-row">
-            <span><strong>~15.8 MB</strong> <span data-i18n="fp_ram">idle RAM</span></span>
-            <span><strong>2.02 MiB</strong> <span data-i18n="fp_setup">Windows setup</span></span>
-            <span><strong>0</strong> <span data-i18n="fp_hooks">Explorer hooks</span></span>
-          </div>
-        </div>
-
-        <div class="key-matrix" role="group" aria-label="Global hotkeys preview">
-          <button type="button" class="keycap is-active" data-combo="Ctrl + Alt + N" data-sc="sc_n" aria-pressed="true">
-            <kbd>N</kbd><span>Toggle Island</span>
-          </button>
-          <button type="button" class="keycap" data-combo="Ctrl + Alt + M" data-sc="sc_m" aria-pressed="false">
-            <kbd>M</kbd><span>Mic Mute</span>
-          </button>
-          <button type="button" class="keycap" data-combo="Ctrl + Alt + P" data-sc="sc_p" aria-pressed="false">
-            <kbd>P</kbd><span>Play / Pause</span>
-          </button>
-          <button type="button" class="keycap" data-combo="Ctrl + Alt + H" data-sc="sc_h" aria-pressed="false">
-            <kbd>H</kbd><span>Hide Pill</span>
-          </button>
-          <div class="keycap keycap--dim" aria-hidden="true"><kbd>Calc</kbd><span>Live FX</span></div>
-          <div class="keycap keycap--dim" aria-hidden="true"><kbd>Prayer</kbd><span>Solar Arc</span></div>
-          <div class="keycap keycap--dim" aria-hidden="true"><kbd>Shelf</kbd><span>Drag Drop</span></div>
-          <div class="keycap keycap--dim" aria-hidden="true"><kbd>Awake</kbd><span>Win32 Lock</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BAND 3: Resting Idle Modes & Native Architecture (Clean & scannable) -->
-    <section class="idle-band" id="idle">
+    <!-- BAND 2: Acid-Lime 3D Perspective Use-Case Carousel + Dual OS CTAs -->
+    <section class="lime-carousel-band" id="cases">
       <div class="container" data-glide>
-        <h2 class="sec-h2">
-          <span data-i18n="idle_a">Four quiet shapes</span>
-          <span class="h2-muted" data-i18n="idle_b">at rest.</span>
-        </h2>
+        <div class="ucs-ask-bar">
+          <span class="ucs-ask-tag">Ctrl+Alt+N</span>
+          <span id="ucsAskText">100 usd to idr -> Rp 1,585,000</span>
+        </div>
 
-        <div class="idle-grid">
-          <article class="idle-card">
-            <div class="idle-mini-screen">
-              <div style="width: 116px; height: 26px; border-radius: 999px; background: #020203; border: 1px solid rgba(255,255,255,0.14); padding: 0 9px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 600;">
-                <span>21:30</span>
-                <span class="sensor-cam-ring" style="width: 12px; height: 12px;"><span class="sensor-cam-lens"></span></span>
-              </div>
+        <div class="ucs-stage" id="ucsStage" role="region" aria-label="Interactive Notchtiva scenarios"></div>
+
+        <div class="ucs-nav-row">
+          <button type="button" class="ucs-arrow-btn" id="ucsPrev">Prev</button>
+          <span class="mono" style="font-size: 13px; font-weight: 700;" id="ucsCounter">1 / 6</span>
+          <button type="button" class="ucs-arrow-btn" id="ucsNext">Next</button>
+        </div>
+
+        <div class="dual-cta-row">
+          <a class="btn-blue" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z"/></svg>
+            <span data-i18n="cta_win_dl">Download for Windows (.exe)</span>
+          </a>
+          <a class="btn-blue" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.AppImage">
+            <span data-i18n="cta_lin_dl">Download for Linux (AppImage)</span>
+          </a>
+        </div>
+
+        <p class="verified-strip" data-i18n="ver_strip">v0.5.2 · Source-Available · ~15.8 MB Idle RAM · Zero Telemetry</p>
+      </div>
+    </section>
+
+    <div class="dither-strip" aria-hidden="true"></div>
+
+    <!-- BAND 3: Ultramarine 3-Column Glass Cards -->
+    <section class="glass-cards-band" id="why">
+      <div class="container" data-glide>
+        <div class="sec-head-center">
+          <h2 class="sec-h2" data-i18n="why_h">Built to stay out of your way.</h2>
+          <p class="sec-sub" data-i18n="why_sub">One edge anchored to the top bezel. Always accessible without breaking focus.</p>
+        </div>
+
+        <div class="oc-grid">
+          <article class="oc-card">
+            <div class="oc-ico" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="4"/><rect x="8" y="4" width="8" height="3" rx="1.5" fill="currentColor"/></svg>
             </div>
-            <h3 data-i18n="id1_t">Clock Sensor</h3>
-            <p data-i18n="id1_p">Compact obsidian clock and camera lens pill aligned to top monitor edge.</p>
+            <h3 data-i18n="w1_t">Zero focus stealing</h3>
+            <p data-i18n="w1_p">Uses Win32 WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE. Click outside and input passes right through.</p>
           </article>
 
-          <article class="idle-card">
-            <div class="idle-mini-screen">
-              <div style="width: 124px; height: 26px; border-radius: 999px; background: #020203; border: 1px solid rgba(255,255,255,0.14); padding: 0 9px; display: flex; align-items: center; justify-content: space-between; font-size: 10px;">
-                <span style="width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(135deg,#d60e37,#1e4fa6);"></span>
-                <span>Notchtiva</span>
-              </div>
+          <article class="oc-card">
+            <div class="oc-ico" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
             </div>
-            <h3 data-i18n="id2_t">Media Capsule</h3>
-            <p data-i18n="id2_p">Shows playing artwork and title beside system icons without taking focus.</p>
+            <h3 data-i18n="w2_t">Real daily tools</h3>
+            <p data-i18n="w2_p">Synced LRCLIB lyrics, Live FX currency conversion, prayer schedule, water log, clipboard, and shelf.</p>
           </article>
 
-          <article class="idle-card">
-            <div class="idle-mini-screen">
-              <div style="width: 112px; height: 26px; border-radius: 999px; background: #020203; border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; gap: 11px;">
-                <span style="width: 6px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #7ab8ff;"></span>
-                <span style="width: 6px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #7ab8ff;"></span>
-              </div>
+          <article class="oc-card">
+            <div class="oc-ico" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4"/></svg>
             </div>
-            <h3 data-i18n="id3_t">Cursor Eyes</h3>
-            <p data-i18n="id3_p">Minimal glowing eyes preset that glances toward pointer movement.</p>
-          </article>
-
-          <article class="idle-card">
-            <div class="idle-mini-screen" style="padding-top: 0;">
-              <div style="width: 104px; height: 10px; border-radius: 0 0 8px 8px; background: #020203; border: 1px solid rgba(255,255,255,0.14); border-top: 0;"></div>
-            </div>
-            <h3 data-i18n="id4_t">Minimal Bar</h3>
-            <p data-i18n="id4_p">Tucks flush against the bezel until hovered or triggered via Ctrl+Alt+N.</p>
+            <h3 data-i18n="w3_t">~15.8 MB quiet footprint</h3>
+            <p data-i18n="w3_p">Bounded album cover cache in v0.5.2 keeps background memory flat with a 22.5 us passive tick.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- BAND 4: Clean Focused 17-View Stage (Zero redundant thumbnail grid!) -->
+    <!-- BAND 4: Alternating Editorial Speech Cards + Angled Acid-Lime Pills -->
+    <section class="features-band" id="highlights">
+      <div class="container" data-glide>
+        <div class="sec-head-center">
+          <h2 class="sec-h2" data-i18n="hl_h">One top edge. Every daily answer.</h2>
+          <p class="sec-sub" data-i18n="hl_sub">Open a module in place instead of hunting across browser tabs and taskbar windows.</p>
+        </div>
+
+        <div class="mf-stack">
+          <article class="mf-row">
+            <div class="mf-copy">
+              <span class="mf-tag">Live FX</span>
+              <h3 data-i18n="m1_t">Instant math, currency &amp; timezone flips</h3>
+              <p data-i18n="m1_p">Type 250k + 11%, 100 usd to idr, or 14:00 utc to wib directly inside the island. Press Enter to copy cleanly.</p>
+            </div>
+            <div class="speech-bubble">
+              <span class="speech-pill">Auto-copied</span>
+              <div class="sb-title">100 usd to idr = Rp 1,585,000</div>
+              <p class="sb-sub">12 currencies via open.er-api.com (cached 6h), unit scaling (px/rem, km/mi, C/F), plus 12 Web Popups &amp; Quick Note.</p>
+              <div class="sb-chips">
+                <span class="sb-chip">+11% PPN</span>
+                <span class="sb-chip">USD &gt; IDR</span>
+                <span class="sb-chip">UTC &gt; WIB</span>
+                <span class="sb-chip">px &gt; rem</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="mf-row is-flipped">
+            <div class="mf-copy">
+              <span class="mf-tag">Win32 Native</span>
+              <h3 data-i18n="m2_t">Keep Awake &amp; hardware call guard</h3>
+              <p data-i18n="m2_p">Lock screen wakefulness via SetThreadExecutionState during deploys, or mute your mic with Ctrl+Alt+M.</p>
+            </div>
+            <div class="speech-bubble">
+              <span class="speech-pill">No Registry Hacks</span>
+              <div class="sb-title">ES_DISPLAY_REQUIRED: Active</div>
+              <p class="sb-sub">Controls WASAPI volume, hardware mic mute, Wi-Fi, Bluetooth, Night Light, and live CPU/RAM game strip cleanly.</p>
+              <div class="sb-chips">
+                <span class="sb-chip">Ctrl+Alt+M</span>
+                <span class="sb-chip">Ctrl+Alt+P</span>
+                <span class="sb-chip">Ctrl+Alt+H</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="mf-row">
+            <div class="mf-copy">
+              <span class="mf-tag">Same Wi-Fi</span>
+              <h3 data-i18n="m3_t">File Shelf, Phone Deck &amp; Local AI</h3>
+              <p data-i18n="m3_p">Park dragged files temporarily on the notch, pair your phone over local Wi-Fi QR, and monitor local coding agent runs.</p>
+            </div>
+            <div class="speech-bubble">
+              <span class="speech-pill">Zero Cloud</span>
+              <div class="sb-title">Claude Code · Codex CLI · Gemini CLI</div>
+              <p class="sb-sub">Detects active CLI sessions, stages local drag-and-drop paths, and connects mobile uploads strictly on your LAN.</p>
+              <div class="sb-chips">
+                <span class="sb-chip">OpenCode</span>
+                <span class="sb-chip">Aider</span>
+                <span class="sb-chip">Hermes</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="dither-strip is-inverted" aria-hidden="true"></div>
+
+    <!-- BAND 5: Compact Lime Action Bar -->
+    <section class="mid-lime-cta">
+      <div class="container mid-cta-flex">
+        <h2 data-i18n="mid_cta_h">Built in Rust. Ready in seconds.</h2>
+        <a class="btn-blue" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="cta_win_dl">Download for Windows (.exe)</a>
+      </div>
+    </section>
+
+    <div class="dither-strip" aria-hidden="true"></div>
+
+    <!-- BAND 6: Above Every Window + Speed Stack Comparison -->
+    <section class="fw-band" id="compare">
+      <div class="container" data-glide>
+        <div class="fw-split">
+          <h2 class="sec-h2" data-i18n="fw_h">At the top edge of every window.</h2>
+          <p class="sec-sub" style="margin-top: 0;" data-i18n="fw_p">Always anchored above fullscreen games, IDE windows, and browsers. Collapse into a thin bar, clock sensor, or blinking cursor eyes when resting.</p>
+        </div>
+
+        <div class="cmp-grid">
+          <div class="cmp-card">
+            <h3 data-i18n="cmp_old_t">Switching apps one by one</h3>
+            <div class="cmp-old-stack">
+              <div class="cmp-grey-pill" data-i18n="cmp_o1">Alt+Tab to music player</div>
+              <div class="cmp-grey-pill" data-i18n="cmp_o2">Open browser tab for USD to IDR</div>
+              <div class="cmp-grey-pill" data-i18n="cmp_o3">Search taskbar for Windows Settings</div>
+              <div class="cmp-grey-pill" data-i18n="cmp_o4">Open timer or folder window again</div>
+            </div>
+          </div>
+
+          <div class="cmp-card">
+            <h3 data-i18n="cmp_new_t">With Notchtiva at the top edge</h3>
+            <div class="cmp-lime-hero">
+              <strong>Ctrl + Alt + N</strong>
+              <span data-i18n="cmp_n_sub">Music, FX math, timers, clipboard &amp; hardware toggles in one glance</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 7: Focused 17 Real App Captures (Single stage + 17 dot rail, zero redundant thumb grid) -->
     <section class="views-band" id="views">
       <div class="container" data-glide>
-        <div class="sec-head">
-          <h2 class="sec-h2">
-            <span data-i18n="v_a">Seventeen real views.</span>
-            <span class="h2-muted" data-i18n="v_b">Zero mockup crops.</span>
-          </h2>
+        <div class="views-head">
+          <div>
+            <h2 class="sec-h2" data-i18n="v_h">Seventeen real views.</h2>
+            <p class="sec-sub" data-i18n="v_sub">Uncropped 760x530 screenshots captured directly from build v0.5.2.</p>
+          </div>
 
           <div class="filter-bar" role="group" aria-label="Screenshot category filters">
             <button type="button" class="filter-btn" data-cat="all" aria-pressed="true" data-i18n="f_all">All (17)</button>
@@ -2340,83 +2880,157 @@
             </div>
             <h3 id="galTitle">Music &amp; LRCLIB Lyrics</h3>
             <p id="galCopy">Adaptive album gradient, wavy progress scrubber, and LRCLIB synced lyrics.</p>
-            <div class="meta-head-row" style="padding-top: 0.7rem; border-top: 1px solid var(--hair);">
+            <div class="meta-head-row" style="padding-top: 0.7rem; border-top: 1px solid rgba(23,24,24,0.1);">
               <span data-i18n="g_bind">Shortcut</span>
-              <span id="galKeyLabel" style="color: var(--ink-1);">Ctrl+Alt+P</span>
+              <span id="galKeyLabel" style="color: var(--blue-deep); font-weight: 700;">Ctrl+Alt+P</span>
             </div>
-            <div class="stage-dot-rail" id="stageDotRail" role="group" aria-label="Jump to view"></div>
+            <div class="stage-dot-rail" id="stageDotRail" role="group" aria-label="Jump to screenshot"></div>
             <div class="inspector-ctrls">
-              <button type="button" class="filter-btn" id="galPrev">Prev</button>
-              <button type="button" class="filter-btn" id="galNext">Next</button>
-              <button type="button" class="btn-white" id="galOpenLb" data-i18n="g_zoom">Inspect Full Size</button>
+              <button type="button" class="inv-btn" id="galPrev">Prev</button>
+              <button type="button" class="inv-btn" id="galNext">Next</button>
+              <button type="button" class="inv-btn is-primary" id="galOpenLb" data-i18n="g_zoom">Inspect Full Size</button>
             </div>
           </div>
         </div>
 
-        <p id="emptyViews" hidden style="padding: 1.5rem 0; color: var(--ink-2);">No matching views.</p>
-        <p id="errorViews" hidden style="padding: 1.5rem 0; color: #f87171;">Preview failed to load. Check GitHub Releases.</p>
+        <p id="emptyViews" hidden style="padding: 1.5rem 0;">No matching views.</p>
+        <p id="errorViews" hidden style="padding: 1.5rem 0;">Preview failed to load. Check GitHub Releases.</p>
       </div>
     </section>
 
-    <!-- BAND 5: Install & Essential Answers -->
+    <!-- BAND 8: Privacy Guarantees + Install Verification & FAQ -->
+    <section class="pv-band">
+      <div class="container" data-glide>
+        <div class="sec-head-center">
+          <h2 class="sec-h2" data-i18n="pv_h">Private by design.</h2>
+          <p class="sec-sub"><a href="./docs.html#privacy" style="text-decoration: underline; text-underline-offset: 4px;" data-i18n="pv_link">Read the full privacy breakdown in Docs</a></p>
+        </div>
+
+        <div class="pv-grid">
+          <div class="pv-item">
+            <div class="pv-badge" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            </div>
+            <strong data-i18n="pv1_t">Zero background telemetry</strong>
+            <p class="sec-sub" style="font-size: 14px; margin: 0;" data-i18n="pv1_p">No analytics SDKs, crash tracking uploads, or usage profiling.</p>
+          </div>
+          <div class="pv-item">
+            <div class="pv-badge" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a14 14 0 0 1 0 18"/></svg>
+            </div>
+            <strong data-i18n="pv2_t">Explicit opt-in requests</strong>
+            <p class="sec-sub" style="font-size: 14px; margin: 0;" data-i18n="pv2_p">Only queries lrclib.net, open.er-api.com, or open-meteo.com when activated.</p>
+          </div>
+          <div class="pv-item">
+            <div class="pv-badge" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2 3 7v6c0 5 3.8 9.2 9 10 5.2-.8 9-5 9-10V7l-9-5z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <strong data-i18n="pv3_t">SHA-256 verifiable builds</strong>
+            <p class="sec-sub" style="font-size: 14px; margin: 0;" data-i18n="pv3_p">Audit all Rust, React, and WebGL2 sources directly on GitHub.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="install-band" id="install">
       <div class="container install-grid" data-glide>
         <div class="install-panel">
-          <h2 class="sec-h2" style="font-size: clamp(1.6rem, 2.8vw, 2.2rem);" data-i18n="inst_h">Install v0.5.2</h2>
+          <h2 style="font-family: var(--f-display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em;" data-i18n="inst_h">Install &amp; Verify v0.5.2</h2>
 
           <div class="filter-bar" role="tablist" aria-label="Install method">
-            <button type="button" class="filter-btn" role="tab" data-method="exe" aria-selected="true" aria-pressed="true">Windows (.exe)</button>
-            <button type="button" class="filter-btn" role="tab" data-method="scoop" aria-selected="false" aria-pressed="false">Scoop</button>
-            <button type="button" class="filter-btn" role="tab" data-method="winget" aria-selected="false" aria-pressed="false">Winget</button>
-            <button type="button" class="filter-btn" role="tab" data-method="linux" aria-selected="false" aria-pressed="false">Linux AppImage</button>
+            <button type="button" class="inv-btn is-primary" role="tab" data-method="exe" aria-selected="true" aria-pressed="true">Windows (.exe)</button>
+            <button type="button" class="inv-btn" role="tab" data-method="scoop" aria-selected="false" aria-pressed="false">Scoop</button>
+            <button type="button" class="inv-btn" role="tab" data-method="winget" aria-selected="false" aria-pressed="false">Winget</button>
+            <button type="button" class="inv-btn" role="tab" data-method="linux" aria-selected="false" aria-pressed="false">Linux AppImage</button>
           </div>
 
           <div class="code-box">
             <pre><code id="installCode">winget install --manifest ./notchtiva.yaml
 # Or download directly: Notchtiva_0.5.2_x64-setup.exe</code></pre>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
-              <button type="button" class="btn-white" id="copyCmdBtn" data-i18n="copy_cmd">Copy Command</button>
-              <span id="copyStatus" class="mono" style="font-size: 12.5px; color: var(--emerald);" role="status" aria-live="polite"></span>
+              <button type="button" class="btn-lime" id="copyCmdBtn" style="min-height: 38px; padding: 0 16px; font-size: 13px; border-radius: 10px;" data-i18n="copy_cmd">Copy Command</button>
+              <span id="copyStatus" class="mono" style="font-size: 12.5px; color: var(--lime);" role="status" aria-live="polite"></span>
             </div>
           </div>
 
           <div>
-            <div class="mono" style="font-size: 11px; color: var(--ink-3); text-transform: uppercase;">SHA-256 (Notchtiva_0.5.2_x64-setup.exe)</div>
+            <div class="mono" style="font-size: 11px; color: var(--ink-card-sub); font-weight: 700;">SHA-256 (Notchtiva_0.5.2_x64-setup.exe)</div>
             <div class="sha-code">5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd</div>
-            <div class="sha-links" style="margin-top: 0.4rem;">
-              <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2">v0.5.2 Release Notes</a>
-              <a href="./docs.html">Reference Manual</a>
-            </div>
           </div>
         </div>
 
         <div class="faq-stack">
           <details class="faq-item" open>
             <summary><span data-i18n="fq1_q">Why does Windows SmartScreen prompt on first launch?</span><span>+</span></summary>
-            <p class="faq-answer" data-i18n="fq1_a">Notchtiva v0.5.2 does not pay for a yearly EV Authenticode certificate. Verify the SHA-256 hash above before clicking More info, then Run anyway.</p>
+            <p class="faq-answer" data-i18n="fq1_a">Notchtiva v0.5.2 does not pay for a yearly EV Authenticode certificate. Verify the SHA-256 hash before clicking More info, then Run anyway.</p>
           </details>
           <details class="faq-item">
-            <summary><span data-i18n="fq2_q">Does Spotify, YouTube Music, or Apple Music work out of the box?</span><span>+</span></summary>
-            <p class="faq-answer" data-i18n="fq2_a">Yes. It reads Windows SMTC and Linux MPRIS natively across browsers and desktop players.</p>
+            <summary><span data-i18n="fq2_q">Does Spotify, YouTube Music, or Apple Music work automatically?</span><span>+</span></summary>
+            <p class="faq-answer" data-i18n="fq2_a">Yes. It reads native Windows SMTC and Linux MPRIS signals across browsers and desktop media apps.</p>
           </details>
           <details class="faq-item">
             <summary><span data-i18n="fq3_q">What is the License for Notchtiva?</span><span>+</span></summary>
-            <p class="faq-answer" data-i18n="fq3_a">Copyright &copy; 2026 JosuaZxz. Free Source-Available Software for personal, educational, and non-commercial use without resale or rebranding.</p>
+            <p class="faq-answer" data-i18n="fq3_a">Copyright (c) 2026 JosuaZxz. Free Source-Available Software for personal, educational, and non-commercial use without resale or rebranding.</p>
           </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-band">
+      <div class="container">
+        <h2 class="closing-title" data-i18n="end_h">Try Notchtiva free.</h2>
+        <p class="closing-sub" data-i18n="end_sub">Free Source-Available download. Zero bloat.</p>
+        <div class="dual-cta-row">
+          <a class="btn-lime" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe" data-i18n="cta_win_dl">Download for Windows (.exe)</a>
+          <a class="btn-lime" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.AppImage" data-i18n="cta_lin_dl">Download for Linux (AppImage)</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>Copyright &copy; 2026 <a class="footer-owner" href="https://github.com/JosuaZxz" target="_blank" rel="noopener noreferrer">JosuaZxz</a> · Notchtiva v0.5.2</span>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="https://github.com/JosuaZxz/Notchtiva">GitHub</a>
-        <a href="./docs.html" data-i18n="nav_docs">Docs</a>
-        <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
-        <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE">License</a>
-      </nav>
+    <div class="container">
+      <div class="ft-grid">
+        <div>
+          <a class="brand" href="#try">
+            <img class="brand-icon" src="./assets/notchtiva-logo.png" alt="" width="26" height="26" />
+            <span class="brand-name">Notchtiva</span>
+          </a>
+          <p style="margin-top: 0.75rem; font-size: 13.5px; color: var(--ink-sub-blue); max-width: 34ch;">
+            Copyright &copy; 2026 <a href="https://github.com/JosuaZxz" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; text-underline-offset: 4px; font-weight: 600;">JosuaZxz</a>. All rights reserved.
+          </p>
+        </div>
+
+        <div class="ft-col">
+          <h4 data-i18n="ft_prod">Product</h4>
+          <ul>
+            <li><a href="#try" data-i18n="nav_try">Live Notch</a></li>
+            <li><a href="#cases" data-i18n="nav_cases">Use Cases</a></li>
+            <li><a href="#views" data-i18n="nav_views">17 Views</a></li>
+            <li><a href="#install">v0.5.2 Setup</a></li>
+          </ul>
+        </div>
+
+        <div class="ft-col">
+          <h4 data-i18n="ft_docs">Documentation</h4>
+          <ul>
+            <li><a href="./docs.html" data-i18n="nav_docs">Reference Manual</a></li>
+            <li><a href="./whats-new.html" data-i18n="nav_changelog">Release Notes</a></li>
+            <li><a href="./docs.html#privacy">Privacy &amp; Network</a></li>
+          </ul>
+        </div>
+
+        <div class="ft-col">
+          <h4 data-i18n="ft_res">Source</h4>
+          <ul>
+            <li><a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub Repo</a></li>
+            <li><a href="https://github.com/JosuaZxz/Notchtiva/releases" target="_blank" rel="noopener noreferrer">All Releases</a></li>
+            <li><a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ft-watermark" aria-hidden="true">notchtiva</div>
     </div>
   </footer>
 
@@ -2429,7 +3043,7 @@
       <img id="lbImg" src="./screenshots/notchtiva-music.png" alt="" width="760" height="530" />
     </div>
     <div class="lb-foot">
-      <p id="lbDesc" style="font-size: 13.5px; color: var(--ink-2); flex: 1;">Capture preview</p>
+      <p id="lbDesc" style="font-size: 13.5px; color: rgba(255,255,255,0.82); flex: 1;">Capture preview</p>
       <div style="display: flex; gap: 0.5rem;">
         <button type="button" class="filter-btn" id="lbPrev">Prev</button>
         <button type="button" class="filter-btn" id="lbNext">Next</button>
@@ -2459,62 +3073,94 @@
         { key: 'agents', cat: 'system', file: 'notchtiva-agents.png', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'AI Agent Activity', id_title: 'Pantauan Agen AI', en_sub: 'Track active local coding agent runs at a glance.', id_sub: 'Pantau aktivitas agen pemrograman lokal dalam satu bilah.' }
       ];
 
+      const CASES = [
+        { tag: 'SMTC · MPRIS', en_t: 'Music & Lyrics', id_t: 'Musik & Lirik', en_d: 'Adaptive album mesh colors, wavy progress bar, and synced LRCLIB lyrics.', id_d: 'Warna gradien sampul album adaptif, scrubber gelombang, dan lirik sinkron LRCLIB.', demo: 'Terminator · King Promise -> 0:23 / -3:30', prompt: 'Ctrl+Alt+P -> Toggle Music Playback', panel: 'music' },
+        { tag: 'Live FX', en_t: 'Calc & Currency', id_t: 'Calc & Mata Uang', en_d: 'Evaluate math shortcuts, 12 currencies, timezones, and units inline.', id_d: 'Hitung persen, 12 kurs mata uang, zona waktu, dan konversi satuan seketika.', demo: '100 usd to idr -> Rp 1,585,000', prompt: '= 250k + 11% -> 277,500', panel: 'web' },
+        { tag: 'Kemenag · MWL', en_t: 'Solar Prayer Arc', id_t: 'Jadwal Shalat & Busur', en_d: 'Daylight solar path with countdown across 11 preset cities.', id_d: 'Kurva perjalanan matahari harian lengkap hitung mundur di 11 kota.', demo: 'Jakarta · Subuh 04:08 (in 6h 41m)', prompt: 'Prayer City: Jakarta -> Subuh 04:08', panel: 'widgets' },
+        { tag: 'Focus · Vitals', en_t: 'Pomodoro & Water', id_t: 'Fokus & Minum Air', en_d: 'Track 25m focus sessions, CPU/RAM load, and +250 ml hydration glasses.', id_d: 'Pantau sesi fokus 25m, beban CPU/RAM, dan target hidrasi 1.5 L.', demo: 'Pomodoro 25:00 · CPU 5% · 0.25/1.5L', prompt: '+250 ml Drink -> Today 17%', panel: 'widgets' },
+        { tag: 'Local Wi-Fi', en_t: 'Shelf & Clipboard', id_t: 'Rak File & Clipboard', en_d: 'Stage temporary drag-and-drop paths or pin copied text securely.', id_d: 'Taruh file sementara atau sematkan riwayat teks clipboard secara lokal.', demo: 'Clipboard Vault · 5fc325cd29ff...', prompt: 'Drag files to island -> Stage paths', panel: 'clip' },
+        { tag: 'Win32 · DWM', en_t: 'Keep Awake & Mic', id_t: 'Keep Awake & Mikrofon', en_d: 'Keep displays awake with ES_DISPLAY_REQUIRED and mute mic hardware.', id_d: 'Tahan layar agar tetap menyala atau bisukan mikrofon langsung dari bar.', demo: 'ES_DISPLAY_REQUIRED · Mic Guard', prompt: 'Ctrl+Alt+M -> Toggle Mic Mute', panel: 'controls' }
+      ];
+
       const I18N = {
         en: {
-          nav_try: 'Try Live', nav_keys: 'Hotkeys', nav_idle: 'Idle Presets', nav_views: 'Views', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_dl: 'Download',
-          h1_a: 'A quiet top bar.', h1_b: 'Built for Windows & Linux.',
-          hero_sub: 'Music, Live FX calculator, solar prayer arc, water log, and Keep Awake in ~15.8 MB RAM.',
-          cta_win: 'Download (.exe · 2.02 MiB)', cta_views: 'See All 17 Screens',
+          nav_try: 'Live Notch', nav_cases: 'Use Cases', nav_modules: 'Modules', nav_views: '17 Views', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_dl: 'Get for Windows',
+          h1_main: 'The dynamic island for your Windows & Linux PC',
+          sub_prefix: 'Built for your', sub_and: 'and', hero_cta: 'Download for Windows',
+          micro_a: 'Free Source-Available', micro_win: 'Windows (.exe · 2.02 MiB)', micro_lin: 'Linux AppImage', micro_views: '17 Screens',
           st_open: 'Expanded', st_clock: 'Clock Pill', st_eyes: 'Cursor Eyes',
-          k_a: 'Always one', k_b: 'hotkey away.',
-          sc_n: 'Toggle island expansion without stealing focus',
-          sc_m: 'Mute system microphone during calls',
-          sc_p: 'Play or pause active media',
-          sc_h: 'Hide or restore the island immediately',
-          fp_ram: 'idle RAM', fp_setup: 'Windows setup', fp_hooks: 'Explorer hooks',
-          idle_a: 'Four quiet shapes', idle_b: 'at rest.',
-          id1_t: 'Clock Sensor', id1_p: 'Compact obsidian clock and camera lens pill aligned to top monitor edge.',
-          id2_t: 'Media Capsule', id2_p: 'Shows playing artwork and title beside system icons without taking focus.',
-          id3_t: 'Cursor Eyes', id3_p: 'Minimal glowing eyes preset that glances toward pointer movement.',
-          id4_t: 'Minimal Bar', id4_p: 'Tucks flush against the bezel until hovered or triggered via Ctrl+Alt+N.',
-          v_a: 'Seventeen real views.', v_b: 'Zero mockup crops.',
-          f_all: 'All (17)', f_media: 'Idle & Media (6)', f_daily: 'Daily & Calc (5)', f_system: 'System & AI (6)',
-          g_bind: 'Shortcut', g_zoom: 'Inspect Full Size', inst_h: 'Install v0.5.2', copy_cmd: 'Copy Command',
-          fq1_q: 'Why does Windows SmartScreen prompt on first launch?',
-          fq1_a: 'Notchtiva v0.5.2 does not pay for a yearly EV Authenticode certificate. Verify the SHA-256 hash above before clicking More info, then Run anyway.',
-          fq2_q: 'Does Spotify, YouTube Music, or Apple Music work out of the box?',
-          fq2_a: 'Yes. It reads Windows SMTC and Linux MPRIS natively across browsers and desktop players.',
-          fq3_q: 'What is the License for Notchtiva?',
-          fq3_a: 'Copyright (c) 2026 JosuaZxz. Free Source-Available Software for personal, educational, and non-commercial use without resale or rebranding.'
+          cta_win_dl: 'Download for Windows (.exe)', cta_lin_dl: 'Download for Linux (AppImage)',
+          ver_strip: 'v0.5.2 · Source-Available · ~15.8 MB Idle RAM · Zero Telemetry',
+          why_h: 'Built to stay out of your way.', why_sub: 'One edge anchored to the top bezel. Always accessible without breaking focus.',
+          w1_t: 'Zero focus stealing', w1_p: 'Uses Win32 WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE. Click outside and input passes right through.',
+          w2_t: 'Real daily tools', w2_p: 'Synced LRCLIB lyrics, Live FX currency conversion, prayer schedule, water log, clipboard, and shelf.',
+          w3_t: '~15.8 MB quiet footprint', w3_p: 'Bounded album cover cache in v0.5.2 keeps background memory flat with a 22.5 us passive tick.',
+          hl_h: 'One top edge. Every daily answer.', hl_sub: 'Open a module in place instead of hunting across browser tabs and taskbar windows.',
+          m1_t: 'Instant math, currency & timezone flips', m1_p: 'Type 250k + 11%, 100 usd to idr, or 14:00 utc to wib directly inside the island. Press Enter to copy cleanly.',
+          m2_t: 'Keep Awake & hardware call guard', m2_p: 'Lock screen wakefulness via SetThreadExecutionState during deploys, or mute your mic with Ctrl+Alt+M.',
+          m3_t: 'File Shelf, Phone Deck & Local AI', m3_p: 'Park dragged files temporarily on the notch, pair your phone over local Wi-Fi QR, and monitor local coding agent runs.',
+          mid_cta_h: 'Built in Rust. Ready in seconds.',
+          fw_h: 'At the top edge of every window.', fw_p: 'Always anchored above fullscreen games, IDE windows, and browsers. Collapse into a thin bar, clock sensor, or blinking cursor eyes when resting.',
+          cmp_old_t: 'Switching apps one by one', cmp_o1: 'Alt+Tab to music player', cmp_o2: 'Open browser tab for USD to IDR', cmp_o3: 'Search taskbar for Windows Settings', cmp_o4: 'Open timer or folder window again',
+          cmp_new_t: 'With Notchtiva at the top edge', cmp_n_sub: 'Music, FX math, timers, clipboard & hardware toggles in one glance',
+          v_h: 'Seventeen real views.', v_sub: 'Uncropped 760x530 screenshots captured directly from build v0.5.2.',
+          f_all: 'All (17)', f_media: 'Idle & Media (6)', f_daily: 'Daily & Calc (5)', f_system: 'System & AI (6)', g_bind: 'Shortcut', g_zoom: 'Inspect Full Size',
+          pv_h: 'Private by design.', pv_link: 'Read the full privacy breakdown in Docs',
+          pv1_t: 'Zero background telemetry', pv1_p: 'No analytics SDKs, crash tracking uploads, or usage profiling.',
+          pv2_t: 'Explicit opt-in requests', pv2_p: 'Only queries lrclib.net, open.er-api.com, or open-meteo.com when activated.',
+          pv3_t: 'SHA-256 verifiable builds', pv3_p: 'Audit all Rust, React, and WebGL2 sources directly on GitHub.',
+          inst_h: 'Install & Verify v0.5.2', copy_cmd: 'Copy Command',
+          fq1_q: 'Why does Windows SmartScreen prompt on first launch?', fq1_a: 'Notchtiva v0.5.2 does not pay for a yearly EV Authenticode certificate. Verify the SHA-256 hash before clicking More info, then Run anyway.',
+          fq2_q: 'Does Spotify, YouTube Music, or Apple Music work automatically?', fq2_a: 'Yes. It reads native Windows SMTC and Linux MPRIS signals across browsers and desktop media apps.',
+          fq3_q: 'What is the License for Notchtiva?', fq3_a: 'Copyright (c) 2026 JosuaZxz. Free Source-Available Software for personal, educational, and non-commercial use without resale or rebranding.',
+          end_h: 'Try Notchtiva free.', end_sub: 'Free Source-Available download. Zero bloat.',
+          ft_prod: 'Product', ft_docs: 'Documentation', ft_res: 'Source'
         },
         id: {
-          nav_try: 'Coba Langsung', nav_keys: 'Pintasan', nav_idle: 'Gaya Diam', nav_views: 'Tampilan', nav_docs: 'Dokumentasi', nav_changelog: 'Riwayat Rilis', nav_dl: 'Unduh',
-          h1_a: 'Satu bilah tenang.', h1_b: 'Khusus Windows & Linux.',
-          hero_sub: 'Musik, kalkulator Live FX, jadwal shalat, catatan air, dan Keep Awake dalam ~15.8 MB RAM.',
-          cta_win: 'Unduh (.exe · 2.02 MiB)', cta_views: 'Lihat 17 Layar Asli',
+          nav_try: 'Coba Live', nav_cases: 'Kegunaan', nav_modules: 'Modul', nav_views: '17 Layar', nav_docs: 'Dokumentasi', nav_changelog: 'Riwayat Rilis', nav_dl: 'Unduh Windows',
+          h1_main: 'Dynamic island desktop untuk Windows & Linux',
+          sub_prefix: 'Dibuat untuk', sub_and: 'dan', hero_cta: 'Unduh untuk Windows',
+          micro_a: 'Gratis Source-Available', micro_win: 'Windows (.exe · 2.02 MiB)', micro_lin: 'Linux AppImage', micro_views: '17 Tampilan',
           st_open: 'Terbuka', st_clock: 'Kapsul Jam', st_eyes: 'Mata Kursor',
-          k_a: 'Selalu siap lewat', k_b: 'satu pintasan.',
-          sc_n: 'Buka atau lipat island tanpa mencuri fokus aplikasi aktif',
-          sc_m: 'Bisukan mikrofon sistem saat sedang rapat',
-          sc_p: 'Putar atau jeda pemutar musik aktif',
-          sc_h: 'Sembunyikan atau munculkan ulang island seketika',
-          fp_ram: 'RAM diam', fp_setup: 'installer Windows', fp_hooks: 'hook Explorer',
-          idle_a: 'Empat tampilan ringkas', idle_b: 'saat diam.',
-          id1_t: 'Kapsul Jam & Sensor', id1_p: 'Kapsul hitam pekat dengan jam dan lensa optik di tepi atas monitor.',
-          id2_t: 'Kapsul Media', id2_p: 'Menampilkan sampul dan judul lagu di tepi atas tanpa merebut fokus.',
-          id3_t: 'Mata Kursor', id3_p: 'Animasi dua mata minimalis yang melirik arah gerak kursor.',
-          id4_t: 'Bar Minimal', id4_p: 'Menyatu rata ke bezel atas dan muncul saat disentuh atau lewat Ctrl+Alt+N.',
-          v_a: 'Tujuh belas layar asli.', v_b: 'Tanpa gambar rekayasa.',
-          f_all: 'Semua (17)', f_media: 'Diam & Media (6)', f_daily: 'Harian & Hitung (5)', f_system: 'Sistem & AI (6)',
-          g_bind: 'Pintasan', g_zoom: 'Perbesar Gambar', inst_h: 'Pasang v0.5.2', copy_cmd: 'Salin Perintah',
-          fq1_q: 'Kenapa Windows SmartScreen muncul saat pertama dibuka?',
-          fq1_a: 'Notchtiva v0.5.2 belum memakai sertifikat EV tahunan berbayar. Cek hash SHA-256 di atas lalu klik More info dan Run anyway.',
-          fq2_q: 'Apakah Spotify, YouTube Music, atau Apple Music langsung terbaca?',
-          fq2_a: 'Ya. Notchtiva membaca SMTC Windows dan MPRIS Linux langsung dari aplikasi maupun browser.',
-          fq3_q: 'Apa lisensi resmi Notchtiva?',
-          fq3_a: 'Hak Cipta (c) 2026 JosuaZxz. Gratis (Source-Available) untuk pemakaian pribadi dan pendidikan tanpa menjual ulang atau mengubah merek.'
+          cta_win_dl: 'Unduh Windows (.exe)', cta_lin_dl: 'Unduh Linux (AppImage)',
+          ver_strip: 'v0.5.2 · Source-Available · ~15.8 MB RAM Diam · Nol Telemetri',
+          why_h: 'Dirancang agar tidak mengganggu.', why_sub: 'Menempel rapi di bezel atas tanpa mencuri fokus aplikasi lain.',
+          w1_t: 'Nol gangguan fokus', w1_p: 'Memakai Win32 WS_EX_TOOLWINDOW dan WS_EX_NOACTIVATE agar game dan editor tetap stabil.',
+          w2_t: 'Alat harian lengkap', w2_p: 'Lirik LRCLIB, konversi kurs Live FX, jadwal shalat, catatan air, clipboard, dan rak file.',
+          w3_t: 'Hemat ~15.8 MB RAM', w3_p: 'Cache sampul lagu v0.5.2 dibatasi agar memori tetap stabil selama musik diputar.',
+          hl_h: 'Satu tepi atas. Semua beres cepat.', hl_sub: 'Buka modul seketika tanpa berpindah antar-jendela browser dan taskbar.',
+          m1_t: 'Hitung pajak, kurs & zona waktu langsung', m1_p: 'Ketik 250k + 11%, 100 usd to idr, atau 14:00 utc to wib dari bar atas lalu salin hasilnya.',
+          m2_t: 'Keep Awake & kontrol mikrofon seketika', m2_p: 'Tahan layar menyala via SetThreadExecutionState atau bisukan mikrofon dengan Ctrl+Alt+M.',
+          m3_t: 'Rak File, Phone Deck & Agen AI Lokal', m3_p: 'Taruh berkas drag-and-drop sementara, hubungkan ponsel lewat Wi-Fi lokal, dan pantau agen AI.',
+          mid_cta_h: 'Dibangun dengan Rust. Langsung jalan.',
+          fw_h: 'Selalu di tepi atas layar.', fw_p: 'Tetap berada di atas jendela mana pun. Lipat menjadi kapsul jam atau mata kursor saat sedang diam.',
+          cmp_old_t: 'Cara lama pindah-pindah jendela', cmp_o1: 'Alt+Tab ke pemutar musik', cmp_o2: 'Buka tab browser untuk hitung kurs USD', cmp_o3: 'Cari pengaturan volume & layar di taskbar', cmp_o4: 'Buka timer atau folder berulang kali',
+          cmp_new_t: 'Dengan Notchtiva di tepi atas', cmp_n_sub: 'Musik, kalkulator FX, pengingat, clipboard & kontrol sistem dalam satu bilah',
+          v_h: 'Tujuh belas layar asli.', v_sub: 'Screenshot utuh 760x530 dari rilis v0.5.2 tanpa dipotong.',
+          f_all: 'Semua (17)', f_media: 'Diam & Media (6)', f_daily: 'Harian & Hitung (5)', f_system: 'Sistem & AI (6)', g_bind: 'Pintasan', g_zoom: 'Perbesar Gambar',
+          pv_h: 'Prinsip privasi sejak awal.', pv_link: 'Baca rincian privasi lengkap di Dokumentasi',
+          pv1_t: 'Nol telemetri tersembunyi', pv1_p: 'Tidak ada SDK pelacakan atau pengumpulan data latar belakang.',
+          pv2_t: 'Koneksi hanya sesuai izin Anda', pv2_p: 'Hanya menghubungi lrclib.net, open.er-api.com, atau open-meteo.com saat diaktifkan.',
+          pv3_t: 'Verifikasi SHA-256 terbuka', pv3_p: 'Seluruh kode Rust, React, dan WebGL2 dapat diaudit langsung di GitHub.',
+          inst_h: 'Pasang & Verifikasi v0.5.2', copy_cmd: 'Salin Perintah',
+          fq1_q: 'Kenapa Windows SmartScreen muncul saat pertama dibuka?', fq1_a: 'Notchtiva v0.5.2 belum membeli sertifikat EV tahunan berbayar. Verifikasi hash SHA-256 lalu klik More info dan Run anyway.',
+          fq2_q: 'Apakah Spotify, YouTube Music, dan Apple Music otomatis terhubung?', fq2_a: 'Ya. Membaca sinyal SMTC Windows dan MPRIS Linux secara bawaan.',
+          fq3_q: 'Apa lisensi resmi Notchtiva?', fq3_a: 'Hak Cipta (c) 2026 JosuaZxz. Gratis (Source-Available) untuk penggunaan pribadi dan pendidikan.',
+          end_h: 'Coba Notchtiva gratis.', end_sub: 'Unduh versi Source-Available bebas bloat.',
+          ft_prod: 'Produk', ft_docs: 'Dokumentasi', ft_res: 'Repositori'
         }
       };
+
+      const TOKEN_SETS_EN = [
+        ['music', 'FX math', 'daily focus'],
+        ['LRCLIB lyrics', 'clipboard', 'file shelf'],
+        ['timers', 'prayer arc', 'water log']
+      ];
+      const TOKEN_SETS_ID = [
+        ['musik', 'kurs FX', 'fokus harian'],
+        ['lirik LRCLIB', 'clipboard', 'rak file'],
+        ['timer cepat', 'jadwal shalat', 'catatan air']
+      ];
 
       const METHODS = {
         exe: 'winget install --manifest ./notchtiva.yaml\n# Or download directly: Notchtiva_0.5.2_x64-setup.exe',
@@ -2524,42 +3170,16 @@
       };
 
       const TRACKS = [
-        {
-          title: 'Terminator', artist: 'King Promise · True To Self',
-          duration: 233, pos: 23, altTheme: false,
-          lyrics: [
-            { t: 10, txt: "I'm at a point in life, if you understand me or not" },
-            { t: 48, txt: 'Everybody got their own race, own pace to the top' },
-            { t: 112, txt: 'Keep the circle tight, keep the energy clean' },
-            { t: 175, txt: 'No stress on my mind, we move quietly' }
-          ]
-        },
-        {
-          title: 'Midnight City', artist: 'M83 · Hurry Up, Were Dreaming',
-          duration: 243, pos: 64, altTheme: true,
-          lyrics: [
-            { t: 20, txt: 'Waiting in a car, waiting for a ride in the dark' },
-            { t: 62, txt: 'The night city grows and calls us back again' },
-            { t: 128, txt: 'Looking at the neon glow along the skyline' },
-            { t: 190, txt: 'City is my church, streetlights guide the run' }
-          ]
-        }
+        { title: 'Terminator', artist: 'King Promise · True To Self', duration: 233, pos: 23, altTheme: false, lyrics: [{ t: 10, txt: "I'm at a point in life, if you understand me or not" }, { t: 48, txt: 'Everybody got their own race, own pace to the top' }, { t: 112, txt: 'Keep the circle tight, keep the energy clean' }] },
+        { title: 'Midnight City', artist: 'M83 · Hurry Up, Were Dreaming', duration: 243, pos: 64, altTheme: true, lyrics: [{ t: 20, txt: 'Waiting in a car, waiting for a ride in the dark' }, { t: 62, txt: 'The night city grows and calls us back again' }, { t: 128, txt: 'Looking at the neon glow along the skyline' }] }
       ];
 
-      const PRAYERS = {
-        jakarta: ['Subuh', '04:08 in 6 h 41 min'],
-        bandung: ['Subuh', '04:05 in 6 h 38 min'],
-        surabaya: ['Subuh', '03:54 in 6 h 27 min'],
-        tokyo: ['Fajr', '04:51 in 7 h 24 min'],
-        london: ['Fajr', '05:44 in 8 h 17 min']
-      };
-
+      const PRAYERS = { jakarta: ['Subuh', '04:08 in 6 h 41 min'], bandung: ['Subuh', '04:05 in 6 h 38 min'], surabaya: ['Subuh', '03:54 in 6 h 27 min'], tokyo: ['Fajr', '04:51 in 7 h 24 min'], london: ['Fajr', '05:44 in 8 h 17 min'] };
       const FX = { USD: 1, IDR: 15850, EUR: 0.92, GBP: 0.79, JPY: 151.5, SGD: 1.34, MYR: 4.46, AUD: 1.53, SAR: 3.75, KRW: 1385, CNY: 7.24, THB: 34.8 };
       const TZ = { UTC: 0, GMT: 0, WIB: 420, WITA: 480, WIT: 540, SGT: 480, JST: 540, KST: 540, EST: -300, PST: -480 };
 
       let lang = 'en';
       let activePanel = 'music';
-      let activeHotkeyKey = 'sc_n';
       let isCollapsed = false;
       let isEyesPreset = false;
       let albumTint = true;
@@ -2573,28 +3193,34 @@
       let waterMl = 0;
       let keepAwake = false;
       let nightLight = false;
+      let ucsIdx = 0;
+      let tokSetIdx = 0;
       let galCat = 'all';
       let galIdx = 0;
       let lbIdx = 0;
       let lastFocusEl = null;
 
-      // 1. Light scroll motion: Header morph + amber scroll line + soft monitor parallax depth
+      const glides = [...document.querySelectorAll('[data-glide]')];
+      const revealVisibleGlides = () => {
+        glides.forEach((el) => {
+          if (!el.classList.contains('is-in') && el.getBoundingClientRect().top <= window.innerHeight + 160) {
+            el.classList.add('is-in');
+          }
+        });
+      };
+
+      // 1. Header Morph + Top Scroll Line
       const siteHeader = document.getElementById('siteHeader');
       const scrollLine = document.getElementById('scrollLine');
-      const simStageWrap = document.getElementById('simStageWrap');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
       let scrollTicking = false;
       function updateScrollMotion() {
         scrollTicking = false;
         const y = window.scrollY;
-        siteHeader.classList.toggle('is-scrolled', y > 36);
+        siteHeader.classList.toggle('is-scrolled', y > 44);
         const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         scrollLine.style.transform = `scaleX(${Math.min(1, Math.max(0, y / docH)).toFixed(4)})`;
-        if (!reduceMotion && y < 700) {
-          const shift = Math.min(18, y * 0.032);
-          simStageWrap.style.transform = `translate3d(0, -${shift.toFixed(1)}px, 0)`;
-        }
+        revealVisibleGlides();
       }
       window.addEventListener('scroll', () => {
         if (!scrollTicking) {
@@ -2602,25 +3228,51 @@
           requestAnimationFrame(updateScrollMotion);
         }
       }, { passive: true });
+      window.addEventListener('hashchange', updateScrollMotion);
+      window.addEventListener('load', updateScrollMotion);
       updateScrollMotion();
 
       // Scroll-triggered section glides
-      const glides = [...document.querySelectorAll('[data-glide]')];
       if (!reduceMotion && 'IntersectionObserver' in window) {
         const io = new IntersectionObserver((entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) {
-              en.target.classList.add('is-in');
-              io.unobserve(en.target);
-            }
-          });
-        }, { threshold: 0.12 });
+          entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+        }, { threshold: 0, rootMargin: '160px 0px 160px 0px' });
         glides.forEach((el) => io.observe(el));
       } else {
         glides.forEach((el) => el.classList.add('is-in'));
       }
 
-      // 2. Interactive Island Sandbox Logic
+      // Rotating hero white pills
+      if (!reduceMotion) {
+        setInterval(() => {
+          tokSetIdx = (tokSetIdx + 1) % 3;
+          const set = (lang === 'id' ? TOKEN_SETS_ID : TOKEN_SETS_EN)[tokSetIdx];
+          ['tokWord1', 'tokWord2', 'tokWord3'].forEach((id, i) => {
+            const el = document.getElementById(id);
+            el.textContent = set[i];
+          });
+        }, 3200);
+      }
+
+      // Subtle eye pointer tracking on Hero mascot & Monitor
+      document.addEventListener('pointermove', (e) => {
+        if (reduceMotion) return;
+        const mw = document.getElementById('heroMascotWrap');
+        if (mw) {
+          const r = mw.getBoundingClientRect();
+          const dx = Math.max(-3.5, Math.min(3.5, ((e.clientX - (r.left + r.width / 2)) / 360) * 4));
+          const dy = Math.max(-2.5, Math.min(2.5, ((e.clientY - (r.top + r.height / 2)) / 240) * 3));
+          document.querySelectorAll('.hero-eye').forEach((el) => { el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`; });
+        }
+        if (isCollapsed && isEyesPreset) {
+          const ir = islandEl.getBoundingClientRect();
+          const dx = Math.max(-4.5, Math.min(4.5, ((e.clientX - (ir.left + ir.width / 2)) / 220) * 5));
+          const dy = Math.max(-2.5, Math.min(2.5, ((e.clientY - (ir.top + ir.height / 2)) / 120) * 3));
+          pillEyesGroup.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        }
+      });
+
+      // 2. Live Interactive Monitor Notch
       const islandEl = document.getElementById('ntIsland');
       const desktopEl = document.getElementById('simDesktop');
       const pillTrigger = document.getElementById('ntPillTrigger');
@@ -2637,7 +3289,6 @@
       }
 
       function setIdleMode(mode) {
-        // mode: 'open' | 'clock' | 'eyes'
         isCollapsed = mode !== 'open';
         isEyesPreset = mode === 'eyes';
         islandEl.classList.toggle('is-collapsed', isCollapsed);
@@ -2658,10 +3309,7 @@
         activePanel = id;
         if (isCollapsed) setIdleMode('open');
         const map = { music: 'panelMusic', web: 'panelWeb', widgets: 'panelWidgets', clip: 'panelClip', controls: 'panelControls' };
-        Object.entries(map).forEach(([k, domId]) => {
-          const el = document.getElementById(domId);
-          el.hidden = k !== id;
-        });
+        Object.entries(map).forEach(([k, domId]) => { document.getElementById(domId).hidden = k !== id; });
         document.querySelectorAll('.nt-tab-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.panel === id)));
         document.querySelectorAll('[data-quickpanel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.quickpanel === id)));
         document.querySelectorAll('.nt-dot[data-dot]').forEach((d) => d.classList.toggle('active', d.dataset.dot === id));
@@ -2672,25 +3320,9 @@
       document.querySelectorAll('.nt-dot[data-dot]').forEach((d) => d.addEventListener('click', () => selectPanel(d.dataset.dot)));
       document.querySelectorAll('[data-quickpanel]').forEach((b) => b.addEventListener('click', () => selectPanel(b.dataset.quickpanel)));
       pillTrigger.addEventListener('click', () => setIdleMode('open'));
-
       document.getElementById('stateExpanded').addEventListener('click', () => setIdleMode('open'));
       document.getElementById('stateClockPill').addEventListener('click', () => setIdleMode('clock'));
       document.getElementById('idleEyes').addEventListener('click', () => setIdleMode(isEyesPreset ? 'open' : 'eyes'));
-
-      desktopEl.addEventListener('pointermove', (e) => {
-        const r = desktopEl.getBoundingClientRect();
-        const px = ((e.clientX - r.left) / r.width) * 100;
-        const py = ((e.clientY - r.top) / r.height) * 100;
-        desktopEl.style.setProperty('--mx', `${px.toFixed(1)}%`);
-        desktopEl.style.setProperty('--my', `${py.toFixed(1)}%`);
-        if (isCollapsed && isEyesPreset) {
-          const ir = islandEl.getBoundingClientRect();
-          const dx = Math.max(-5, Math.min(5, ((e.clientX - (ir.left + ir.width / 2)) / 220) * 5));
-          const dy = Math.max(-3, Math.min(3, ((e.clientY - (ir.top + ir.height / 2)) / 120) * 3));
-          pillEyesGroup.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-        }
-      });
-
       document.getElementById('shapeCapsule').addEventListener('click', () => {
         desktopEl.classList.remove('is-notch-flush');
         document.getElementById('shapeCapsule').setAttribute('aria-pressed', 'true');
@@ -2712,26 +3344,10 @@
         document.getElementById('themeGlass').setAttribute('aria-pressed', 'true');
       });
 
-      // Music Panel + Split Lyrics + Album Tint
       function fmtSec(s) {
-        const m = Math.floor(s / 60);
-        const r = Math.floor(s % 60);
+        const m = Math.floor(s / 60), r = Math.floor(s % 60);
         return m + ':' + String(r).padStart(2, '0');
       }
-
-      function renderSplitLyrics(activeIdx) {
-        const t = TRACKS[trackIdx];
-        const col = document.getElementById('splitLyricsCol');
-        col.hidden = !splitLyrics;
-        if (!splitLyrics) return;
-        col.innerHTML = t.lyrics.map((row, i) => `
-          <button type="button" class="nt-lrc-btn ${i === activeIdx ? 'is-on' : ''}" data-seek="${row.t}">${row.txt}</button>
-        `).join('');
-        col.querySelectorAll('.nt-lrc-btn').forEach((b) => {
-          b.addEventListener('click', () => { trackPos = Number(b.dataset.seek); syncMusicUi(); });
-        });
-      }
-
       function syncMusicUi() {
         const t = TRACKS[trackIdx];
         document.getElementById('musicTitle').textContent = t.title;
@@ -2747,42 +3363,23 @@
         let activeIdx = 0;
         t.lyrics.forEach((row, i) => { if (trackPos >= row.t) activeIdx = i; });
         document.getElementById('musicLyric').textContent = t.lyrics[activeIdx].txt;
-        renderSplitLyrics(activeIdx);
-        document.getElementById('musicScrubber').setAttribute('aria-valuenow', String(Math.round(pct * 100)));
+        const col = document.getElementById('splitLyricsCol');
+        col.hidden = !splitLyrics;
+        if (splitLyrics) {
+          col.innerHTML = t.lyrics.map((row, i) => `<button type="button" class="nt-lrc-btn ${i === activeIdx ? 'is-on' : ''}" data-seek="${row.t}">${row.txt}</button>`).join('');
+          col.querySelectorAll('.nt-lrc-btn').forEach((b) => b.addEventListener('click', () => { trackPos = Number(b.dataset.seek); syncMusicUi(); }));
+        }
         islandEl.classList.toggle('is-paused', !isPlaying);
-        document.getElementById('playIconSvg').innerHTML = isPlaying
-          ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
-          : '<path d="M8 5v14l11-7z"/>';
+        document.getElementById('playIconSvg').innerHTML = isPlaying ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
         updateIslandAppearance();
       }
-
       document.getElementById('musicPlayToggle').addEventListener('click', () => { isPlaying = !isPlaying; syncMusicUi(); });
       document.getElementById('trackPrev').addEventListener('click', () => { trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length; trackPos = TRACKS[trackIdx].pos; syncMusicUi(); });
       document.getElementById('trackNext').addEventListener('click', () => { trackIdx = (trackIdx + 1) % TRACKS.length; trackPos = TRACKS[trackIdx].pos; syncMusicUi(); });
-      document.getElementById('splitLyricsBtn').addEventListener('click', (e) => {
-        splitLyrics = !splitLyrics;
-        e.currentTarget.classList.toggle('is-active-mini', splitLyrics);
-        e.currentTarget.setAttribute('aria-pressed', String(splitLyrics));
-        syncMusicUi();
-      });
-      document.getElementById('albumTintBtn').addEventListener('click', (e) => {
-        albumTint = !albumTint;
-        e.currentTarget.classList.toggle('is-active-mini', albumTint);
-        e.currentTarget.setAttribute('aria-pressed', String(albumTint));
-        updateIslandAppearance();
-      });
-      document.getElementById('musicScrubber').addEventListener('click', (e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-        trackPos = Math.round(pct * TRACKS[trackIdx].duration);
-        syncMusicUi();
-      });
-      setInterval(() => {
-        if (!isPlaying) return;
-        trackPos += 1;
-        if (trackPos >= TRACKS[trackIdx].duration) trackPos = 0;
-        if (!isCollapsed && activePanel === 'music') syncMusicUi();
-      }, 1000);
+      document.getElementById('splitLyricsBtn').addEventListener('click', (e) => { splitLyrics = !splitLyrics; e.currentTarget.classList.toggle('is-active-mini', splitLyrics); e.currentTarget.setAttribute('aria-pressed', String(splitLyrics)); syncMusicUi(); });
+      document.getElementById('albumTintBtn').addEventListener('click', (e) => { albumTint = !albumTint; e.currentTarget.classList.toggle('is-active-mini', albumTint); e.currentTarget.setAttribute('aria-pressed', String(albumTint)); updateIslandAppearance(); });
+      document.getElementById('musicScrubber').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); trackPos = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * TRACKS[trackIdx].duration); syncMusicUi(); });
+      setInterval(() => { if (isPlaying) { trackPos = (trackPos + 1) % TRACKS[trackIdx].duration; if (!isCollapsed && activePanel === 'music') syncMusicUi(); } }, 1000);
 
       // Calc & FX + Sub-tabs
       function evalQuick(raw) {
@@ -2790,20 +3387,13 @@
         if (!q) return '';
         const fxM = q.match(/^(\d+(?:[.,]\d+)?)\s*([a-zA-Z]{3})\s+(?:to|in)\s+([a-zA-Z]{3})$/i);
         if (fxM) {
-          const amt = parseFloat(fxM[1].replace(',', '.'));
-          const f = fxM[2].toUpperCase(), to = fxM[3].toUpperCase();
-          if (FX[f] && FX[to]) {
-            const val = (amt / FX[f]) * FX[to];
-            return to === 'IDR' ? 'Rp ' + Math.round(val).toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + to;
-          }
+          const amt = parseFloat(fxM[1].replace(',', '.')), f = fxM[2].toUpperCase(), to = fxM[3].toUpperCase();
+          if (FX[f] && FX[to]) { const val = (amt / FX[f]) * FX[to]; return to === 'IDR' ? 'Rp ' + Math.round(val).toLocaleString('en-US') : val.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + to; }
         }
         const tzM = q.match(/^(\d{1,2}):(\d{2})\s*([a-zA-Z]{3,4})\s+(?:to|in)\s+([a-zA-Z]{3,4})$/i);
         if (tzM) {
           const z1 = tzM[3].toUpperCase(), z2 = tzM[4].toUpperCase();
-          if (TZ[z1] !== undefined && TZ[z2] !== undefined) {
-            const tot = ((parseInt(tzM[1], 10) * 60 + parseInt(tzM[2], 10) - TZ[z1] + TZ[z2]) % 1440 + 1440) % 1440;
-            return String(Math.floor(tot / 60)).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0') + ' ' + z2;
-          }
+          if (TZ[z1] !== undefined && TZ[z2] !== undefined) { const tot = ((parseInt(tzM[1], 10) * 60 + parseInt(tzM[2], 10) - TZ[z1] + TZ[z2]) % 1440 + 1440) % 1440; return String(Math.floor(tot / 60)).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0') + ' ' + z2; }
         }
         const unitM = q.match(/^(-?\d+(?:\.\d+)?)\s*(c|f|px|rem|km|mi)\s+(?:to|in)\s*(c|f|px|rem|km|mi)$/i);
         if (unitM) {
@@ -2818,134 +3408,108 @@
         if (/^[0-9+\-*/().]+$/.test(cleaned)) {
           try {
             const pctExpr = q.match(/^(\d+(?:\.\d+)?k?)\s*([+\-])\s*(\d+(?:\.\d+)?)%$/i);
-            let res;
-            if (pctExpr) {
-              const b = parseFloat(pctExpr[1].replace(/k/i, '000'));
-              const p = parseFloat(pctExpr[3]) / 100;
-              res = pctExpr[2] === '+' ? b * (1 + p) : b * (1 - p);
-            } else {
-              res = Function('"use strict";return (' + cleaned + ')')();
-            }
+            const res = pctExpr ? (() => { const b = parseFloat(pctExpr[1].replace(/k/i, '000')), p = parseFloat(pctExpr[3]) / 100; return pctExpr[2] === '+' ? b * (1 + p) : b * (1 - p); })() : Function('"use strict";return (' + cleaned + ')')();
             if (typeof res === 'number' && Number.isFinite(res)) return res.toLocaleString('en-US', { maximumFractionDigits: 2 });
           } catch {}
         }
         return 'Invalid expr';
       }
-
-      const calcInput = document.getElementById('calcInput');
-      const calcResBtn = document.getElementById('calcResBtn');
+      const calcInput = document.getElementById('calcInput'), calcResBtn = document.getElementById('calcResBtn');
       const runCalc = () => { calcResBtn.classList.remove('is-copied'); calcResBtn.textContent = evalQuick(calcInput.value); };
       calcInput.addEventListener('input', runCalc);
       calcInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runCalc(); } });
-      calcResBtn.addEventListener('click', () => {
-        const val = calcResBtn.textContent;
-        calcResBtn.classList.add('is-copied');
-        calcResBtn.textContent = 'Copied!';
-        setTimeout(() => { calcResBtn.classList.remove('is-copied'); calcResBtn.textContent = val; }, 1000);
-      });
+      calcResBtn.addEventListener('click', () => { const val = calcResBtn.textContent; calcResBtn.classList.add('is-copied'); calcResBtn.textContent = 'Copied!'; setTimeout(() => { calcResBtn.classList.remove('is-copied'); calcResBtn.textContent = val; }, 1000); });
       document.querySelectorAll('[data-cexpr]').forEach((b) => b.addEventListener('click', () => { calcInput.value = b.dataset.cexpr; runCalc(); }));
-      document.querySelectorAll('[data-websub]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const s = b.dataset.websub;
-          document.querySelectorAll('[data-websub]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-          document.getElementById('subCalc').hidden = s !== 'calc';
-          document.getElementById('subNotes').hidden = s !== 'notes';
-          document.getElementById('subPopups').hidden = s !== 'popups';
-        });
-      });
-      document.querySelectorAll('[data-popup]').forEach((b) => {
-        b.addEventListener('click', () => { document.getElementById('popupPreviewHint').textContent = `Opened popup: ${b.dataset.popup}`; });
-      });
+      document.querySelectorAll('[data-websub]').forEach((b) => b.addEventListener('click', () => { const s = b.dataset.websub; document.querySelectorAll('[data-websub]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); document.getElementById('subCalc').hidden = s !== 'calc'; document.getElementById('subNotes').hidden = s !== 'notes'; document.getElementById('subPopups').hidden = s !== 'popups'; }));
+      document.querySelectorAll('[data-popup]').forEach((b) => b.addEventListener('click', () => { document.getElementById('popupPreviewHint').textContent = `Opened popup: ${b.dataset.popup}`; }));
 
-      // Widgets (Focus / Prayer / Water)
-      document.querySelectorAll('[data-wsub]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const w = b.dataset.wsub;
-          document.querySelectorAll('[data-wsub]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-          document.getElementById('wSubFocus').hidden = w !== 'focus';
-          document.getElementById('wSubPrayer').hidden = w !== 'prayer';
-          document.getElementById('wSubWater').hidden = w !== 'water';
-        });
-      });
-      document.getElementById('pomoStartBtn').addEventListener('click', () => {
-        pomoRunning = !pomoRunning;
-        document.getElementById('pomoStartBtn').textContent = pomoRunning ? 'Pause' : 'Start';
-        if (pomoRunning && !pomoTimer) {
-          pomoTimer = setInterval(() => {
-            if (!pomoRunning) return;
-            pomoSec = Math.max(0, pomoSec - 1);
-            document.getElementById('focusClock').textContent = fmtSec(pomoSec);
-          }, 1000);
-        }
-      });
-      document.getElementById('pomoResetBtn').addEventListener('click', () => {
-        pomoRunning = false;
-        pomoSec = 1500;
-        document.getElementById('pomoStartBtn').textContent = 'Start';
-        document.getElementById('focusClock').textContent = '25:00';
-      });
-      document.getElementById('prayerCitySel').addEventListener('change', (e) => {
-        const [name, timeStr] = PRAYERS[e.target.value] || PRAYERS.jakarta;
-        document.getElementById('prayerNextName').textContent = name;
-        document.getElementById('prayerNextTime').textContent = timeStr;
-        document.getElementById('prayerTabLabel').textContent = `Prayer · ${name}`;
-      });
-      document.getElementById('prayerMuteBtn').addEventListener('click', (e) => {
-        e.currentTarget.textContent = e.currentTarget.textContent.includes('Off') ? 'Mute: On' : 'Mute: Off';
-      });
+      // Widgets
+      document.querySelectorAll('[data-wsub]').forEach((b) => b.addEventListener('click', () => { const w = b.dataset.wsub; document.querySelectorAll('[data-wsub]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); document.getElementById('wSubFocus').hidden = w !== 'focus'; document.getElementById('wSubPrayer').hidden = w !== 'prayer'; document.getElementById('wSubWater').hidden = w !== 'water'; }));
+      document.getElementById('pomoStartBtn').addEventListener('click', () => { pomoRunning = !pomoRunning; document.getElementById('pomoStartBtn').textContent = pomoRunning ? 'Pause' : 'Start'; if (pomoRunning && !pomoTimer) pomoTimer = setInterval(() => { if (pomoRunning) { pomoSec = Math.max(0, pomoSec - 1); document.getElementById('focusClock').textContent = fmtSec(pomoSec); } }, 1000); });
+      document.getElementById('pomoResetBtn').addEventListener('click', () => { pomoRunning = false; pomoSec = 1500; document.getElementById('pomoStartBtn').textContent = 'Start'; document.getElementById('focusClock').textContent = '25:00'; });
+      document.getElementById('prayerCitySel').addEventListener('change', (e) => { const [name, timeStr] = PRAYERS[e.target.value] || PRAYERS.jakarta; document.getElementById('prayerNextName').textContent = name; document.getElementById('prayerNextTime').textContent = timeStr; document.getElementById('prayerTabLabel').textContent = `Prayer · ${name}`; });
+      document.getElementById('prayerMuteBtn').addEventListener('click', (e) => { e.currentTarget.textContent = e.currentTarget.textContent.includes('Off') ? 'Mute: On' : 'Mute: Off'; });
       function syncWater() {
         const pct = Math.min(100, Math.round((waterMl / 1500) * 100));
         document.getElementById('waterAmt').textContent = (waterMl / 1000).toFixed(2);
         document.getElementById('waterTabLabel').textContent = `Water · ${pct}%`;
         document.getElementById('waterLeftTxt').textContent = `Today · ${pct}% · ${Math.max(0, 1500 - waterMl)} ml left`;
         const cols = document.querySelectorAll('#waterBars .nt-wcol');
-        const activeCols = Math.round((waterMl / 1500) * cols.length);
-        cols.forEach((c, i) => c.classList.toggle('filled', i < activeCols));
+        cols.forEach((c, i) => c.classList.toggle('filled', i < Math.round((waterMl / 1500) * cols.length)));
       }
       document.getElementById('waterAddBtn').addEventListener('click', () => { waterMl = Math.min(1500, waterMl + 250); syncWater(); });
       document.getElementById('waterUndoBtn').addEventListener('click', () => { waterMl = Math.max(0, waterMl - 250); syncWater(); });
 
       // Clipboard & Controls
-      document.querySelectorAll('[data-clipcopy]').forEach((b) => {
-        b.addEventListener('click', () => { b.textContent = 'Pinned'; });
-      });
-      document.getElementById('clipClearBtn').addEventListener('click', () => {
-        document.getElementById('clipRows').innerHTML = '<div class="mono" style="font-size:11px; color:var(--ink-2); padding:8px 0;">Clipboard cleared. Copy anything to record.</div>';
-      });
+      document.querySelectorAll('[data-clipcopy]').forEach((b) => b.addEventListener('click', () => { b.textContent = 'Pinned'; }));
+      document.getElementById('clipClearBtn').addEventListener('click', () => { document.getElementById('clipRows').innerHTML = '<div class="mono" style="font-size:11px; color:rgba(255,255,255,0.72); padding:8px 0;">Clipboard cleared. Copy anything to record.</div>'; });
       function syncDesktopVisuals() {
         document.getElementById('ctrlStateBadge').textContent = keepAwake ? 'AWAKE ON · Win32' : 'Win32 / DWM';
         const bright = document.getElementById('ctrlBright').value;
         desktopEl.style.filter = `brightness(${bright / 100}) ${nightLight ? 'sepia(0.24) saturate(0.95)' : ''}`;
       }
       document.getElementById('cAwake').addEventListener('click', (e) => { keepAwake = !keepAwake; e.currentTarget.classList.toggle('is-on', keepAwake); e.currentTarget.setAttribute('aria-pressed', String(keepAwake)); syncDesktopVisuals(); });
-      document.getElementById('cMute').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
-      document.getElementById('cWifi').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
-      document.getElementById('cBt').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
+      document.getElementById('cMute').addEventListener('click', (e) => { e.currentTarget.setAttribute('aria-pressed', String(e.currentTarget.classList.toggle('is-on'))); });
+      document.getElementById('cWifi').addEventListener('click', (e) => { e.currentTarget.setAttribute('aria-pressed', String(e.currentTarget.classList.toggle('is-on'))); });
+      document.getElementById('cBt').addEventListener('click', (e) => { e.currentTarget.setAttribute('aria-pressed', String(e.currentTarget.classList.toggle('is-on'))); });
       document.getElementById('cNight').addEventListener('click', (e) => { nightLight = !nightLight; e.currentTarget.classList.toggle('is-on', nightLight); e.currentTarget.setAttribute('aria-pressed', String(nightLight)); syncDesktopVisuals(); });
       document.getElementById('cStrip').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('is-on'); e.currentTarget.textContent = on ? 'Game Strip On' : 'Game Strip Off'; });
       document.getElementById('ctrlVol').addEventListener('input', (e) => { document.getElementById('ctrlVolVal').textContent = e.target.value + '%'; document.getElementById('musicVolSlider').value = e.target.value; });
       document.getElementById('ctrlBright').addEventListener('input', (e) => { document.getElementById('ctrlBrightVal').textContent = e.target.value + '%'; syncDesktopVisuals(); });
 
-      // 3. Hotkey Matrix
-      document.querySelectorAll('.keycap[data-combo]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.keycap[data-combo]').forEach((b) => { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
-          activeHotkeyKey = btn.dataset.sc;
-          document.getElementById('keyComboReadout').textContent = btn.dataset.combo;
-          document.getElementById('keyDescReadout').textContent = I18N[lang][activeHotkeyKey];
+      // 3. 3D Perspective Rotating Carousel
+      const ucsStage = document.getElementById('ucsStage');
+      function renderCarousel() {
+        const askEl = document.getElementById('ucsAskText');
+        const activeCase = CASES[ucsIdx];
+        askEl.textContent = activeCase.prompt;
+        document.getElementById('ucsCounter').textContent = `${ucsIdx + 1} / ${CASES.length}`;
+        ucsStage.innerHTML = '';
+        CASES.forEach((c, i) => {
+          let offset = i - ucsIdx;
+          if (offset > CASES.length / 2) offset -= CASES.length;
+          if (offset < -CASES.length / 2) offset += CASES.length;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'ucs-card';
+          card.setAttribute('aria-current', offset === 0 ? 'true' : 'false');
+          const abs = Math.abs(offset);
+          const tx = offset * 245;
+          const tz = -abs * 130;
+          const ry = -offset * 14;
+          const scale = offset === 0 ? 1 : abs === 1 ? 0.89 : 0.77;
+          const op = abs > 2 ? 0 : offset === 0 ? 1 : abs === 1 ? 0.94 : 0.58;
+          card.style.transform = `translate3d(${tx}px, 0, ${tz}px) rotateY(${ry}deg) scale(${scale})`;
+          card.style.opacity = String(op);
+          card.style.zIndex = String(10 - abs);
+          card.style.pointerEvents = abs > 2 ? 'none' : 'auto';
+          card.innerHTML = `
+            <div>
+              <div class="ucs-card-head">
+                <span class="ucs-chip">${c.tag}</span>
+                <span class="mono" style="font-size: 11px; color: #4a4e58;">0${i + 1}</span>
+              </div>
+              <h3>${lang === 'id' ? c.id_t : c.en_t}</h3>
+              <p>${lang === 'id' ? c.id_d : c.en_d}</p>
+            </div>
+            <div class="ucs-demo-box">${c.demo}</div>
+          `;
+          card.addEventListener('click', () => {
+            ucsIdx = i;
+            renderCarousel();
+            selectPanel(c.panel);
+          });
+          ucsStage.appendChild(card);
         });
-      });
-
-      // 4. Clean Focused 17-Screen Stage (dot-rail only, zero redundant grid!)
-      function filteredList() {
-        return galCat === 'all' ? VIEWS : VIEWS.filter((v) => v.cat === galCat);
       }
+      document.getElementById('ucsPrev').addEventListener('click', () => { ucsIdx = (ucsIdx - 1 + CASES.length) % CASES.length; renderCarousel(); });
+      document.getElementById('ucsNext').addEventListener('click', () => { ucsIdx = (ucsIdx + 1) % CASES.length; renderCarousel(); });
 
+      // 4. Focused 17-View Gallery + Lightbox
+      function filteredList() { return galCat === 'all' ? VIEWS : VIEWS.filter((v) => v.cat === galCat); }
       function renderGallery() {
         const list = filteredList();
-        const emptyEl = document.getElementById('emptyViews');
-        const errEl = document.getElementById('errorViews');
-        const rail = document.getElementById('stageDotRail');
+        const emptyEl = document.getElementById('emptyViews'), errEl = document.getElementById('errorViews'), rail = document.getElementById('stageDotRail');
         errEl.hidden = true;
         if (!list.length) { emptyEl.hidden = false; rail.innerHTML = ''; return; }
         emptyEl.hidden = true;
@@ -2953,37 +3517,25 @@
         const active = list[galIdx];
         const gImg = document.getElementById('galImg');
         gImg.onerror = () => { errEl.hidden = false; };
-        gImg.classList.remove('shot-reveal');
-        void gImg.offsetWidth;
         gImg.src = './screenshots/' + active.file;
         gImg.alt = lang === 'en' ? active.en_title : active.id_title;
-        gImg.classList.add('shot-reveal');
-
         document.getElementById('galCounter').textContent = (galIdx + 1) + ' / ' + list.length;
         document.getElementById('galTitle').textContent = lang === 'en' ? active.en_title : active.id_title;
         document.getElementById('galCopy').textContent = lang === 'en' ? active.en_sub : active.id_sub;
         document.getElementById('galCatLabel').textContent = lang === 'en' ? active.en_cat : active.id_cat;
         document.getElementById('galKeyLabel').textContent = active.keybind;
-
         rail.innerHTML = '';
         list.forEach((item, i) => {
           const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'stage-dot';
-          b.setAttribute('aria-pressed', String(i === galIdx));
+          b.type = 'button'; b.className = 'stage-dot'; b.setAttribute('aria-pressed', String(i === galIdx));
           b.setAttribute('aria-label', lang === 'en' ? item.en_title : item.id_title);
           b.addEventListener('click', () => { galIdx = i; renderGallery(); });
           rail.appendChild(b);
         });
       }
-
-      document.querySelectorAll('[data-cat]').forEach((btn) => btn.addEventListener('click', () => {
-        galCat = btn.dataset.cat; galIdx = 0;
-        document.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        renderGallery();
-      }));
-      document.getElementById('galPrev').addEventListener('click', () => { const l = filteredList(); if (!l.length) return; galIdx = (galIdx - 1 + l.length) % l.length; renderGallery(); });
-      document.getElementById('galNext').addEventListener('click', () => { const l = filteredList(); if (!l.length) return; galIdx = (galIdx + 1) % l.length; renderGallery(); });
+      document.querySelectorAll('[data-cat]').forEach((btn) => btn.addEventListener('click', () => { galCat = btn.dataset.cat; galIdx = 0; document.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn))); renderGallery(); }));
+      document.getElementById('galPrev').addEventListener('click', () => { const l = filteredList(); if (l.length) { galIdx = (galIdx - 1 + l.length) % l.length; renderGallery(); } });
+      document.getElementById('galNext').addEventListener('click', () => { const l = filteredList(); if (l.length) { galIdx = (galIdx + 1) % l.length; renderGallery(); } });
 
       const lbDlg = document.getElementById('lightbox');
       function updateLightbox() {
@@ -3015,7 +3567,7 @@
       // 5. Install Tabs, Mobile Menu & Language Switch
       document.querySelectorAll('[data-method]').forEach((btn) => btn.addEventListener('click', () => {
         const m = btn.dataset.method;
-        document.querySelectorAll('[data-method]').forEach((b) => { b.setAttribute('aria-selected', String(b === btn)); b.setAttribute('aria-pressed', String(b === btn)); });
+        document.querySelectorAll('[data-method]').forEach((b) => { b.classList.toggle('is-primary', b === btn); b.setAttribute('aria-selected', String(b === btn)); b.setAttribute('aria-pressed', String(b === btn)); });
         document.getElementById('installCode').textContent = METHODS[m] || METHODS.exe;
         document.getElementById('copyStatus').textContent = '';
       }));
@@ -3037,13 +3589,16 @@
         document.getElementById('langId').setAttribute('aria-pressed', String(lang === 'id'));
         const dict = I18N[lang];
         document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (dict[k]) el.textContent = dict[k]; });
-        document.getElementById('keyDescReadout').textContent = dict[activeHotkeyKey];
+        const set = (lang === 'id' ? TOKEN_SETS_ID : TOKEN_SETS_EN)[tokSetIdx];
+        ['tokWord1', 'tokWord2', 'tokWord3'].forEach((id, i) => { document.getElementById(id).textContent = set[i]; });
+        renderCarousel();
         renderGallery();
       }
       document.getElementById('langEn').addEventListener('click', () => applyLang('en'));
       document.getElementById('langId').addEventListener('click', () => applyLang('id'));
 
       syncMusicUi();
+      renderCarousel();
       renderGallery();
     })();
   </script>
