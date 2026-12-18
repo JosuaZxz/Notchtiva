@@ -15,17 +15,18 @@
   </script>
   <style>
     :root {
-      --bg: #040928;
-      --bg-alt: #081142;
-      --surface: #0b1652;
-      --surface-2: #122170;
-      --bezel: #03061b;
+      --bg: #111622;
+      --bg-alt: #161d2c;
+      --surface: #1b2334;
+      --surface-2: #242e45;
+      --bezel: #0b0e17;
       --ink-1: #ffffff;
-      --ink-2: #c9d4f8;
-      --ink-3: #99a9e0;
-      --btn-bg: #ccff00;
-      --btn-ink: #0b0b0c;
-      --accent: #ccff00;
+      --ink-2: #d3dae8;
+      --ink-3: #a2adbf;
+      --ink-dark: #0e1015;
+      --btn-bg: #f2a93b;
+      --btn-ink: #0e1015;
+      --accent: #f2a93b;
       --ok: #34d399;
       --radius-lg: 20px;
       --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -113,149 +114,175 @@
       pointer-events: none;
     }
 
-    /* Progressive Flush-to-Pill Navbar */
+    /* Top-Docked Concave-Eared Liquid Glass Notch Navbar */
     .site-header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 50;
-      padding: 0;
+      padding: 0 12px;
       pointer-events: none;
-      transition: padding 0.45s var(--ease-expo);
     }
 
     .nav-pill {
       pointer-events: auto;
+      position: relative;
       width: 100%;
-      max-width: 100%;
+      max-width: 820px;
       margin-inline: auto;
-      height: 76px;
-      padding: 0 max(1.5rem, calc((100vw - var(--max-w)) / 2));
-      border-radius: 0;
+      height: 58px;
+      padding: 0 32px;
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
       gap: 1rem;
-      position: relative;
-      background: transparent;
-      box-shadow: none;
-      transition: max-width 0.45s var(--ease-expo), height 0.4s var(--ease-expo), padding 0.45s var(--ease-expo), border-radius 0.45s var(--ease-expo), background-color 0.4s ease-out, box-shadow 0.4s ease-out;
+      color: var(--ink-dark);
+      transition: max-width 0.42s var(--ease-expo), height 0.36s var(--ease-expo), padding 0.42s var(--ease-expo);
     }
 
-    .nav-pill::before {
-      content: "";
+    .nav-shadow,
+    .nav-glass,
+    .nav-overlay,
+    .nav-sheen,
+    .nav-fold,
+    .nav-rim {
       position: absolute;
       inset: 0;
-      border-radius: inherit;
-      padding: 1px;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      opacity: 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.16) 100%);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask-composite: exclude;
-      transition: opacity 0.35s ease-out;
     }
 
-    .site-header.is-scrolled {
-      padding: 14px 1.25rem 0;
+    .nav-shadow {
+      inset: -24px;
+      width: calc(100% + 48px);
+      height: calc(100% + 48px);
+      z-index: 0;
+      filter: drop-shadow(0 10px 24px rgba(4, 7, 15, 0.28));
     }
 
-    .site-header.is-scrolled .nav-pill {
-      max-width: var(--max-w);
-      height: 58px;
-      padding: 0 10px 0 18px;
-      border-radius: 999px;
-      background: rgba(18, 18, 22, 0.78);
-      -webkit-backdrop-filter: blur(20px);
-      backdrop-filter: blur(20px);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    .nav-glass {
+      z-index: 0;
+      isolation: isolate;
+      clip-path: var(--notch-clip);
+      -webkit-clip-path: var(--notch-clip);
+      -webkit-backdrop-filter: blur(7px) saturate(195%) brightness(1.07);
+      backdrop-filter: blur(7px) saturate(195%) brightness(1.07);
     }
 
-    .site-header.is-scrolled .nav-pill::before {
-      opacity: 1;
+    .nav-overlay {
+      z-index: 1;
+      clip-path: var(--notch-clip);
+      -webkit-clip-path: var(--notch-clip);
+      background: linear-gradient(180deg, rgba(248, 245, 240, 0.76) 0%, rgba(238, 241, 247, 0.68) 100%);
+    }
+
+    .nav-sheen {
+      z-index: 2;
+      clip-path: var(--notch-clip);
+      -webkit-clip-path: var(--notch-clip);
+      background:
+        linear-gradient(-56deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.42) 45%, rgba(255, 255, 255, 0.5) 49%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.02) 100%);
+    }
+
+    .nav-fold {
+      z-index: 2;
+      clip-path: var(--notch-clip);
+      -webkit-clip-path: var(--notch-clip);
+      background: linear-gradient(0deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 8px, rgba(255, 255, 255, 0) 22px);
+    }
+
+    .nav-rim {
+      z-index: 3;
+      overflow: visible;
+    }
+
+    .nav-pill > .brand,
+    .nav-pill > .nav-links,
+    .nav-pill > .nav-actions {
+      position: relative;
+      z-index: 4;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       justify-self: start;
       min-height: 44px;
-    }
-
-    .brand-mark {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, #ffffff 0%, #dcdcd8 100%);
-      color: var(--btn-ink);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 13px;
-      line-height: 1;
+      color: var(--ink-dark);
     }
 
     .brand-name {
       font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+
+    .site-header.is-scrolled .brand-name {
+      display: none;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1.5rem;
+      gap: 1.35rem;
     }
 
     .nav-links a {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-dark);
+      opacity: 0.86;
       padding: 8px 4px;
       min-height: 44px;
       display: inline-flex;
       align-items: center;
-      transition: color 0.2s ease-out;
+      transition: opacity 0.2s ease-out;
     }
 
     .nav-links a:hover,
     .nav-links a.is-current {
-      color: var(--ink-1);
+      opacity: 1;
+      text-decoration: underline;
+      text-decoration-color: var(--amber);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
     }
 
     .nav-actions {
       justify-self: end;
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
     }
 
     .lang-group {
       display: inline-flex;
       align-items: center;
-      background-color: rgba(255, 255, 255, 0.06);
+      background-color: rgba(14, 16, 21, 0.1);
       border-radius: 999px;
-      padding: 3px;
+      padding: 2px;
     }
 
     .lang-btn {
-      min-width: 36px;
-      min-height: 36px;
-      padding: 0 9px;
+      min-width: 34px;
+      min-height: 32px;
+      padding: 0 8px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      opacity: 0.72;
     }
 
     .lang-btn[aria-pressed="true"] {
-      background-color: rgba(255, 255, 255, 0.16);
+      opacity: 1;
+      background-color: #12151f;
       color: var(--ink-1);
     }
 
@@ -263,28 +290,29 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 40px;
-      padding: 0 18px;
-      border-radius: 12px;
+      min-height: 38px;
+      padding: 0 16px;
+      border-radius: 10px;
       font-size: 13px;
-      font-weight: 700;
-      color: var(--btn-ink);
-      background: linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 55%), #ccff00;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -2px 2px rgba(31,77,0,0.3);
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(0,0,0,0.14) 100%), #12151f;
+      box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.28), 0 4px 14px -3px rgba(4,7,15,0.34);
       white-space: nowrap;
       transition: transform 0.25s var(--ease-expo);
     }
 
     .btn-chrome:hover {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
 
     .menu-toggle {
       display: none;
       width: 44px;
       height: 44px;
-      border-radius: 999px;
-      background-color: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      background-color: rgba(14, 16, 21, 0.08);
+      color: var(--ink-dark);
       align-items: center;
       justify-content: center;
     }
@@ -292,16 +320,16 @@
     .mobile-drawer {
       display: none;
       position: fixed;
-      top: 82px;
+      top: 66px;
       left: 1.25rem;
       right: 1.25rem;
       z-index: 48;
-      background-color: rgba(18, 18, 22, 0.96);
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
-      border-radius: var(--radius-lg);
-      padding: 1rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background-color: #f6f3ec;
+      color: var(--ink-dark);
+      border: 1px solid rgba(14, 16, 21, 0.14);
+      border-radius: 24px;
+      padding: 0.9rem;
+      box-shadow: 0 24px 54px rgba(4, 7, 15, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .mobile-drawer.is-open {
@@ -314,9 +342,10 @@
       display: flex;
       align-items: center;
       padding: 0 0.85rem;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 15px;
-      font-weight: 500;
+      font-weight: 600;
+      color: var(--ink-dark);
     }
 
     /* Docs Shell Layout */
@@ -659,14 +688,16 @@
     }
 
     @media (max-width: 960px) {
-      .nav-pill {
-        grid-template-columns: auto auto;
-        justify-content: space-between;
-        padding: 0 1.25rem;
+      .site-header {
+        padding: 0 8px;
       }
 
-      .site-header.is-scrolled .nav-pill {
-        padding: 0 10px 0 14px;
+      .nav-pill {
+        max-width: 100%;
+        height: 54px;
+        grid-template-columns: auto auto;
+        justify-content: space-between;
+        padding: 0 26px;
       }
 
       .nav-links {
@@ -730,7 +761,20 @@
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <header class="site-header" id="siteHeader">
-    <div class="nav-pill">
+    <div class="nav-pill" id="navPill">
+      <div class="nav-shadow" aria-hidden="true">
+        <svg id="navShadowSvg" width="100%" height="100%">
+          <path id="navShadowPath" fill="rgba(4, 7, 15, 0.28)" transform="translate(24, 27)" />
+        </svg>
+      </div>
+      <div class="nav-glass" aria-hidden="true"></div>
+      <div class="nav-overlay" aria-hidden="true"></div>
+      <div class="nav-sheen" aria-hidden="true"></div>
+      <div class="nav-fold" aria-hidden="true"></div>
+      <svg class="nav-rim" id="navRimSvg" aria-hidden="true">
+        <path id="navRimPath" fill="none" stroke="rgba(255, 255, 255, 0.88)" stroke-width="1.5" stroke-linejoin="round" />
+      </svg>
+
       <a class="brand" href="./index.html" aria-label="Notchtiva home">
         <img src="./assets/notchtiva-logo.png" alt="" width="24" height="24" style="border-radius: 6px; object-fit: cover;" />
         <span class="brand-name">Notchtiva</span>
@@ -1009,7 +1053,29 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
     window.addEventListener('DOMContentLoaded', () => {
       const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const headerEl = document.getElementById('siteHeader');
+      const navPill = document.getElementById('navPill');
+      const navRimSvg = document.getElementById('navRimSvg');
+      const navRimPath = document.getElementById('navRimPath');
+      const navShadowSvg = document.getElementById('navShadowSvg');
+      const navShadowPath = document.getElementById('navShadowPath');
       const progEl = document.getElementById('scrollProgress');
+
+      function syncNotchClip() {
+        if (!navPill || !navRimPath || !navShadowPath) return;
+        const w = Math.max(120, Math.round(navPill.offsetWidth));
+        const h = Math.max(44, Math.round(navPill.offsetHeight));
+        const e = Math.min(20, Math.max(14, Math.round(w * 0.03)));
+        const eh = Math.round(h * 0.44);
+        const r = Math.min(24, Math.round(h * 0.42));
+        const clip = `M 0 0 H ${w} C ${(w - e * 0.32).toFixed(1)} 0, ${(w - e).toFixed(1)} ${(eh * 0.42).toFixed(1)}, ${(w - e).toFixed(1)} ${eh} V ${h - r} C ${(w - e).toFixed(1)} ${(h - r * 0.38).toFixed(1)}, ${(w - e - r * 0.38).toFixed(1)} ${h}, ${w - e - r} ${h} H ${e + r} C ${(e + r * 0.38).toFixed(1)} ${h}, ${e} ${(h - r * 0.38).toFixed(1)}, ${e} ${h - r} V ${eh} C ${e} ${(eh * 0.42).toFixed(1)}, ${(e * 0.32).toFixed(1)} 0, 0 0 Z`;
+        navPill.style.setProperty('--notch-clip', `path("${clip}")`);
+        navRimSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        navRimPath.setAttribute('d', `M 0 0.75 C ${(e * 0.32).toFixed(1)} 0.75, ${e} ${(eh * 0.42).toFixed(1)}, ${e} ${eh} V ${h - r} C ${e} ${(h - r * 0.38).toFixed(1)}, ${(e + r * 0.38).toFixed(1)} ${h - 0.75}, ${e + r} ${h - 0.75} H ${w - e - r} C ${(w - e - r * 0.38).toFixed(1)} ${h - 0.75}, ${(w - e).toFixed(1)} ${(h - r * 0.38).toFixed(1)}, ${(w - e).toFixed(1)} ${h - r} V ${eh} C ${(w - e).toFixed(1)} ${(eh * 0.42).toFixed(1)}, ${(w - e * 0.32).toFixed(1)} 0.75, ${w} 0.75`);
+        navShadowSvg.setAttribute('viewBox', `0 0 ${w + 48} ${h + 48}`);
+        navShadowPath.setAttribute('d', clip);
+      }
+      if ('ResizeObserver' in window && navPill) new ResizeObserver(syncNotchClip).observe(navPill);
+      syncNotchClip();
 
       const syncScrollChrome = () => {
         if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 36);
@@ -1088,6 +1154,13 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
           mobileDrawer.classList.remove('is-open');
           menuBtn.setAttribute('aria-expanded', 'false');
         });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileDrawer.classList.contains('is-open')) {
+          mobileDrawer.classList.remove('is-open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.focus();
+        }
       });
 
       // Copy buttons
