@@ -1020,9 +1020,12 @@
 
       let wasScrolled = null;
       let clipTimer = 0;
+      function getScrollY() {
+        return Math.max(window.scrollY || 0, document.documentElement ? document.documentElement.scrollTop : 0, document.body ? document.body.scrollTop : 0);
+      }
       function updateScroll() {
-        const y = window.scrollY;
-        const scrolled = y > 24;
+        const y = getScrollY();
+        const scrolled = y > 8;
         siteHeader.classList.toggle('is-scrolled', scrolled);
         if (scrolled !== wasScrolled) {
           wasScrolled = scrolled;
@@ -1039,6 +1042,7 @@
         scrollLine.style.transform = `scaleX(${Math.min(1, Math.max(0, y / docH)).toFixed(4)})`;
       }
       window.addEventListener('scroll', updateScroll, { passive: true });
+      document.addEventListener('scroll', updateScroll, { passive: true, capture: true });
       window.addEventListener('resize', syncNotchClip);
       if ('ResizeObserver' in window && navShell) new ResizeObserver(syncNotchClip).observe(navShell);
       syncNotchClip();
