@@ -62,6 +62,34 @@
       scroll-padding-top: 96px;
       caret-color: var(--amber);
       accent-color: var(--amber);
+      color-scheme: dark;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: #111622;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(211, 218, 232, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(242, 169, 59, 0.68);
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      html {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(211, 218, 232, 0.24) #111622;
+      }
     }
 
     body {
@@ -83,19 +111,6 @@
     .container {
       width: min(100% - 2.5rem, var(--max-w));
       margin-inline: auto;
-    }
-
-    .scroll-line {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      z-index: 90;
-      background: linear-gradient(90deg, var(--lime), var(--amber));
-      transform-origin: left center;
-      transform: scaleX(0);
-      pointer-events: none;
     }
 
     .hero-top-ivory {
@@ -696,8 +711,6 @@
   </style>
 </head>
 <body>
-  <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
-
   <header class="site-header" id="siteHeader">
     <div class="nav-shell" id="navShell">
       <div class="nav-shadow" aria-hidden="true">
@@ -996,7 +1009,6 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage
       const navRimPath = document.getElementById('navRimPath');
       const navShadowSvg = document.getElementById('navShadowSvg');
       const navShadowPath = document.getElementById('navShadowPath');
-      const scrollLine = document.getElementById('scrollLine');
 
       function syncNotchClip() {
         if (!navShell || !navRimPath || !navShadowPath) return;
@@ -1034,8 +1046,6 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage
           };
           clipTimer = requestAnimationFrame(pump);
         }
-        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        scrollLine.style.transform = `scaleX(${Math.min(1, Math.max(0, y / docH)).toFixed(4)})`;
       }
       window.addEventListener('scroll', updateScroll, { passive: true });
       document.addEventListener('scroll', updateScroll, { passive: true, capture: true });

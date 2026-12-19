@@ -57,6 +57,34 @@
       color: var(--ink-1);
       overflow-x: clip;
       scroll-padding-top: 96px;
+      color-scheme: dark;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: #111622;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(211, 218, 232, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(242, 169, 59, 0.68);
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      html {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(211, 218, 232, 0.24) #111622;
+      }
     }
 
     body {
@@ -109,19 +137,6 @@
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
-    }
-
-    .scroll-progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      z-index: 80;
-      background-color: var(--accent);
-      transform-origin: left center;
-      transform: scaleX(0);
-      pointer-events: none;
     }
 
     /* Top-Docked Concave-Eared Liquid Glass Notch Navbar */
@@ -767,7 +782,6 @@
   </style>
 </head>
 <body>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <header class="site-header" id="siteHeader">
     <div class="nav-pill" id="navPill">
@@ -1067,7 +1081,6 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
       const navRimPath = document.getElementById('navRimPath');
       const navShadowSvg = document.getElementById('navShadowSvg');
       const navShadowPath = document.getElementById('navShadowPath');
-      const progEl = document.getElementById('scrollProgress');
 
       function syncNotchClip() {
         if (!navPill || !navRimPath || !navShadowPath) return;
@@ -1088,8 +1101,6 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
 
       const syncScrollChrome = () => {
         if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 36);
-        const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        if (progEl) progEl.style.transform = 'scaleX(' + Math.min(1, Math.max(0, window.scrollY / h)).toFixed(4) + ')';
       };
       window.addEventListener('scroll', syncScrollChrome, { passive: true });
       syncScrollChrome();
