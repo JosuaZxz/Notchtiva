@@ -167,10 +167,7 @@
     }
 
     .nav-shadow,
-    .nav-glass,
-    .nav-overlay,
-    .nav-sheen,
-    .nav-fold,
+    .nav-surface,
     .nav-rim {
       position: absolute;
       inset: 0;
@@ -184,39 +181,21 @@
       width: calc(100% + 48px);
       height: calc(100% + 48px);
       z-index: 0;
-      filter: drop-shadow(0 10px 24px rgba(4, 7, 15, 0.28));
+      filter: drop-shadow(0 10px 22px rgba(4, 7, 15, 0.28));
+      contain: layout style;
     }
 
-    .nav-glass {
-      z-index: 0;
-      isolation: isolate;
-      clip-path: var(--notch-clip);
-      -webkit-clip-path: var(--notch-clip);
-      -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
-      backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
-    }
-
-    .nav-overlay {
+    .nav-surface {
       z-index: 1;
       clip-path: var(--notch-clip);
       -webkit-clip-path: var(--notch-clip);
-      background: linear-gradient(180deg, rgba(246, 243, 236, 0.86) 0%, rgba(238, 241, 246, 0.8) 100%);
-    }
-
-    .nav-sheen {
-      z-index: 2;
-      clip-path: var(--notch-clip);
-      -webkit-clip-path: var(--notch-clip);
+      -webkit-backdrop-filter: blur(12px) saturate(160%) brightness(1.04);
+      backdrop-filter: blur(12px) saturate(160%) brightness(1.04);
       background:
+        linear-gradient(0deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 8px, rgba(255, 255, 255, 0) 22px),
         linear-gradient(-56deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.42) 45%, rgba(255, 255, 255, 0.5) 49%, rgba(255, 255, 255, 0) 60%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.02) 100%);
-    }
-
-    .nav-fold {
-      z-index: 2;
-      clip-path: var(--notch-clip);
-      -webkit-clip-path: var(--notch-clip);
-      background: linear-gradient(0deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 8px, rgba(255, 255, 255, 0) 22px);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.02) 100%),
+        linear-gradient(180deg, rgba(246, 243, 236, 0.86) 0%, rgba(238, 241, 246, 0.8) 100%);
     }
 
     .nav-rim {
@@ -790,10 +769,7 @@
           <path id="navShadowPath" fill="rgba(4, 7, 15, 0.28)" transform="translate(24, 27)" />
         </svg>
       </div>
-      <div class="nav-glass" aria-hidden="true"></div>
-      <div class="nav-overlay" aria-hidden="true"></div>
-      <div class="nav-sheen" aria-hidden="true"></div>
-      <div class="nav-fold" aria-hidden="true"></div>
+      <div class="nav-surface" aria-hidden="true"></div>
       <svg class="nav-rim" id="navRimSvg" aria-hidden="true">
         <path id="navRimPath" fill="none" stroke="rgba(255, 255, 255, 0.88)" stroke-width="1.5" stroke-linejoin="round" />
       </svg>
