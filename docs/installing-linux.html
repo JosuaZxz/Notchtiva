@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installing Notchtiva on Linux | Step-by-Step Guide</title>
+  <meta name="description" content="Your Notchtiva v0.5.2 Linux download has started. Follow these clear step-by-step instructions for Debian/Ubuntu (.deb) and portable AppImage." />
+  <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js');
+  </script>
+  <style>
+    @view-transition {
+      navigation: auto;
+    }
+
+    :root {
+      --blue: #111622;
+      --blue-deep: #0b0e17;
+      --lime: #f2ede4;
+      --lime-ink: #111318;
+      --lime-sub: #383e4d;
+      --amber: #f2a93b;
+      --amber-hi: #ffba4d;
+      --obsidian-btn: #12151f;
+      --obsidian-btn-hi: #1e2334;
+      --white: #ffffff;
+      --ink-dark: #0e1015;
+      --ink-card: #171818;
+      --ink-card-sub: #4a4e58;
+      --ink-sub-blue: #d3dae8;
+      --ok: #34d399;
+      --f-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.18, 0.9, 0.25, 1);
+      --edge-cell: 12px;
+      --max-w: 1140px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background-color: var(--amber);
+      color: var(--ink-dark);
+    }
+
+    html {
+      background-color: var(--blue);
+      color: var(--white);
+      overflow-x: clip;
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+      caret-color: var(--amber);
+      accent-color: var(--amber);
+    }
+
+    body {
+      font-family: var(--f-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      background-color: var(--blue);
+      color: var(--white);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    code, pre, kbd, .mono { font-family: var(--f-mono); }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2.5px solid var(--amber); outline-offset: 2px; }
+
+    .container {
+      width: min(100% - 2.5rem, var(--max-w));
+      margin-inline: auto;
+    }
+
+    .scroll-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 90;
+      background: linear-gradient(90deg, var(--lime), var(--amber));
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    .hero-top-ivory {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 67px;
+      background-color: var(--lime);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .dither-wave-hero {
+      position: absolute;
+      top: 66px;
+      left: 0;
+      right: 0;
+      height: calc(14 * var(--edge-cell));
+      background-color: var(--lime);
+      background-image: url('./assets/dither-waves.svg');
+      background-repeat: repeat-x;
+      background-position: 50% bottom;
+      background-size: calc(192 * var(--edge-cell)) 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .dither-wave-hero::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 4px;
+      background-color: var(--blue);
+    }
+
+    .dither-strip {
+      position: relative;
+      width: 100%;
+      height: calc(12 * var(--edge-cell));
+      background-color: var(--lime);
+      background-image: url('./assets/dither-edge.svg');
+      background-repeat: repeat-x;
+      background-position: 50% bottom;
+      background-size: calc(192 * var(--edge-cell)) 100%;
+      pointer-events: none;
+      margin-top: -1px;
+      margin-bottom: -1px;
+    }
+
+    .dither-strip::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 5px;
+      background-color: var(--blue);
+    }
+
+    .dither-strip.is-inverted { transform: scale(-1); }
+
+    /* Liquid Glass Top-Docked Navbar (Dose Cap Slot 1/1) */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .nav-shell {
+      pointer-events: auto;
+      position: relative;
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      height: 68px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1.25rem;
+      color: var(--ink-dark);
+      transition: max-width 0.28s var(--ease-out), height 0.24s var(--ease-out), padding 0.26s var(--ease-out), gap 0.24s var(--ease-out);
+    }
+
+    .nav-shadow, .nav-glass, .nav-overlay, .nav-sheen, .nav-fold, .nav-rim {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s var(--ease-out);
+    }
+
+    .site-header.is-scrolled { padding: 0 12px; }
+    .site-header.is-scrolled .nav-shell { max-width: 820px; height: 58px; padding: 0 38px; gap: 0.9rem; }
+    .site-header.is-scrolled .nav-shadow,
+    .site-header.is-scrolled .nav-glass,
+    .site-header.is-scrolled .nav-overlay,
+    .site-header.is-scrolled .nav-sheen,
+    .site-header.is-scrolled .nav-fold,
+    .site-header.is-scrolled .nav-rim { opacity: 1; }
+    .site-header.is-scrolled .brand-name { max-width: 0; opacity: 0; margin-left: -9px; }
+
+    .nav-shadow { inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); z-index: 0; filter: drop-shadow(0 10px 24px rgba(4, 7, 15, 0.28)); }
+
+    .nav-glass {
+      z-index: 0;
+      isolation: isolate;
+      clip-path: var(--notch-clip);
+      -webkit-clip-path: var(--notch-clip);
+      -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+      backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+    }
+
+    .nav-overlay {
+      z-index: 1;
+      clip-path: var(--notch-clip);
+      -webkit-clip-path: var(--notch-clip);
+      background: linear-gradient(180deg, rgba(246, 243, 236, 0.88) 0%, rgba(238, 241, 246, 0.82) 100%);
+    }
+
+    .nav-sheen {
+      z-index: 2;
+      clip-path: var(--notch-clip);
+      -webkit-clip-path: var(--notch-clip);
+      background:
+        linear-gradient(-56deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.42) 45%, rgba(255, 255, 255, 0.52) 49%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.02) 100%);
+    }
+
+    .nav-fold {
+      z-index: 2;
+      clip-path: var(--notch-clip);
+      -webkit-clip-path: var(--notch-clip);
+      background: linear-gradient(0deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 8px, rgba(255, 255, 255, 0) 22px);
+    }
+
+    .nav-rim { z-index: 3; overflow: visible; }
+    .nav-shell > .brand, .nav-shell > .nav-links, .nav-shell > .nav-actions { position: relative; z-index: 4; }
+
+    .brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: var(--ink-dark); }
+    .brand-icon { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .brand-name { font-family: var(--f-display); font-size: 16.5px; font-weight: 700; letter-spacing: -0.025em; max-width: 112px; overflow: hidden; white-space: nowrap; transition: max-width 0.24s var(--ease-out), opacity 0.2s var(--ease-out), margin-left 0.24s var(--ease-out); }
+
+    .nav-links { display: flex; align-items: center; justify-content: center; gap: 1.35rem; }
+    .nav-links a { font-size: 14px; font-weight: 500; padding: 8px 2px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; position: relative; color: var(--ink-dark); opacity: 0.9; transition: opacity 0.16s ease; }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a.is-current::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; border-radius: 2px; background-color: var(--amber); }
+
+    .nav-actions { display: flex; align-items: center; gap: 0.55rem; }
+    .lang-group { display: inline-flex; align-items: center; background-color: rgba(14, 16, 21, 0.1); border-radius: 999px; padding: 2px; }
+    .lang-btn { min-width: 34px; min-height: 32px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--ink-dark); opacity: 0.72; }
+    .lang-btn[aria-pressed="true"] { opacity: 1; background-color: var(--obsidian-btn); color: var(--white); }
+
+    .btn-nav-blue {
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--white);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0.14) 100%), var(--obsidian-btn);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.28), 0 4px 14px -3px rgba(4, 7, 15, 0.34);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .menu-toggle { display: none; width: 44px; height: 44px; border-radius: 12px; background-color: rgba(14, 16, 21, 0.08); color: var(--ink-dark); align-items: center; justify-content: center; }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 66px;
+      left: 1.25rem;
+      right: 1.25rem;
+      z-index: 58;
+      background-color: #f6f3ec;
+      color: var(--ink-dark);
+      border: 1px solid rgba(14, 16, 21, 0.14);
+      border-radius: 26px;
+      padding: 0.85rem;
+      box-shadow: 0 24px 54px rgba(4, 7, 15, 0.42);
+    }
+    .mobile-drawer.is-open { display: grid; gap: 0.25rem; }
+    .mobile-drawer a { min-height: 44px; display: flex; align-items: center; padding: 0 0.9rem; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink-dark); }
+
+    /* Hero Band */
+    .guide-hero {
+      position: relative;
+      background-color: var(--blue);
+      padding: calc(66px + 14 * var(--edge-cell) + 0.5rem) 0 2.75rem;
+      text-align: center;
+      isolation: isolate;
+    }
+
+    .guide-hero .container { position: relative; z-index: 2; }
+
+    .dl-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background-color: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: var(--ok);
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 1.15rem;
+    }
+
+    .guide-title {
+      font-family: var(--f-display);
+      font-size: clamp(2rem, 4.2vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+
+    .guide-sub {
+      margin: 0.85rem auto 0;
+      max-width: 60ch;
+      font-size: 16.5px;
+      color: var(--ink-sub-blue);
+    }
+
+    .pkg-seg {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-top: 1.5rem;
+    }
+
+    .pkg-seg-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 999px;
+      background-color: var(--amber);
+      pointer-events: none;
+      transition: transform 0.34s var(--ease-spring), width 0.34s var(--ease-spring), height 0.24s var(--ease-out);
+      z-index: 0;
+    }
+
+    .pkg-tab {
+      position: relative;
+      z-index: 1;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--white);
+      transition: color 0.2s ease-out;
+    }
+
+    .pkg-tab[aria-pressed="true"] { color: var(--ink-dark); }
+
+    .retry-bar {
+      margin-top: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    .btn-amber {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 13px;
+      font-family: var(--f-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.1) 46%, rgba(65, 36, 0, 0.12) 100%), var(--amber);
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.85), 0 8px 20px -4px rgba(17, 22, 34, 0.28);
+      transition: transform 0.2s var(--ease-spring), background-color 0.16s ease;
+    }
+
+    .btn-amber:hover { transform: translateY(-2px); background-color: var(--amber-hi); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--white);
+      transition: background-color 0.16s ease;
+    }
+
+    .btn-ghost:hover { background-color: rgba(255, 255, 255, 0.08); }
+
+    /* Steps Band */
+    .steps-band {
+      background-color: var(--blue);
+      padding: 0.75rem 0 4.5rem;
+    }
+
+    .steps-list {
+      display: grid;
+      gap: 1.65rem;
+    }
+
+    .step-card {
+      background-color: var(--white);
+      color: var(--ink-card);
+      border-radius: 26px;
+      padding: 1.85rem;
+      box-shadow: 0 24px 56px rgba(4, 7, 15, 0.45);
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 1.85rem;
+      align-items: center;
+    }
+
+    .step-card.is-reversed .step-copy { order: 2; }
+    .step-card.is-reversed .step-media { order: 1; }
+
+    .step-num-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--amber);
+      color: var(--ink-dark);
+      font-family: var(--f-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step-source-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background-color: #f3efe6;
+      border: 1px solid rgba(17, 22, 34, 0.16);
+      color: var(--ink-dark);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .step-title {
+      font-family: var(--f-display);
+      font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .step-desc {
+      margin-top: 0.65rem;
+      font-size: 15px;
+      color: var(--ink-card-sub);
+    }
+
+    .step-action-line {
+      margin-top: 0.95rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 12px;
+      background-color: #f3efe6;
+      border: 1px solid rgba(17, 22, 34, 0.14);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+
+    /* Visual Linux Command & GUI Guide Diagrams (honestly labeled as guides) */
+    .cmd-diagram {
+      background-color: #0b0e17;
+      color: var(--white);
+      border-radius: 16px;
+      padding: 1.15rem 1.2rem;
+      border: 1.5px solid #2b354b;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--f-mono);
+      font-size: 12px;
+      color: #a2adbf;
+    }
+
+    .cmd-highlight-row {
+      display: grid;
+      gap: 0.5rem;
+      background-color: #161d2c;
+      border: 2px solid var(--amber);
+      border-radius: 12px;
+      padding: 0.8rem 0.9rem;
+    }
+
+    .cmd-highlight-row code {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #ffffff;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .arrow-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background-color: var(--amber);
+      color: var(--ink-dark);
+      font-family: var(--f-display);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .copy-mini {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background-color: var(--amber);
+      color: var(--ink-dark);
+      font-size: 13px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .gui-diagram {
+      background-color: #f3efe6;
+      color: var(--ink-dark);
+      border: 1.5px solid rgba(17, 22, 34, 0.25);
+      border-radius: 16px;
+      padding: 1.15rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .gui-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      background-color: var(--white);
+      border-radius: 10px;
+      border: 1px solid rgba(17, 22, 34, 0.16);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .gui-row.is-target {
+      border: 2.5px solid #8a4b00;
+      background-color: #fdf6e9;
+    }
+
+    .gui-toggle-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: #12151f;
+      color: var(--amber);
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .shot-frame {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      margin-inline: auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #0b0e17;
+      border: 2px solid rgba(17, 22, 34, 0.18);
+      line-height: 0;
+    }
+
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Warm Pearl Ivory Runtime Notes Band */
+    .notes-band {
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      padding: 3rem 0 3.5rem;
+    }
+
+    .notes-card {
+      background-color: var(--white);
+      color: var(--ink-card);
+      border-radius: 24px;
+      padding: 1.75rem;
+      border: 1px solid rgba(17, 22, 34, 0.12);
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .notes-card h2 {
+      font-family: var(--f-display);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      letter-spacing: -0.03em;
+    }
+
+    .notes-card p {
+      color: var(--ink-card-sub);
+      font-size: 15px;
+      max-width: 68ch;
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--blue-deep);
+      padding: 3.25rem 0 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ft-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .site-footer .brand { color: var(--white); }
+    .ft-col h4 { font-size: 13px; font-weight: 700; color: #a2adbf; margin-bottom: 0.75rem; }
+    .ft-col ul { list-style: none; display: grid; gap: 0.5rem; font-size: 14px; }
+    .ft-col a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    @media (max-width: 900px) {
+      .step-card {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1.4rem;
+        gap: 1.25rem;
+      }
+      .step-card.is-reversed .step-copy { order: 1; }
+      .step-card.is-reversed .step-media { order: 2; }
+    }
+
+    @media (max-width: 820px) {
+      :root { --edge-cell: 10px; }
+      .nav-shell { grid-template-columns: auto auto; justify-content: space-between; }
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .site-header.is-scrolled { padding: 0 8px; }
+      .site-header.is-scrolled .nav-shell { max-width: 100%; height: 54px; padding: 0 24px; }
+      .site-header.is-scrolled .brand-name { max-width: 112px; opacity: 1; margin-left: 0; }
+      .ft-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      :root { --edge-cell: 8px; }
+      .nav-cta-desktop { display: none; }
+      .pkg-seg { display: flex; flex-wrap: nowrap; width: 100%; max-width: 340px; margin-inline: auto; }
+      .pkg-tab { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 11.5px; white-space: nowrap; }
+      .ft-grid { grid-template-columns: 1fr; }
+      .retry-bar { flex-direction: column; align-items: stretch; }
+      .btn-amber, .btn-ghost { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="nav-shell" id="navShell">
+      <div class="nav-shadow" aria-hidden="true">
+        <svg id="navShadowSvg" width="100%" height="100%">
+          <path id="navShadowPath" fill="rgba(4, 7, 15, 0.28)" transform="translate(24, 27)" />
+        </svg>
+      </div>
+      <div class="nav-glass" aria-hidden="true"></div>
+      <div class="nav-overlay" aria-hidden="true"></div>
+      <div class="nav-sheen" aria-hidden="true"></div>
+      <div class="nav-fold" aria-hidden="true"></div>
+      <svg class="nav-rim" id="navRimSvg" aria-hidden="true">
+        <path id="navRimPath" fill="none" stroke="rgba(255, 255, 255, 0.88)" stroke-width="1.5" stroke-linejoin="round" />
+      </svg>
+
+      <a class="brand" href="./index.html" aria-label="Notchtiva home">
+        <img class="brand-icon" src="./assets/notchtiva-logo.png" alt="" width="28" height="28" />
+        <span class="brand-name">Notchtiva</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html" data-i18n="nav_home">Home</a>
+        <a href="./download.html" class="is-current" data-i18n="nav_dl">Download</a>
+        <a href="./docs.html" data-i18n="nav_docs">Docs</a>
+        <a href="./whats-new.html" data-i18n="nav_changelog">Changelog</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-group" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
+        </div>
+        <a class="btn-nav-blue nav-cta-desktop" href="./download.html" data-i18n="nav_all">All Platforms</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <a href="./index.html" data-i18n="nav_home">Home</a>
+    <a href="./download.html" data-i18n="nav_dl">Download</a>
+    <a href="./docs.html" data-i18n="nav_docs">Docs</a>
+    <a href="./whats-new.html" data-i18n="nav_changelog">Changelog</a>
+  </nav>
+
+  <main>
+    <section class="guide-hero">
+      <div class="hero-top-ivory" aria-hidden="true"></div>
+      <div class="dither-wave-hero" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="dl-status-pill" id="dlStatusPill" role="status" aria-live="polite">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span id="dlStatusText" data-i18n="status_ready">Linux Installation Guide (v0.5.2)</span>
+        </div>
+        <h1 class="guide-title" data-i18n="hero_title">How to Install Notchtiva on Linux</h1>
+        <p class="guide-sub" data-i18n="hero_sub">Pick your package format (.deb or portable AppImage) and follow the steps below. Built on Ubuntu 24.04 with native MPRIS2 media sync.</p>
+
+        <div class="pkg-seg" id="pkgSeg" role="group" aria-label="Select Linux package format">
+          <span class="pkg-seg-thumb" id="pkgThumb" aria-hidden="true"></span>
+          <button type="button" class="pkg-tab" data-pkg="deb" aria-pressed="true">Debian / Ubuntu (.deb)</button>
+          <button type="button" class="pkg-tab" data-pkg="appimage" aria-pressed="false">AppImage (Portable)</button>
+        </div>
+
+        <div class="retry-bar">
+          <a class="btn-amber" id="retryLinBtn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.deb">
+            <span id="retryLinLabel">Download .deb Again (3.47 MiB)</span>
+          </a>
+          <a class="btn-ghost" href="./installing-windows.html" data-i18n="switch_win">Windows Guide</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-band">
+      <div class="container">
+        <!-- .DEB FLOW -->
+        <div class="steps-list" id="debFlow">
+          <article class="step-card">
+            <div class="step-copy">
+              <div class="step-num-row">
+                <span class="step-badge" data-i18n="s1_badge">STEP 1</span>
+                <span class="step-source-tag" data-i18n="tag_guide">Visual Command Guide</span>
+              </div>
+              <h2 class="step-title" data-i18n="d1_t">Open your Downloads folder in Terminal</h2>
+              <p class="step-desc" data-i18n="d1_p">After Notchtiva_0.5.2_amd64.deb finishes downloading, open your Terminal app and navigate to ~/Downloads (or right-click inside the Downloads folder and select Open in Terminal).</p>
+              <div class="step-action-line" data-i18n="d1_act">Action: Change directory into ~/Downloads.</div>
+            </div>
+            <div class="step-media">
+              <div class="cmd-diagram">
+                <div class="cmd-head">
+                  <span>Terminal (bash / zsh)</span>
+                  <span>Ubuntu / Debian</span>
+                </div>
+                <div class="cmd-highlight-row">
+                  <span class="arrow-cue" data-i18n="d1_arr">1. Run this first</span>
+                  <code id="debCmd1">cd ~/Downloads</code>
+                </div>
+                <button type="button" class="copy-mini" data-copy="debCmd1" data-i18n="copy_cmd">Copy Command</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="step-card is-reversed">
+            <div class="step-copy">
+              <div class="step-num-row">
+                <span class="step-badge" data-i18n="s2_badge">STEP 2</span>
+                <span class="step-source-tag" data-i18n="tag_guide">Visual Command Guide</span>
+              </div>
+              <h2 class="step-title" data-i18n="d2_t">Install the .deb package with apt</h2>
+              <p class="step-desc" data-i18n="d2_p">Using apt instead of dpkg resolves WebKitGTK 4.1 dependencies automatically. Enter your Linux login password when prompted (typing stays hidden for security).</p>
+              <div class="step-action-line" data-i18n="d2_act">Action: Paste the command below and press Enter.</div>
+            </div>
+            <div class="step-media">
+              <div class="cmd-diagram">
+                <div class="cmd-head">
+                  <span>Terminal (bash / zsh)</span>
+                  <span>apt install</span>
+                </div>
+                <div class="cmd-highlight-row">
+                  <span class="arrow-cue" data-i18n="d2_arr">2. Install package</span>
+                  <code id="debCmd2">sudo apt install ./Notchtiva_0.5.2_amd64.deb</code>
+                </div>
+                <button type="button" class="copy-mini" data-copy="debCmd2" data-i18n="copy_cmd">Copy Command</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-copy">
+              <div class="step-num-row">
+                <span class="step-badge" data-i18n="s3_badge">STEP 3</span>
+                <span class="step-source-tag" data-i18n="tag_real">Real Screenshot</span>
+              </div>
+              <h2 class="step-title" data-i18n="done_t">Launch Notchtiva from your app menu</h2>
+              <p class="step-desc" data-i18n="done_p">Search for Notchtiva in your desktop launcher (or run notchtiva in Terminal). It docks at the top edge and connects automatically to Spotify, browsers, and players via D-Bus MPRIS2.</p>
+              <div class="step-action-line" data-i18n="done_act">Uninstall anytime: sudo apt remove notchtiva</div>
+            </div>
+            <div class="step-media">
+              <div class="shot-frame">
+                <img src="./screenshots/notchtiva-idle-capsule.png" width="760" height="530" alt="Notchtiva pill running at the top center of the desktop" />
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- APPIMAGE FLOW -->
+        <div class="steps-list" id="appimageFlow" hidden>
+          <article class="step-card">
+            <div class="step-copy">
+              <div class="step-num-row">
+                <span class="step-badge" data-i18n="s1_badge">STEP 1</span>
+                <span class="step-source-tag" data-i18n="tag_guide">Visual Guide (GUI Option)</span>
+              </div>
+              <h2 class="step-title" data-i18n="a1_t">Mark the AppImage as executable</h2>
+              <p class="step-desc" data-i18n="a1_p">Linux disables running downloaded files directly by default for safety. Right-click Notchtiva_0.5.2_amd64.AppImage in your file manager, open Properties -> Permissions, and enable execution.</p>
+              <div class="step-action-line" data-i18n="a1_act">Or run chmod +x in Terminal (Step 2).</div>
+            </div>
+            <div class="step-media">
+              <div class="gui-diagram" role="img" aria-label="Visual guide highlighting the executable permission toggle in Linux file properties">
+                <div class="gui-row">
+                  <span data-i18n="gui_r1">File: Notchtiva_0.5.2_amd64.AppImage</span>
+                  <span>78.65 MiB</span>
+                </div>
+                <div class="gui-row">
+                  <span data-i18n="gui_r2">Properties -&gt; Permissions</span>
+                  <span>x86_64</span>
+                </div>
+                <div class="gui-row is-target">
+                  <span data-i18n="gui_r3">Allow executing file as program</span>
+                  <span class="gui-toggle-pill" data-i18n="gui_on">TURN ON</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="step-card is-reversed">
+            <div class="step-copy">
+              <div class="step-num-row">
+                <span class="step-badge" data-i18n="s2_badge">STEP 2</span>
+                <span class="step-source-tag" data-i18n="tag_guide">Visual Command Guide</span>
+              </div>
+              <h2 class="step-title" data-i18n="a2_t">Run directly from Terminal</h2>
+              <p class="step-desc" data-i18n="a2_p">This one-line command marks the file executable and launches Notchtiva immediately. On Ubuntu 24.04+, install libfuse2t64 first or append --appimage-extract-and-run.</p>
+              <div class="step-action-line" data-i18n="a2_act">Action: Paste into Terminal and press Enter.</div>
+            </div>
+            <div class="step-media">
+              <div class="cmd-diagram">
+                <div class="cmd-head">
+                  <span>Terminal (bash / zsh)</span>
+                  <span>AppImage</span>
+                </div>
+                <div class="cmd-highlight-row">
+                  <span class="arrow-cue" data-i18n="a2_arr">2. Make executable &amp; start</span>
+                  <code id="appCmd1">cd ~/Downloads
+chmod +x Notchtiva_0.5.2_amd64.AppImage
+./Notchtiva_0.5.2_amd64.AppImage</code>
+                </div>
+                <button type="button" class="copy-mini" data-copy="appCmd1" data-i18n="copy_cmd">Copy Command</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-copy">
+              <div class="step-num-row">
+                <span class="step-badge" data-i18n="s3_badge">STEP 3</span>
+                <span class="step-source-tag" data-i18n="tag_real">Real Screenshot</span>
+              </div>
+              <h2 class="step-title" data-i18n="done_t">Launch Notchtiva from your app menu</h2>
+              <p class="step-desc" data-i18n="a3_p">Notchtiva docks at the top edge immediately with zero system-wide installation. Move your cursor over the pill to expand media lyrics, FX math, clipboard, and controls.</p>
+              <div class="step-action-line" data-i18n="a3_act">Tip: Move the AppImage to ~/Applications to keep Downloads tidy.</div>
+            </div>
+            <div class="step-media">
+              <div class="shot-frame">
+                <img src="./screenshots/notchtiva-idle-capsule.png" width="760" height="530" alt="Notchtiva pill running at the top center of the desktop" />
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p id="copyToast" class="mono" style="margin-top: 1.25rem; text-align: center; min-height: 22px; font-size: 13px; color: var(--amber);" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="dither-strip is-inverted" aria-hidden="true"></div>
+
+    <section class="notes-band">
+      <div class="container">
+        <div class="notes-card">
+          <h2 data-i18n="rn_h">Ubuntu 24.04+ &amp; Wayland / X11 Notes</h2>
+          <p data-i18n="rn_p1">If AppImage says FUSE is missing on Ubuntu 24.04+, run sudo apt install libfuse2t64 once, or start Notchtiva with ./Notchtiva_0.5.2_amd64.AppImage --appimage-extract-and-run.</p>
+          <p data-i18n="rn_p2">Media metadata and synced lyrics connect automatically to MPRIS2-compatible players (Spotify, VLC, Firefox, Chromium) via D-Bus with zero extra setup.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="dither-strip" aria-hidden="true"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="ft-grid">
+        <div>
+          <a class="brand" href="./index.html">
+            <img class="brand-icon" src="./assets/notchtiva-logo.png" alt="" width="28" height="28" />
+            <span class="brand-name">Notchtiva</span>
+          </a>
+          <p style="margin-top:0.75rem; font-size:13.5px; color:var(--ink-sub-blue); max-width:34ch;">
+            Copyright &copy; 2026 <a href="https://github.com/JosuaZxz" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; text-underline-offset:4px; font-weight:600;">JosuaZxz</a>. All rights reserved.
+          </p>
+        </div>
+
+        <div class="ft-col">
+          <h4 data-i18n="ft_prod">Product</h4>
+          <ul>
+            <li><a href="./index.html">Home</a></li>
+            <li><a href="./download.html">Download</a></li>
+            <li><a href="./installing-windows.html">Windows Guide</a></li>
+          </ul>
+        </div>
+
+        <div class="ft-col">
+          <h4 data-i18n="ft_docs">Documentation</h4>
+          <ul>
+            <li><a href="./docs.html" data-i18n="nav_docs">Docs</a></li>
+            <li><a href="./whats-new.html" data-i18n="nav_changelog">Changelog</a></li>
+            <li><a href="./docs.html#install">Install Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="ft-col">
+          <h4 data-i18n="ft_res">Source</h4>
+          <ul>
+            <li><a href="https://github.com/JosuaZxz/Notchtiva" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://github.com/JosuaZxz/Notchtiva/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
+            <li><a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const URLS = {
+        deb: 'https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.deb',
+        appimage: 'https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.AppImage'
+      };
+      const siteHeader = document.getElementById('siteHeader');
+      const navShell = document.getElementById('navShell');
+      const navRimSvg = document.getElementById('navRimSvg');
+      const navRimPath = document.getElementById('navRimPath');
+      const navShadowSvg = document.getElementById('navShadowSvg');
+      const navShadowPath = document.getElementById('navShadowPath');
+      const scrollLine = document.getElementById('scrollLine');
+
+      function syncNotchClip() {
+        if (!navShell || !navRimPath || !navShadowPath) return;
+        const w = Math.max(120, Math.round(navShell.offsetWidth));
+        const h = Math.max(44, Math.round(navShell.offsetHeight));
+        const e = Math.min(20, Math.max(14, Math.round(w * 0.03)));
+        const eh = Math.round(h * 0.44);
+        const r = Math.min(24, Math.round(h * 0.42));
+        const clip = `M 0 0 H ${w} C ${(w - e * 0.32).toFixed(1)} 0, ${(w - e).toFixed(1)} ${(eh * 0.42).toFixed(1)}, ${(w - e).toFixed(1)} ${eh} V ${h - r} C ${(w - e).toFixed(1)} ${(h - r * 0.38).toFixed(1)}, ${(w - e - r * 0.38).toFixed(1)} ${h}, ${w - e - r} ${h} H ${e + r} C ${(e + r * 0.38).toFixed(1)} ${h}, ${e} ${(h - r * 0.38).toFixed(1)}, ${e} ${h - r} V ${eh} C ${e} ${(eh * 0.42).toFixed(1)}, ${(e * 0.32).toFixed(1)} 0, 0 0 Z`;
+        navShell.style.setProperty('--notch-clip', `path("${clip}")`);
+        navRimSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        const rim = `M 0 0.75 C ${(e * 0.32).toFixed(1)} 0.75, ${e} ${(eh * 0.42).toFixed(1)}, ${e} ${eh} V ${h - r} C ${e} ${(h - r * 0.38).toFixed(1)}, ${(e + r * 0.38).toFixed(1)} ${h - 0.75}, ${e + r} ${h - 0.75} H ${w - e - r} C ${(w - e - r * 0.38).toFixed(1)} ${h - 0.75}, ${(w - e).toFixed(1)} ${(h - r * 0.38).toFixed(1)}, ${(w - e).toFixed(1)} ${h - r} V ${eh} C ${(w - e).toFixed(1)} ${(eh * 0.42).toFixed(1)}, ${(w - e * 0.32).toFixed(1)} 0.75, ${w} 0.75`;
+        navRimPath.setAttribute('d', rim);
+        navShadowSvg.setAttribute('viewBox', `0 0 ${w + 48} ${h + 48}`);
+        navShadowPath.setAttribute('d', clip);
+      }
+
+      let wasScrolled = null;
+      let clipTimer = 0;
+      function getScrollY() {
+        return Math.max(window.scrollY || 0, document.documentElement ? document.documentElement.scrollTop : 0, document.body ? document.body.scrollTop : 0);
+      }
+      function updateScroll() {
+        const y = getScrollY();
+        const scrolled = y > 8;
+        siteHeader.classList.toggle('is-scrolled', scrolled);
+        if (scrolled !== wasScrolled) {
+          wasScrolled = scrolled;
+          syncNotchClip();
+          const start = performance.now();
+          cancelAnimationFrame(clipTimer);
+          const pump = (now) => {
+            syncNotchClip();
+            if (now - start < 320) clipTimer = requestAnimationFrame(pump);
+          };
+          clipTimer = requestAnimationFrame(pump);
+        }
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollLine.style.transform = `scaleX(${Math.min(1, Math.max(0, y / docH)).toFixed(4)})`;
+      }
+      window.addEventListener('scroll', updateScroll, { passive: true });
+      document.addEventListener('scroll', updateScroll, { passive: true, capture: true });
+      window.addEventListener('resize', syncNotchClip);
+      if ('ResizeObserver' in window && navShell) new ResizeObserver(syncNotchClip).observe(navShell);
+      syncNotchClip();
+      updateScroll();
+
+      // Mobile drawer
+      const menuToggle = document.getElementById('menuToggle');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      menuToggle.addEventListener('click', () => {
+        const open = mobileDrawer.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', String(open));
+      });
+      mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+        mobileDrawer.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }));
+
+      // Package Switcher (.deb / AppImage)
+      const params = new URLSearchParams(location.search);
+      let pkg = params.get('pkg') === 'appimage' ? 'appimage' : 'deb';
+      let lang = 'en';
+      const startedDownload = params.get('dl') === '1';
+
+      const pkgSeg = document.getElementById('pkgSeg');
+      const pkgThumb = document.getElementById('pkgThumb');
+      const debFlow = document.getElementById('debFlow');
+      const appimageFlow = document.getElementById('appimageFlow');
+      const retryLinBtn = document.getElementById('retryLinBtn');
+      const retryLinLabel = document.getElementById('retryLinLabel');
+
+      function moveThumb(btn, instant) {
+        if (!pkgSeg || !pkgThumb || !btn) return;
+        if (instant) pkgThumb.style.transition = 'none';
+        pkgThumb.style.width = `${btn.offsetWidth}px`;
+        pkgThumb.style.height = `${btn.offsetHeight}px`;
+        pkgThumb.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
+        if (instant) {
+          void pkgThumb.offsetWidth;
+          pkgThumb.style.transition = '';
+        }
+      }
+
+      function refreshRetryLabel() {
+        if (pkg === 'appimage') {
+          retryLinBtn.href = URLS.appimage;
+          retryLinLabel.textContent = lang === 'id' ? 'Unduh Ulang AppImage (78.65 MiB)' : 'Download AppImage Again (78.65 MiB)';
+        } else {
+          retryLinBtn.href = URLS.deb;
+          retryLinLabel.textContent = lang === 'id' ? 'Unduh Ulang .deb (3.47 MiB)' : 'Download .deb Again (3.47 MiB)';
+        }
+      }
+
+      function setPkg(next, instant) {
+        pkg = next;
+        document.querySelectorAll('.pkg-tab').forEach((b) => {
+          const on = b.dataset.pkg === next;
+          b.setAttribute('aria-pressed', String(on));
+          if (on) moveThumb(b, instant);
+        });
+        debFlow.hidden = next !== 'deb';
+        appimageFlow.hidden = next !== 'appimage';
+        refreshRetryLabel();
+      }
+
+      document.querySelectorAll('.pkg-tab').forEach((b) => b.addEventListener('click', () => setPkg(b.dataset.pkg, false)));
+      setPkg(pkg, true);
+      window.addEventListener('resize', () => moveThumb(document.querySelector('.pkg-tab[aria-pressed="true"]'), true));
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => moveThumb(document.querySelector('.pkg-tab[aria-pressed="true"]'), true));
+      }
+
+      // Auto-trigger real download once when arriving from download.html (?dl=1)
+      if (startedDownload) {
+        setTimeout(() => {
+          window.location.assign(URLS[pkg]);
+        }, 300);
+        if (history.replaceState) {
+          history.replaceState(null, '', pkg === 'appimage' ? './installing-linux.html?pkg=appimage' : './installing-linux.html?pkg=deb');
+        }
+      }
+
+      // Copy command buttons
+      const copyToast = document.getElementById('copyToast');
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const target = document.getElementById(btn.dataset.copy);
+          if (!target) return;
+          try {
+            await navigator.clipboard.writeText(target.textContent);
+            copyToast.textContent = lang === 'id' ? 'Perintah disalin!' : 'Command copied!';
+          } catch {
+            copyToast.textContent = lang === 'id' ? 'Salin manual dari kotak kode' : 'Copy manually from the code box';
+          }
+        });
+      });
+
+      const I18N = {
+        en: {
+          nav_home: 'Home', nav_dl: 'Download', nav_docs: 'Docs', nav_changelog: 'Changelog', nav_all: 'All Platforms',
+          status_ready: 'Linux Installation Guide (v0.5.2)',
+          status_started: 'Your Linux download has started',
+          hero_title: 'How to Install Notchtiva on Linux',
+          hero_sub: 'Pick your package format (.deb or portable AppImage) and follow the steps below. Built on Ubuntu 24.04 with native MPRIS2 media sync.',
+          switch_win: 'Windows Guide',
+          s1_badge: 'STEP 1', s2_badge: 'STEP 2', s3_badge: 'STEP 3',
+          tag_guide: 'Visual Command Guide', tag_real: 'Real Screenshot',
+          d1_t: 'Open your Downloads folder in Terminal',
+          d1_p: 'After Notchtiva_0.5.2_amd64.deb finishes downloading, open your Terminal app and navigate to ~/Downloads (or right-click inside the Downloads folder and select Open in Terminal).',
+          d1_act: 'Action: Change directory into ~/Downloads.',
+          d1_arr: '1. Run this first',
+          d2_t: 'Install the .deb package with apt',
+          d2_p: 'Using apt instead of dpkg resolves WebKitGTK 4.1 dependencies automatically. Enter your Linux login password when prompted (typing stays hidden for security).',
+          d2_act: 'Action: Paste the command below and press Enter.',
+          d2_arr: '2. Install package',
+          a1_t: 'Mark the AppImage as executable',
+          a1_p: 'Linux disables running downloaded files directly by default for safety. Right-click Notchtiva_0.5.2_amd64.AppImage in your file manager, open Properties -> Permissions, and enable execution.',
+          a1_act: 'Or run chmod +x in Terminal (Step 2).',
+          gui_r1: 'File: Notchtiva_0.5.2_amd64.AppImage',
+          gui_r2: 'Properties -> Permissions',
+          gui_r3: 'Allow executing file as program',
+          gui_on: 'TURN ON',
+          a2_t: 'Run directly from Terminal',
+          a2_p: 'This one-line command marks the file executable and launches Notchtiva immediately. On Ubuntu 24.04+, install libfuse2t64 first or append --appimage-extract-and-run.',
+          a2_act: 'Action: Paste into Terminal and press Enter.',
+          a2_arr: '2. Make executable & start',
+          done_t: 'Launch Notchtiva from your app menu',
+          done_p: 'Search for Notchtiva in your desktop launcher (or run notchtiva in Terminal). It docks at the top edge and connects automatically to Spotify, browsers, and players via D-Bus MPRIS2.',
+          done_act: 'Uninstall anytime: sudo apt remove notchtiva',
+          a3_p: 'Notchtiva docks at the top edge immediately with zero system-wide installation. Move your cursor over the pill to expand media lyrics, FX math, clipboard, and controls.',
+          a3_act: 'Tip: Move the AppImage to ~/Applications to keep Downloads tidy.',
+          copy_cmd: 'Copy Command',
+          rn_h: 'Ubuntu 24.04+ & Wayland / X11 Notes',
+          rn_p1: 'If AppImage says FUSE is missing on Ubuntu 24.04+, run sudo apt install libfuse2t64 once, or start Notchtiva with ./Notchtiva_0.5.2_amd64.AppImage --appimage-extract-and-run.',
+          rn_p2: 'Media metadata and synced lyrics connect automatically to MPRIS2-compatible players (Spotify, VLC, Firefox, Chromium) via D-Bus with zero extra setup.',
+          ft_prod: 'Product', ft_docs: 'Documentation', ft_res: 'Source'
+        },
+        id: {
+          nav_home: 'Beranda', nav_dl: 'Unduh', nav_docs: 'Docs', nav_changelog: 'Riwayat', nav_all: 'Semua OS',
+          status_ready: 'Panduan Pasang Linux (v0.5.2)',
+          status_started: 'Unduhan Linux sedang dimulai',
+          hero_title: 'Cara Memasang Notchtiva di Linux',
+          hero_sub: 'Pilih format paket (.deb atau AppImage portabel) lalu ikuti langkah di bawah. Dibangun di Ubuntu 24.04 dengan sinkronisasi media MPRIS2.',
+          switch_win: 'Panduan Windows',
+          s1_badge: 'LANGKAH 1', s2_badge: 'LANGKAH 2', s3_badge: 'LANGKAH 3',
+          tag_guide: 'Panduan Perintah Visual', tag_real: 'Tangkapan Asli',
+          d1_t: 'Buka folder Downloads di Terminal',
+          d1_p: 'Setelah Notchtiva_0.5.2_amd64.deb selesai diunduh, buka aplikasi Terminal lalu masuk ke ~/Downloads (atau klik kanan di dalam folder Downloads lalu pilih Open in Terminal).',
+          d1_act: 'Tindakan: Masuk ke direktori ~/Downloads.',
+          d1_arr: '1. Jalankan ini dulu',
+          d2_t: 'Pasang paket .deb memakai apt',
+          d2_p: 'Memakai apt akan mengurus dependensi WebKitGTK 4.1 secara otomatis. Masukkan kata sandi login Linux bila diminta (teks tidak terlihat saat mengetik).',
+          d2_act: 'Tindakan: Tempel perintah di bawah lalu tekan Enter.',
+          d2_arr: '2. Pasang paket',
+          a1_t: 'Aktifkan izin jalankan pada AppImage',
+          a1_p: 'Demi keamanan, Linux menonaktifkan eksekusi file hasil unduhan secara default. Klik kanan Notchtiva_0.5.2_amd64.AppImage, buka Properties -> Permissions, lalu aktifkan izin program.',
+          a1_act: 'Atau jalankan chmod +x di Terminal (Langkah 2).',
+          gui_r1: 'File: Notchtiva_0.5.2_amd64.AppImage',
+          gui_r2: 'Properties -> Permissions',
+          gui_r3: 'Allow executing file as program',
+          gui_on: 'AKTIFKAN',
+          a2_t: 'Jalankan langsung lewat Terminal',
+          a2_p: 'Perintah ini memberi izin eksekusi sekaligus membuka Notchtiva. Di Ubuntu 24.04+, pasang libfuse2t64 lebih dulu atau tambahkan --appimage-extract-and-run.',
+          a2_act: 'Tindakan: Tempel di Terminal lalu tekan Enter.',
+          a2_arr: '2. Beri izin & buka',
+          done_t: 'Buka Notchtiva dari menu aplikasi',
+          done_p: 'Cari Notchtiva di menu aplikasi desktop (atau ketik notchtiva di Terminal). Bilah atas akan langsung terhubung otomatis ke Spotify, browser, dan pemutar via D-Bus MPRIS2.',
+          done_act: 'Hapus kapan saja: sudo apt remove notchtiva',
+          a3_p: 'Notchtiva langsung muncul di tepi atas tanpa instalasi ke sistem. Arahkan kursor ke bilah untuk membuka lirik musik, kalkulator FX, clipboard, dan kontrol.',
+          a3_act: 'Tips: Pindahkan file AppImage ke ~/Applications agar folder Downloads rapi.',
+          copy_cmd: 'Salin Perintah',
+          rn_h: 'Catatan Ubuntu 24.04+ & Wayland / X11',
+          rn_p1: 'Jika AppImage menampilkan pesan FUSE tidak ada di Ubuntu 24.04+, jalankan sudo apt install libfuse2t64 sekali, atau pakai ./Notchtiva_0.5.2_amd64.AppImage --appimage-extract-and-run.',
+          rn_p2: 'Judul lagu dan lirik tersinkron otomatis ke pemutar yang mendukung MPRIS2 (Spotify, VLC, Firefox, Chromium) lewat D-Bus tanpa konfigurasi tambahan.',
+          ft_prod: 'Produk', ft_docs: 'Dokumentasi', ft_res: 'Sumber'
+        }
+      };
+
+      const dlStatusText = document.getElementById('dlStatusText');
+      function setLang(next) {
+        lang = next;
+        document.documentElement.lang = next;
+        document.getElementById('langEn').setAttribute('aria-pressed', String(next === 'en'));
+        document.getElementById('langId').setAttribute('aria-pressed', String(next === 'id'));
+        const dict = I18N[next];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        dlStatusText.textContent = startedDownload ? dict.status_started : dict.status_ready;
+        refreshRetryLabel();
+        requestAnimationFrame(() => moveThumb(document.querySelector('.pkg-tab[aria-pressed="true"]')));
+      }
+
+      document.getElementById('langEn').addEventListener('click', () => setLang('en'));
+      document.getElementById('langId').addEventListener('click', () => setLang('id'));
+      dlStatusText.textContent = startedDownload ? I18N[lang].status_started : I18N[lang].status_ready;
+    })();
+  </script>
+</body>
+</html>
