@@ -40,7 +40,7 @@ body {
 }
 
 body {
-  padding: 24px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -58,36 +58,30 @@ body {
   border: 0;
 }
 
-/* Single unified architectural canvas (680x444 inside 728x492 invisible frame) */
+/* Single unified architectural canvas (680x444, flush to window bounds with zero outer halo) */
 .setup-stage {
   position: relative;
   width: 100%;
   height: 100%;
-  max-width: 680px;
-  max-height: 444px;
   border-radius: 26px;
   overflow: hidden;
   background:
     radial-gradient(ellipse 88% 58% at 50% -6%, #181e2c 0%, #0d1017 48%, #08090d 100%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.62),
-    0 2px 8px rgba(0, 0, 0, 0.44),
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04);
   display: flex;
   flex-direction: column;
-  animation: stageArrive 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: stageArrive 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes stageArrive {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.978);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
@@ -763,12 +757,12 @@ button.tl-dot:focus-visible {
   padding-top: 26px;
 }
 
-/* Emblem seated inside precision optical hairline rings */
+/* Clean emblem container without decorative outer rings */
 .emblem-stage {
   position: relative;
-  width: 92px;
-  height: 92px;
-  margin-bottom: 18px;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 22px;
   display: grid;
   place-items: center;
 }
@@ -779,48 +773,18 @@ button.tl-dot:focus-visible {
   margin-bottom: 14px;
 }
 
+.emblem-stage.muted {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+}
+
 .emblem-stage.muted .emblem-icon {
   opacity: 0.78;
 }
 
-.emblem-ring {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.emblem-ring.outer {
-  inset: 0;
-  border: 1px solid rgba(255, 255, 255, 0.055);
-}
-
-.emblem-ring.inner {
-  inset: 10px;
-  border: 1px solid rgba(232, 168, 72, 0.2);
-  background: radial-gradient(circle, rgba(232, 168, 72, 0.14) 0%, rgba(232, 168, 72, 0) 70%);
-}
-
-.view.is-active .emblem-ring.outer {
-  animation: ringSettle 540ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
-}
-
-.view.is-active .emblem-ring.inner {
-  animation: ringSettle 500ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-}
-
 .view.is-active .emblem-icon {
   animation: iconSettle 460ms cubic-bezier(0.34, 1.28, 0.64, 1) 110ms both;
-}
-
-@keyframes ringSettle {
-  from {
-    opacity: 0;
-    transform: scale(0.84);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 @keyframes iconSettle {
@@ -842,10 +806,6 @@ button.tl-dot:focus-visible {
 
 @keyframes arcSpin {
   to { transform: rotate(360deg); }
-}
-
-.emblem-stage.small .emblem-ring.inner {
-  inset: 6px;
 }
 
 .emblem-icon {

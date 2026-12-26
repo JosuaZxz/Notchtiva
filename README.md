@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.3"><img src="https://img.shields.io/badge/release-v0.5.3-F2A93B?style=flat-square&labelColor=0B0B0D" alt="Release v0.5.3" /></a>
+  <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.4"><img src="https://img.shields.io/badge/release-v0.5.4-F2A93B?style=flat-square&labelColor=0B0B0D" alt="Release v0.5.4" /></a>
   <a href="https://github.com/JosuaZxz/Notchtiva/actions/workflows/release.yml"><img src="https://github.com/JosuaZxz/Notchtiva/actions/workflows/release.yml/badge.svg" alt="Build Status" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011%2F10%20%7C%20Linux-1C1C1F?style=flat-square&labelColor=0B0B0D" alt="Windows 11/10 and Linux" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Source--Available-EFEDE8?style=flat-square&labelColor=0B0B0D" alt="Source-Available License" /></a>
@@ -129,7 +129,7 @@
 Notchtiva sits at the top edge of your screen as either a floating **Capsule** pill or a flush top-bezel **Notch**, without stealing focus, interrupting fullscreen windows, or appearing in `Alt+Tab` or the taskbar.
 
 - **Non-intrusive Win32 layer:** Stays topmost (`WS_EX_TOOLWINDOW` + `WS_EX_NOACTIVATE`) without stealing app or game focus, zero titlebar outline, zero `explorer.exe` DLL hooks, and no `Alt+Tab` or taskbar clutter.
-- **Bespoke frameless setup (`Notchtiva-Setup-0.5.3.exe`):** Per-user UAC-free installer with a living top-edge notch preview, traffic-light window controls, starting style picker, progress rendered inside the notch, and built-in uninstaller.
+- **Bespoke frameless setup (`Notchtiva-Setup-0.5.4.exe`):** Per-user UAC-free installer with a living top-edge notch preview, traffic-light window controls, starting style picker, progress rendered inside the notch, and built-in uninstaller.
 - **Click-to-lock ergonomics:** Hover the pill to expand temporarily and move away to auto-fold, or click anywhere on the island to lock it open while clicks outside the card pass straight through to underlying apps.
 - **Native system backends & low footprint:** Live playback, audio volume, mic mute, `Keep Awake`, clipboard history, and telemetry run in Rust on Windows (`SMTC` event listeners, `WASAPI`, `GDI/DWM`, `SetThreadExecutionState`) and Linux (`MPRIS2`, `PipeWire/PulseAudio`, `X11/Wayland`). Ships with `~15.8 MB` core process memory and zero telemetry servers.
 
@@ -174,33 +174,33 @@ Notchtiva sits at the top edge of your screen as either a floating **Capsule** p
 ### Windows 10 / 11
 
 <p align="center">
-  <img src="docs/screenshots/notchtiva-custom-installer.png" alt="Notchtiva v0.5.3 custom frameless installer" width="600" />
+  <img src="docs/screenshots/notchtiva-custom-installer.png" alt="Notchtiva v0.5.4 custom frameless installer" width="600" />
 </p>
 
 **Option 1: Custom Frameless Installer (Recommended, UAC-Free)**
-1. Download **`Notchtiva-Setup-0.5.3.exe`** and `SHA256SUMS.txt` from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.3) page.
+1. Download **`Notchtiva-Setup-0.5.4.exe`** and `SHA256SUMS.txt` from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.4) page.
 2. *(Optional)* Verify checksum in PowerShell:
    ```powershell
-   Get-FileHash .\Notchtiva-Setup-0.5.3.exe -Algorithm SHA256
+   Get-FileHash .\Notchtiva-Setup-0.5.4.exe -Algorithm SHA256
    ```
 3. Run the installer (installs per-user into `%LOCALAPPDATA%\Notchtiva` with zero admin UAC prompt, live notch style picker, and built-in uninstaller).
 
 **Option 2: Classic NSIS Installer or Scoop Bucket**
-Download `Notchtiva_0.5.3_x64-setup.exe` from [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.3), or install via Scoop:
+Download `Notchtiva_0.5.4_x64-setup.exe` from [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.4), or install via Scoop:
 ```powershell
 scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva
 scoop install notchtiva
 ```
 
 ### Linux (`Ubuntu / Debian` &amp; `AppImage`)
-Download prebuilt `x86_64` packages from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.3) page:
+Download prebuilt `x86_64` packages from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.4) page:
 ```bash
 # Debian / Ubuntu
-sudo apt install ./Notchtiva_0.5.3_amd64.deb
+sudo apt install ./Notchtiva_0.5.4_amd64.deb
 
 # Portable AppImage
-chmod +x Notchtiva_0.5.3_amd64.AppImage
-./Notchtiva_0.5.3_amd64.AppImage
+chmod +x Notchtiva_0.5.4_amd64.AppImage
+./Notchtiva_0.5.4_amd64.AppImage
 ```
 
 #### Windows SmartScreen Notice
@@ -219,7 +219,7 @@ For local Windows per-user build + install:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/install-local.ps1 -Build
 ```
-To build the custom frameless setup executable (`Notchtiva-Setup-0.5.3.exe`):
+To build the custom frameless setup executable (`Notchtiva-Setup-0.5.4.exe`):
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/build-custom-installer.ps1 -BuildApp
 ```

@@ -1,6 +1,6 @@
 [package]
 name = "notchtiva-setup"
-version = "0.5.3"
+version = "0.5.4"
 description = "Custom Setup and Uninstall launcher for Notchtiva"
 authors = ["JosuaZxz"]
 edition = "2021"

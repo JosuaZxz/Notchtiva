@@ -665,8 +665,12 @@ fn apply_transparent_popup_chrome(window: &WebviewWindow, no_activate: bool, app
                 | if no_activate { WS_EX_NOACTIVATE.0 | WS_EX_LAYERED.0 } else { 0 }) as isize;
             SetWindowLongPtrW(hwnd, GWL_EXSTYLE, (ex & !strip_ex) | add_ex);
 
+            set_dwm_i32(hwnd, 2, 1); // DWMWA_NCRENDERING_POLICY = DWMNCRP_DISABLED
             set_dwm_i32(hwnd, 11, 1); // DWMWA_DISALLOW_PEEK
             set_dwm_i32(hwnd, 12, 1); // DWMWA_EXCLUDED_FROM_PEEK
+            set_dwm_i32(hwnd, 33, 1); // DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_DONOTROUND
+            set_dwm_i32(hwnd, 34, 0xFFFF_FFFE_u32 as i32); // DWMWA_BORDER_COLOR = DWMWA_COLOR_NONE
+            set_dwm_i32(hwnd, 38, 1); // DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE
 
             // Re-assert tao's empty-region DwmEnableBlurBehindWindow(TRUE) so alpha transparency stays intact after frame change.
             let region = CreateRectRgn(0, 0, -1, -1);

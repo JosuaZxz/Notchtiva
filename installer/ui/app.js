@@ -17,7 +17,7 @@
   const state = {
     screen: "welcome",
     busy: false,
-    version: "0.5.3",
+    version: "0.5.4",
     installDir: "",
     defaultStyle: "bezel-notch",
     notchMode: "idle",
@@ -553,9 +553,9 @@
     const params = new URLSearchParams(window.location.search);
     const screenParam = params.get("screen");
     applyInfo({
-      version: "0.5.3",
+      version: "0.5.4",
       defaultDir: "C:\\Users\\Demo\\AppData\\Local\\Notchtiva",
-      existingVersion: params.get("update") === "1" ? "0.5.3" : null,
+      existingVersion: params.get("update") === "1" ? "0.5.4" : null,
       uninstallMode: screenParam === "uninstall" || screenParam === "uninstalled",
       payloadMb: 6.09,
     });

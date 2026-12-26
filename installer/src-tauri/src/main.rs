@@ -110,8 +110,10 @@ fn apply_frameless_transparent_chrome(window: &tauri::WebviewWindow) {
             let strip_ex = (WS_EX_WINDOWEDGE.0 | WS_EX_CLIENTEDGE.0 | WS_EX_DLGMODALFRAME.0) as isize;
             SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex & !strip_ex);
 
-            // Prevent Windows 11 DWM from painting a rounded/Mica translucent frame behind transparent outer margins.
+            // Prevent Windows 11 DWM from painting a rounded/Mica frame, outer border, or non-client shadow.
+            set_dwm_i32(hwnd, 2, 1); // DWMWA_NCRENDERING_POLICY = DWMNCRP_DISABLED
             set_dwm_i32(hwnd, 33, 1); // DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_DONOTROUND
+            set_dwm_i32(hwnd, 34, 0xFFFF_FFFE_u32 as i32); // DWMWA_BORDER_COLOR = DWMWA_COLOR_NONE
             set_dwm_i32(hwnd, 38, 1); // DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE
             set_dwm_i32(hwnd, 11, 1); // DWMWA_DISALLOW_PEEK
             set_dwm_i32(hwnd, 12, 1); // DWMWA_EXCLUDED_FROM_PEEK
@@ -144,7 +146,7 @@ fn apply_frameless_transparent_chrome(window: &tauri::WebviewWindow) {
     }
 }
 
-const APP_VERSION: &str = "0.5.3";
+const APP_VERSION: &str = "0.5.4";
 const APP_NAME: &str = "Notchtiva";
 const APP_PUBLISHER: &str = "JosuaZxz";
 const UNINST_SUBKEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Notchtiva";

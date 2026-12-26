@@ -359,7 +359,7 @@ export const SettingsModal: React.FC<Props> = ({
             <span className="tl-dot yellow" aria-hidden="true" />
             <span className="tl-dot green" aria-hidden="true" />
           </div>
-          <span className="prefs-ver">v0.5.3</span>
+          <span className="prefs-ver">v0.5.4</span>
         </div>
 
         <div className="prefs-brand-row">

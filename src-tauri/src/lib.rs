@@ -449,7 +449,7 @@ fn show_or_create_settings_window(app: &AppHandle, opened_at: &Arc<Mutex<u128>>)
         tauri::WebviewUrl::App("index.html?view=settings".into()),
     )
     .title("Notchtiva Settings")
-    .inner_size(652.0, 480.0)
+    .inner_size(640.0, 468.0)
     .transparent(true)
     .decorations(false)
     .always_on_top(true)

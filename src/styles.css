@@ -2471,7 +2471,7 @@ select {
 .settings-standalone-root {
   width: 100%;
   height: 100%;
-  padding: 6px;
+  padding: 0;
   display: flex;
   align-items: stretch;
   justify-content: stretch;
@@ -2494,7 +2494,7 @@ select {
 .settings-dialog.notchtiva-settings.standalone {
   width: 100%;
   height: 100%;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .settings-sidebar {
