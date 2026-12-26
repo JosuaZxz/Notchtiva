@@ -870,7 +870,7 @@
         <ul class="doc-list">
           <li data-i18n="l_01_1"><strong>Non-intrusive window layer:</strong> On Windows, Notchtiva uses WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE with zero titlebar outline and zero explorer.exe DLL injection, keeping games and fullscreen editors uninterrupted.</li>
           <li data-i18n="l_01_2"><strong>Dual geometry:</strong> Switch between a floating Capsule pill (18px to 34px spring morph) or a flush top-bezel Notch (10px flares) with horizontal alignment and vertical pixel offset.</li>
-          <li data-i18n="l_01_3"><strong>Lightweight runtime (v0.5.3):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 2.02 MiB UAC-free Windows setup.</li>
+          <li data-i18n="l_01_3"><strong>Lightweight runtime (v0.5.3):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 7.23 MiB custom frameless setup (or 2.05 MiB classic NSIS).</li>
         </ul>
       </article>
 
@@ -1190,7 +1190,7 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.3_amd64.AppIm
           p_01_a: 'Notchtiva is an independent top-edge desktop overlay built with Rust, Tauri v2, React, and WebGL2 for Windows 10/11 and Linux. It sits cleanly at the top center, left, or right of your display without appearing in Alt+Tab or crowding your taskbar.',
           l_01_1: '<strong>Non-intrusive window layer:</strong> On Windows, Notchtiva uses WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE with zero titlebar outline and zero explorer.exe DLL injection, keeping games and fullscreen editors uninterrupted.',
           l_01_2: '<strong>Dual geometry:</strong> Switch between a floating Capsule pill (18px to 34px spring morph) or a flush top-bezel Notch (10px flares) with horizontal alignment and vertical pixel offset.',
-          l_01_3: '<strong>Lightweight runtime (v0.5.3):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 2.02 MiB UAC-free Windows setup.',
+          l_01_3: '<strong>Lightweight runtime (v0.5.3):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 7.23 MiB custom frameless setup (or 2.05 MiB classic NSIS).',
           k_02: '02 · Interaction & Controls', h_02: 'Hover, Click-to-Lock, and Global Hotkeys',
           p_02_a: 'Notchtiva only intercepts cursor hits inside the rendered pill/card region; everywhere else passes clicks straight through to desktop apps underneath.',
           l_02_1: '<strong>Hover expand:</strong> Move your cursor over the collapsed pill to expand; leaving the card auto-folds smoothly after 380ms.',
@@ -1248,7 +1248,7 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.3_amd64.AppIm
           p_01_a: 'Notchtiva adalah overlay desktop independen berbasis Rust, Tauri v2, React, dan WebGL2 untuk Windows 10/11 serta Linux. Ia menempel rapi di tepi atas layar tanpa muncul di Alt+Tab ataupun memenuhi taskbar.',
           l_01_1: '<strong>Lapisan jendela non-intrusif:</strong> Di Windows, Notchtiva memakai WS_EX_TOOLWINDOW dan WS_EX_NOACTIVATE tanpa bingkai judul dan tanpa suntikan DLL explorer.exe sehingga gim dan editor layar penuh tetap mulus.',
           l_01_2: '<strong>Geometri ganda:</strong> Pilih antara kapsul melayang (transisi pegas 18px ke 34px) atau gaya Notch menempel bezel atas dengan perataan kiri, tengah, atau kanan.',
-          l_01_3: '<strong>Ringan di v0.5.3:</strong> Penggunaan memori inti saat diam bertahan di ~15.8 MB dengan tick pemantauan pasif 22.5 us dan installer Windows bebas UAC berukuran 2.02 MiB.',
+          l_01_3: '<strong>Ringan di v0.5.3:</strong> Penggunaan memori inti saat diam bertahan di ~15.8 MB dengan tick pemantauan pasif 22.5 us dan installer custom frameless 7.23 MiB (atau NSIS klasik 2.05 MiB).',
           k_02: '02 · Interaksi & Pintasan', h_02: 'Hover, Click-to-Lock, dan Pintasan Global',
           p_02_a: 'Notchtiva hanya menangkap klik di area kapsul atau kartu yang aktif; seluruh area layar lainnya langsung tembus ke aplikasi kerja atau gim di bawahnya.',
           l_02_1: '<strong>Hover untuk membuka:</strong> Arahkan kursor ke kapsul untuk memperluas panel; menjauhkan kursor akan melipat panel kembali setelah 380ms.',
