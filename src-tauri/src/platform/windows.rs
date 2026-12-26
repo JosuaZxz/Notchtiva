@@ -30,7 +30,7 @@ use windows::Win32::Graphics::Dwm::{
 use windows::Win32::Graphics::Gdi::{
     CreateCompatibleBitmap, CreateCompatibleDC, CreateRectRgn, DeleteDC, DeleteObject, GetDC,
     GetDIBits, GetPixel, MonitorFromPoint, ReleaseDC, SelectObject, SetStretchBltMode, StretchBlt,
-    BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HALFTONE, HDC, HGDIOBJ,
+    BITMAPINFO, BITMAPINFOHEADER, BI_RGB, COLORONCOLOR, DIB_RGB_COLORS, HDC, HGDIOBJ,
     MONITOR_DEFAULTTOPRIMARY, SRCCOPY,
 };
 use windows::Win32::Storage::FileSystem::{
@@ -45,9 +45,6 @@ use windows::Win32::Media::Audio::{
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED,
 };
-use windows::Win32::System::Diagnostics::ToolHelp::{
-    CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
-};
 use windows::Win32::System::Power::{
     GetSystemPowerStatus, SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED,
     ES_SYSTEM_REQUIRED, SYSTEM_POWER_STATUS,
@@ -59,18 +56,17 @@ use windows::Win32::System::Registry::{
     REG_SZ,
 };
 use windows::Win32::System::Threading::{
-    CreateEventW, GetCurrentProcess, OpenProcess, SetEvent, WaitForSingleObject, INFINITE,
-    PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SET_QUOTA,
+    CreateEventW, GetCurrentProcess, SetEvent, WaitForSingleObject, INFINITE,
 };
 use windows::Win32::UI::Shell::{
     DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass, ShellExecuteW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect, IsIconic,
-    SetWindowDisplayAffinity, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE,
-    GWL_STYLE, HWND_TOPMOST, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
-    SWP_SHOWWINDOW, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
-    WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCDESTROY, WM_NCPAINT, WS_BORDER, WS_CAPTION,
+    SetForegroundWindow, SetWindowDisplayAffinity, SetWindowLongPtrW, SetWindowPos, ShowWindow,
+    GWL_EXSTYLE, GWL_STYLE, HWND_TOPMOST, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOSIZE, SWP_SHOWWINDOW, SW_SHOW, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, WDA_EXCLUDEFROMCAPTURE,
+    WDA_NONE, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCDESTROY, WM_NCPAINT, WS_BORDER, WS_CAPTION,
     WS_CLIPSIBLINGS, WS_DLGFRAME, WS_EX_APPWINDOW, WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME,
     WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT, WS_EX_WINDOWEDGE,
     WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
@@ -87,7 +83,6 @@ struct GdiBackdropCache {
 
 static GLASS_EXCLUDE_ACTIVE: AtomicBool = AtomicBool::new(false);
 static WDA_EXCLUDE_SUPPORTED: AtomicBool = AtomicBool::new(false);
-static ARTWORK_CACHE: OnceLock<Mutex<(String, Option<String>)>> = OnceLock::new();
 static AUDIO_PROC_SYS: OnceLock<Mutex<(System, HashMap<u32, String>)>> = OnceLock::new();
 static BACKDROP_CACHE: OnceLock<Mutex<GdiBackdropCache>> = OnceLock::new();
 static FOREGROUND_SNAPSHOT: OnceLock<Mutex<(isize, i32, i32, i32, i32, bool)>> = OnceLock::new();
@@ -95,6 +90,51 @@ static SMTC_SESSION_DIRTY: AtomicBool = AtomicBool::new(true);
 static SMTC_PROPS_DIRTY: AtomicBool = AtomicBool::new(true);
 static SMTC_STATE_DIRTY: AtomicBool = AtomicBool::new(true);
 static SMTC_LAST_IS_PLAYING: AtomicBool = AtomicBool::new(false);
+
+fn fnv1a_64(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for &b in bytes {
+        hash ^= b as u64;
+        hash = hash.wrapping_mul(0x0100_0000_01b3);
+    }
+    hash
+}
+
+fn resolve_artwork_decision(
+    prev_hash: Option<u64>,
+    prev_album: &str,
+    cur_album: &str,
+    fresh_hash: Option<u64>,
+    attempts: u8,
+) -> (bool, Option<Duration>) {
+    const MISSING_DELAYS_MS: [u64; 6] = [250, 450, 700, 1000, 1500, 2200];
+    const STALE_DELAYS_MS: [u64; 3] = [250, 450, 700];
+
+    let Some(fh) = fresh_hash else {
+        let retry = MISSING_DELAYS_MS
+            .get(attempts as usize)
+            .copied()
+            .map(Duration::from_millis);
+        return (false, retry);
+    };
+
+    if prev_hash == Some(fh) {
+        let same_album = !cur_album.is_empty() && cur_album == prev_album;
+        if same_album {
+            let recheck = match attempts {
+                0 => Some(Duration::from_millis(550)),
+                1 => Some(Duration::from_millis(1500)),
+                _ => None,
+            };
+            return (true, recheck);
+        }
+        if let Some(delay_ms) = STALE_DELAYS_MS.get(attempts as usize).copied() {
+            return (false, Some(Duration::from_millis(delay_ms)));
+        }
+    }
+
+    (true, None)
+}
 
 struct SmtcTracker {
     manager: Option<GlobalSystemMediaTransportControlsSessionManager>,
@@ -107,6 +147,12 @@ struct SmtcTracker {
     play_token: Option<EventRegistrationToken>,
     time_token: Option<EventRegistrationToken>,
     cached: MediaInfo,
+    track_key: String,
+    thumb_hash: Option<u64>,
+    prev_track_thumb_hash: Option<u64>,
+    prev_track_album: String,
+    art_attempts: u8,
+    next_art_retry: Option<Instant>,
     last_session_check: Instant,
     last_props_at: Instant,
 }
@@ -125,6 +171,12 @@ impl Default for SmtcTracker {
             play_token: None,
             time_token: None,
             cached: MediaInfo::default(),
+            track_key: String::new(),
+            thumb_hash: None,
+            prev_track_thumb_hash: None,
+            prev_track_album: String::new(),
+            art_attempts: 0,
+            next_art_retry: None,
             last_session_check: past,
             last_props_at: past,
         }
@@ -134,13 +186,16 @@ impl Default for SmtcTracker {
 static SMTC_TRACKER: OnceLock<Mutex<SmtcTracker>> = OnceLock::new();
 
 pub fn take_smtc_dirty() -> bool {
-    SMTC_SESSION_DIRTY.load(Ordering::Acquire)
+    if SMTC_SESSION_DIRTY.load(Ordering::Acquire)
         || SMTC_PROPS_DIRTY.load(Ordering::Acquire)
         || SMTC_STATE_DIRTY.load(Ordering::Acquire)
-}
-
-pub fn is_media_playing() -> bool {
-    SMTC_LAST_IS_PLAYING.load(Ordering::Relaxed)
+    {
+        return true;
+    }
+    SMTC_TRACKER
+        .get()
+        .and_then(|m| m.try_lock().ok())
+        .is_some_and(|t| t.next_art_retry.is_some_and(|due| Instant::now() >= due))
 }
 
 fn mark_smtc_all_dirty() {
@@ -167,6 +222,12 @@ fn detach_session(tracker: &mut SmtcTracker) {
     }
     tracker.session_ptr = 0;
     tracker.session_aumid.clear();
+    tracker.track_key.clear();
+    tracker.thumb_hash = None;
+    tracker.prev_track_thumb_hash = None;
+    tracker.prev_track_album.clear();
+    tracker.art_attempts = 0;
+    tracker.next_art_retry = None;
 }
 
 fn reset_manager(tracker: &mut SmtcTracker) {
@@ -373,11 +434,11 @@ fn capture_backdrop_raw(
     let src_w = ((width as f64) * scale).round().max(16.0) as i32;
     let src_h = ((height as f64) * scale).round().max(16.0) as i32;
 
-    // Capture proportional half-resolution texture (274px wide; ~36px tall when collapsed, 152px when expanded).
-    let dst_w: i32 = 274;
+    // Keep capture compact (160px wide) and fast (COLORONCOLOR) so glass sampling never stalls DWM minimize animations.
+    let dst_w: i32 = 160;
     let dst_h: i32 = (((height.max(16) as f64) / (width.max(16) as f64)) * (dst_w as f64))
         .round()
-        .clamp(32.0, 152.0) as i32;
+        .clamp(24.0, 90.0) as i32;
     let byte_len = (dst_w * dst_h * 4) as usize;
 
     let cache_lock = BACKDROP_CACHE.get_or_init(|| {
@@ -420,7 +481,7 @@ fn capture_backdrop_raw(
                 return None;
             }
             let _ = SelectObject(new_dc, new_bmp);
-            let _ = SetStretchBltMode(new_dc, HALFTONE);
+            let _ = SetStretchBltMode(new_dc, COLORONCOLOR);
             cache.mem_dc = new_dc.0 as usize;
             cache.bmp = new_bmp.0 as usize;
             cache.width = dst_w;
@@ -601,7 +662,7 @@ fn apply_transparent_popup_chrome(window: &WebviewWindow, no_activate: bool, app
                 | WS_EX_CLIENTEDGE.0
                 | WS_EX_DLGMODALFRAME.0) as isize;
             let add_ex = (WS_EX_TOOLWINDOW.0
-                | if no_activate { WS_EX_NOACTIVATE.0 } else { 0 }) as isize;
+                | if no_activate { WS_EX_NOACTIVATE.0 | WS_EX_LAYERED.0 } else { 0 }) as isize;
             SetWindowLongPtrW(hwnd, GWL_EXSTYLE, (ex & !strip_ex) | add_ex);
 
             set_dwm_i32(hwnd, 11, 1); // DWMWA_DISALLOW_PEEK
@@ -623,16 +684,28 @@ fn apply_transparent_popup_chrome(window: &WebviewWindow, no_activate: bool, app
             if apply_pos {
                 if no_activate {
                     let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                    let _ = SetWindowPos(
+                        hwnd,
+                        HWND_TOPMOST,
+                        0,
+                        0,
+                        0,
+                        0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW,
+                    );
+                } else {
+                    let _ = ShowWindow(hwnd, SW_SHOW);
+                    let _ = SetWindowPos(
+                        hwnd,
+                        HWND_TOPMOST,
+                        0,
+                        0,
+                        0,
+                        0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_FRAMECHANGED | SWP_SHOWWINDOW,
+                    );
+                    let _ = SetForegroundWindow(hwnd);
                 }
-                let _ = SetWindowPos(
-                    hwnd,
-                    HWND_TOPMOST,
-                    0,
-                    0,
-                    0,
-                    0,
-                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW,
-                );
             }
         }
     }
@@ -667,6 +740,26 @@ pub fn configure_tool_window(window: &WebviewWindow) {
     set_window_cloaked(window, false);
 }
 
+pub fn focus_tool_window(window: &WebviewWindow) {
+    set_window_cloaked(window, false);
+    if let Ok(raw_hwnd) = window.hwnd() {
+        let hwnd = HWND(raw_hwnd.0 as *mut std::ffi::c_void);
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_SHOW);
+            let _ = SetWindowPos(
+                hwnd,
+                HWND_TOPMOST,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
+            );
+            let _ = SetForegroundWindow(hwnd);
+        }
+    }
+}
+
 /// Toggle click-through directly on GWL_EXSTYLE without calling tao::set_ignore_cursor_events,
 /// because tao's apply_diff overwrites GWL_STYLE/GWL_EXSTYLE and strips WS_EX_TOOLWINDOW & re-adds WS_CAPTION.
 pub fn set_overlay_click_through(window: &WebviewWindow, click_through: bool) {
@@ -675,12 +768,13 @@ pub fn set_overlay_click_through(window: &WebviewWindow, click_through: bool) {
         unsafe {
             let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
             let strip = (WS_EX_APPWINDOW.0 | WS_EX_WINDOWEDGE.0) as isize;
-            let keep = (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0) as isize;
-            let hit_bits = (WS_EX_TRANSPARENT.0 | WS_EX_LAYERED.0) as isize;
+            // Keep WS_EX_LAYERED constant so DWM never tears down and rebuilds the composition surface on hover.
+            let keep = (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0 | WS_EX_LAYERED.0) as isize;
+            let transparent_bit = WS_EX_TRANSPARENT.0 as isize;
             let next = if click_through {
-                (ex & !strip) | keep | hit_bits
+                (ex & !strip) | keep | transparent_bit
             } else {
-                ((ex & !strip) | keep) & !hit_bits
+                ((ex & !strip) | keep) & !transparent_bit
             };
             if next != ex {
                 SetWindowLongPtrW(hwnd, GWL_EXSTYLE, next);
@@ -797,8 +891,12 @@ pub fn query_media() -> MediaInfo {
         return MediaInfo::default();
     };
 
-    // Only call cross-process TryGetMediaPropertiesAsync when SMTC notifies a metadata change (or rare 20s safety sweep).
+    // Call cross-process TryGetMediaPropertiesAsync on metadata change, pending art retry, or 20s sweep.
+    let art_retry_due = tracker
+        .next_art_retry
+        .is_some_and(|t| Instant::now() >= t);
     let need_props = SMTC_PROPS_DIRTY.swap(false, Ordering::AcqRel)
+        || art_retry_due
         || tracker.last_props_at.elapsed() >= Duration::from_secs(20);
 
     if need_props {
@@ -808,30 +906,57 @@ pub fn query_media() -> MediaInfo {
                 let title = props.Title().map(|s| s.to_string_lossy()).unwrap_or_default();
                 let artist = props.Artist().map(|s| s.to_string_lossy()).unwrap_or_default();
                 let album = props.AlbumTitle().map(|s| s.to_string_lossy()).unwrap_or_default();
-                let cache_key = format!("{}|{title}|{artist}|{album}", tracker.session_aumid);
-                let cache = ARTWORK_CACHE.get_or_init(|| Mutex::new((String::new(), None)));
-                let thumb = if let Ok(guard) = cache.lock() {
-                    if guard.0 == cache_key {
-                        guard.1.clone()
-                    } else {
-                        drop(guard);
-                        let fresh = read_thumbnail_data_url(&props);
-                        if let Ok(mut wguard) = cache.lock() {
-                            *wguard = (cache_key.clone(), fresh.clone());
+                let track_key = format!("{}|{title}|{artist}|{album}", tracker.session_aumid);
+                let track_changed = track_key != tracker.track_key;
+
+                if track_changed {
+                    tracker.prev_track_thumb_hash = tracker.thumb_hash;
+                    tracker.prev_track_album = tracker.cached.album.clone();
+                    tracker.track_key = track_key.clone();
+                    tracker.thumb_hash = None;
+                    tracker.art_attempts = 0;
+                    tracker.next_art_retry = None;
+                    tracker.cached.artwork_data_url = None;
+                    tracker.cached.artwork_key.clear();
+                }
+
+                let existing_hash = if track_changed { None } else { tracker.thumb_hash };
+                let (fresh_url, fresh_hash) = read_thumbnail_data_url(&props, existing_hash);
+                let (accept_fresh, retry_after) = resolve_artwork_decision(
+                    tracker.prev_track_thumb_hash,
+                    &tracker.prev_track_album,
+                    &album,
+                    fresh_hash,
+                    tracker.art_attempts,
+                );
+
+                if accept_fresh {
+                    if let Some(fh) = fresh_hash {
+                        if let Some(url) = fresh_url {
+                            tracker.cached.artwork_data_url = Some(url);
                         }
-                        fresh
+                        tracker.thumb_hash = Some(fh);
+                        tracker.cached.artwork_key = format!("{track_key}#{fh:016x}");
+                    }
+                    if retry_after.is_some() {
+                        tracker.art_attempts = tracker.art_attempts.saturating_add(1);
+                        tracker.next_art_retry = retry_after.map(|d| Instant::now() + d);
+                    } else {
+                        tracker.next_art_retry = None;
                     }
                 } else {
-                    None
-                };
+                    tracker.cached.artwork_data_url = None;
+                    tracker.cached.artwork_key.clear();
+                    tracker.thumb_hash = None;
+                    tracker.art_attempts = tracker.art_attempts.saturating_add(1);
+                    tracker.next_art_retry = retry_after.map(|d| Instant::now() + d);
+                }
 
                 tracker.cached.has_session = !title.is_empty() || !artist.is_empty();
                 tracker.cached.app_name = friendly_app_name(&tracker.session_aumid);
                 tracker.cached.title = title;
                 tracker.cached.artist = artist;
                 tracker.cached.album = album;
-                tracker.cached.artwork_key = if thumb.is_some() { cache_key } else { String::new() };
-                tracker.cached.artwork_data_url = thumb;
                 tracker.cached.source = "Windows SMTC".to_string();
             }
         }
@@ -853,8 +978,13 @@ pub fn query_media() -> MediaInfo {
     let (position_sec, duration_sec) = session
         .GetTimelineProperties()
         .map(|tl| {
+            let start = tl.StartTime().map(|d| d.Duration as f64 / 10_000_000.0).unwrap_or(0.0);
             let mut pos = tl.Position().map(|d| d.Duration as f64 / 10_000_000.0).unwrap_or(0.0);
-            let end = tl.EndTime().map(|d| d.Duration as f64 / 10_000_000.0).unwrap_or(0.0);
+            let mut end = tl.EndTime().map(|d| d.Duration as f64 / 10_000_000.0).unwrap_or(0.0);
+            if start > 0.0 && end > start && pos >= start {
+                pos -= start;
+                end -= start;
+            }
             if is_playing {
                 if let Ok(last_dt) = tl.LastUpdatedTime() {
                     const WINDOWS_TO_UNIX_EPOCH_100NS: i64 = 116_444_736_000_000_000;
@@ -929,32 +1059,51 @@ fn downscale_thumbnail_if_large(buf: &[u8]) -> Option<Vec<u8>> {
 
 fn read_thumbnail_data_url(
     props: &windows::Media::Control::GlobalSystemMediaTransportControlsSessionMediaProperties,
-) -> Option<String> {
-    let thumb_ref = props.Thumbnail().ok()?;
-    let stream = thumb_ref.OpenReadAsync().ok()?.get().ok()?;
-    let size = stream.Size().ok()? as usize;
+    existing_hash: Option<u64>,
+) -> (Option<String>, Option<u64>) {
+    let Some(thumb_ref) = props.Thumbnail().ok() else {
+        return (None, None);
+    };
+    let Some(stream) = thumb_ref.OpenReadAsync().ok().and_then(|op| op.get().ok()) else {
+        return (None, None);
+    };
+    let Some(size) = stream.Size().ok().map(|s| s as usize) else {
+        return (None, None);
+    };
     if size == 0 || size > 2_000_000 {
-        return None;
+        return (None, None);
     }
     let content_type = stream
         .ContentType()
         .map(|s| s.to_string_lossy())
         .unwrap_or_default();
-    let input = stream.GetInputStreamAt(0).ok()?;
-    let reader = DataReader::CreateDataReader(&input).ok()?;
-    let loaded = reader.LoadAsync(size as u32).ok()?.get().ok()? as usize;
+    let Some(input) = stream.GetInputStreamAt(0).ok() else {
+        return (None, None);
+    };
+    let Some(reader) = DataReader::CreateDataReader(&input).ok() else {
+        return (None, None);
+    };
+    let Some(loaded) = reader.LoadAsync(size as u32).ok().and_then(|op| op.get().ok()).map(|n| n as usize) else {
+        return (None, None);
+    };
     if loaded == 0 {
-        return None;
+        return (None, None);
     }
     let mut buf = vec![0u8; loaded];
-    reader.ReadBytes(&mut buf).ok()?;
+    if reader.ReadBytes(&mut buf).is_err() {
+        return (None, None);
+    }
+    let raw_hash = fnv1a_64(&buf);
+    if existing_hash == Some(raw_hash) {
+        return (None, Some(raw_hash));
+    }
     if let Some(small_png) = downscale_thumbnail_if_large(&buf) {
         let encoded = base64::engine::general_purpose::STANDARD.encode(&small_png);
-        return Some(format!("data:image/png;base64,{encoded}"));
+        return (Some(format!("data:image/png;base64,{encoded}")), Some(raw_hash));
     }
     let mime = sniff_image_mime(&buf, &content_type);
     let encoded = base64::engine::general_purpose::STANDARD.encode(&buf);
-    Some(format!("data:{mime};base64,{encoded}"))
+    (Some(format!("data:{mime};base64,{encoded}")), Some(raw_hash))
 }
 
 fn friendly_app_name(aumid: &str) -> String {
@@ -1401,57 +1550,50 @@ pub fn launch_target(target: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Ask Windows to move cold startup/cached pages from Notchtiva and its own WebView2 child tree to standby.
+/// Trim only the lightweight Rust host process so WebView2 GPU/renderer pages stay hot and smooth.
 pub fn trim_working_set_tree() {
-    let self_pid = std::process::id();
     unsafe {
         let _ = EmptyWorkingSet(GetCurrentProcess());
-        let Ok(snap) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
-            return;
-        };
-        let mut entry = PROCESSENTRY32W {
-            dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
-            ..Default::default()
-        };
-        let mut pairs: Vec<(u32, u32)> = Vec::with_capacity(96);
-        if Process32FirstW(snap, &mut entry).is_ok() {
-            loop {
-                pairs.push((entry.th32ProcessID, entry.th32ParentProcessID));
-                if Process32NextW(snap, &mut entry).is_err() {
-                    break;
-                }
-            }
-        }
-        let _ = CloseHandle(snap);
-
-        let mut descendants = vec![self_pid];
-        let mut idx = 0;
-        while idx < descendants.len() {
-            let parent = descendants[idx];
-            idx += 1;
-            for &(pid, ppid) in &pairs {
-                if ppid == parent && !descendants.contains(&pid) {
-                    descendants.push(pid);
-                }
-            }
-        }
-
-        for &pid in descendants.iter().skip(1) {
-            if let Ok(proc_handle) = OpenProcess(
-                PROCESS_SET_QUOTA | PROCESS_QUERY_LIMITED_INFORMATION,
-                false,
-                pid,
-            ) {
-                let _ = EmptyWorkingSet(proc_handle);
-                let _ = CloseHandle(proc_handle);
-            }
-        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn artwork_decision_handles_missing_and_stale_thumbnails() {
+        // Missing cover retries instead of caching blank permanently.
+        assert_eq!(
+            resolve_artwork_decision(None, "", "Album A", None, 0),
+            (false, Some(Duration::from_millis(250)))
+        );
+        // Stale previous-track cover on a different album is withheld for 3 fast retries.
+        assert_eq!(
+            resolve_artwork_decision(Some(42), "Album A", "Album B", Some(42), 0),
+            (false, Some(Duration::from_millis(250)))
+        );
+        assert_eq!(
+            resolve_artwork_decision(Some(42), "Album A", "Album B", Some(42), 2),
+            (false, Some(Duration::from_millis(700)))
+        );
+        // Genuine shared cover is accepted after retries exhaust.
+        assert_eq!(
+            resolve_artwork_decision(Some(42), "Album A", "Album B", Some(42), 3),
+            (true, None)
+        );
+        // Fresh distinct hash is accepted immediately without polling.
+        assert_eq!(
+            resolve_artwork_decision(Some(42), "Album A", "Album B", Some(99), 0),
+            (true, None)
+        );
+        // Same-album track accepts immediately and still rechecks once.
+        assert_eq!(
+            resolve_artwork_decision(Some(42), "Album A", "Album A", Some(42), 0),
+            (true, Some(Duration::from_millis(550)))
+        );
+        assert_ne!(fnv1a_64(b"cover-a"), fnv1a_64(b"cover-b"));
+    }
 
     #[test]
     fn repeated_media_and_audio_polls_stay_fast() {

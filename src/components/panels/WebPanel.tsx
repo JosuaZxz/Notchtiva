@@ -7,7 +7,7 @@ import {
   FxRateCache,
   loadCachedFxRates,
 } from '../../lib/quickEval';
-import { ExternalLinkIcon } from '../Icons';
+import { CopyIcon, ExternalLinkIcon, PlusIcon, RefreshIcon, TrashIcon } from '../Icons';
 
 interface Props {
   sites: PinnedSite[];
@@ -18,41 +18,18 @@ interface Props {
 
 type ToolboxSubTab = 'calc' | 'notes' | 'web';
 
-interface CalcHistoryEntry {
-  expr: string;
-  display: string;
-  copyValue: string;
-}
-
-const TILE_ACCENTS = ['#FF4D6D', '#FF5252', '#38D97A', '#7EC8FF', '#C3A6FF', '#F2A93B'];
+const TILE_ACCENTS = ['#7AC7FF', '#6EE7B7', '#B7A2FF', '#F2A93B', '#FF8FB1', '#FF9F68'];
 const NOTES_STORAGE_KEY = 'notchtiva.scratchpad.v1';
 
-const CALC_PRESETS = [
-  { label: '+11% PPN', value: '250k + 11%' },
-  { label: 'USD > IDR', value: '100 usd to idr' },
-  { label: 'UTC > WIB', value: '14:00 utc to wib' },
-  { label: 'px > rem', value: '24 px to rem' },
-];
-
-function shortHost(rawUrl: string): string {
-  try {
-    return new URL(rawUrl).hostname.replace(/^www\./, '');
-  } catch {
-    return rawUrl;
-  }
-}
+const CALC_HINTS = ['250k + 11%', '100 usd to idr', '14:00 utc to wib', '24 px to rem'];
 
 export const WebPanel: React.FC<Props> = ({ sites, onAddSite, onRemoveSite, onCopyQuickResult }) => {
   const [subTab, setSubTab] = useState<ToolboxSubTab>('calc');
-
-  // Calc & Live FX state
   const [quickExpr, setQuickExpr] = useState('');
   const [copiedQuick, setCopiedQuick] = useState(false);
   const [fxCache, setFxCache] = useState<FxRateCache>(() => loadCachedFxRates());
   const [syncingFx, setSyncingFx] = useState(false);
-  const [history, setHistory] = useState<CalcHistoryEntry[]>([]);
 
-  // Persistent Scratchpad Notes state
   const [noteText, setNoteText] = useState(() => {
     try {
       return localStorage.getItem(NOTES_STORAGE_KEY) || '';
@@ -62,7 +39,6 @@ export const WebPanel: React.FC<Props> = ({ sites, onAddSite, onRemoveSite, onCo
   });
   const [copiedNote, setCopiedNote] = useState(false);
 
-  // Web Popups state
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [addingSite, setAddingSite] = useState(false);
@@ -76,33 +52,20 @@ export const WebPanel: React.FC<Props> = ({ sites, onAddSite, onRemoveSite, onCo
     }
   }, [noteText]);
 
-  const syncRates = async (force: boolean) => {
-    setSyncingFx(true);
-    const next = await fetchLiveFxRates(force);
-    setFxCache(next);
-    setSyncingFx(false);
-  };
-
   useEffect(() => {
-    // Refresh stale > 6h FX cache quietly once on panel mount.
     fetchLiveFxRates(false).then(setFxCache);
   }, []);
+
+  const syncRates = async (force: boolean) => {
+    setSyncingFx(true);
+    setFxCache(await fetchLiveFxRates(force));
+    setSyncingFx(false);
+  };
 
   const quickResult = useMemo(
     () => evaluateQuickCommand(quickExpr, fxCache.rates, fxCache.isLive),
     [quickExpr, fxCache.rates, fxCache.isLive],
   );
-
-  const commitResultCopy = () => {
-    if (!quickResult) return;
-    onCopyQuickResult?.(quickResult.copyValue);
-    setCopiedQuick(true);
-    setHistory((prev) => {
-      const cleanExpr = quickExpr.trim();
-      const filtered = prev.filter((item) => item.expr !== cleanExpr);
-      return [{ expr: cleanExpr, display: quickResult.display, copyValue: quickResult.copyValue }, ...filtered].slice(0, 3);
-    });
-  };
 
   const handleSiteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,271 +82,235 @@ export const WebPanel: React.FC<Props> = ({ sites, onAddSite, onRemoveSite, onCo
       setAddingSite(false);
       setError(null);
     } catch {
-      setError('Enter a valid http(s) URL (e.g. music.youtube.com or localhost:3000).');
+      setError('Invalid URL');
     }
   };
 
   return (
-    <div className="panel-stack web-panel-v2">
-      <div className="panel-header-row">
-        <div className="chip-tabs" role="tablist" aria-label="Toolbox views">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'calc'}
-            className={`filter-chip ${subTab === 'calc' ? 'active' : ''}`}
-            onClick={() => setSubTab('calc')}
-          >
-            Calc &amp; FX
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'notes'}
-            className={`filter-chip ${subTab === 'notes' ? 'active' : ''}`}
-            onClick={() => setSubTab('notes')}
-          >
-            Quick Note
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'web'}
-            className={`filter-chip ${subTab === 'web' ? 'active' : ''}`}
-            onClick={() => setSubTab('web')}
-          >
-            Web Popups
-          </button>
+    <div className="zen-panel">
+      <div className="zen-top-row">
+        <div className="zen-tabs" role="tablist" aria-label="Tools views">
+          {([
+            { id: 'calc', label: 'Calc' },
+            { id: 'notes', label: 'Note' },
+            { id: 'web', label: 'Web' },
+          ] as Array<{ id: ToolboxSubTab; label: string }>).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={subTab === tab.id}
+              className={`zen-tab ${subTab === tab.id ? 'on' : ''}`}
+              onClick={() => setSubTab(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {subTab === 'calc' && (
           <button
             type="button"
-            className={`chip-btn ${fxCache.isLive ? 'primary' : ''}`}
+            className="zen-icon-ghost sm"
             onClick={() => syncRates(true)}
             disabled={syncingFx}
-            title={fxCache.isLive ? 'Refresh live currency rates from open.er-api.com' : 'Fetch live FX rates'}
+            aria-label="Refresh exchange rates"
+            title={fxCache.isLive ? 'Live FX' : 'Sync FX'}
           >
-            {syncingFx ? 'Syncing...' : fxCache.isLive ? 'Live FX' : 'Sync FX'}
+            <RefreshIcon size={11} />
           </button>
         )}
 
         {subTab === 'notes' && (
-          <div className="row-actions">
-            {noteText.length > 0 && (
-              <button type="button" className="link-btn" onClick={() => setNoteText('')}>
+          <div className="zen-mini-acts">
+            {noteText && (
+              <button type="button" className="zen-text-btn" onClick={() => setNoteText('')}>
                 Clear
               </button>
             )}
             <button
               type="button"
-              className={`chip-btn ${copiedNote ? 'primary' : ''}`}
+              className="zen-text-btn bright"
               disabled={!noteText.trim()}
               onClick={() => {
                 onCopyQuickResult?.(noteText);
                 setCopiedNote(true);
-                setTimeout(() => setCopiedNote(false), 1500);
+                setTimeout(() => setCopiedNote(false), 1200);
               }}
             >
-              {copiedNote ? 'Copied' : 'Copy Note'}
+              {copiedNote ? 'Copied' : 'Copy'}
             </button>
           </div>
         )}
 
-        {subTab === 'web' && (
-          <button
-            type="button"
-            className={`chip-btn ${addingSite ? 'primary' : ''}`}
-            onClick={() => {
-              setAddingSite((v) => !v);
-              setError(null);
-            }}
-          >
-            {addingSite ? 'Done' : '+ Pin Site'}
+        {subTab === 'web' && (addingSite || sites.length >= 6) && (
+          <button type="button" className="zen-text-btn bright" onClick={() => setAddingSite((v) => !v)}>
+            {addingSite ? 'Done' : 'Pin'}
           </button>
         )}
       </div>
 
-      {subTab === 'calc' && (
-        <>
-          <form
-            className="math-calc-card"
-            onSubmit={(e) => {
-              e.preventDefault();
-              commitResultCopy();
-            }}
-          >
-            <span className="math-calc-badge" aria-hidden="true">=</span>
-            <input
-              type="text"
-              value={quickExpr}
-              onChange={(e) => {
-                setQuickExpr(e.target.value);
-                setCopiedQuick(false);
+      <div key={subTab} className="zen-body sub-morph">
+        {subTab === 'calc' && (
+          <div className="zen-calc">
+            <form
+              className="zen-field"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!quickResult) return;
+                onCopyQuickResult?.(quickResult.copyValue);
+                setCopiedQuick(true);
               }}
-              placeholder="250k + 11% · 100 usd to idr · 14:00 utc to wib"
-              className="math-calc-input"
-              aria-label="Calculator, currency, unit, or timezone expression"
-            />
-            {quickResult ? (
-              <button
-                type="button"
-                className={`math-result-pill ${copiedQuick ? 'copied' : ''}`}
-                title={quickResult.note}
-                onClick={commitResultCopy}
-              >
-                <span>{copiedQuick ? 'Copied' : quickResult.display}</span>
-              </button>
-            ) : (
-              <span className="math-hint-tag">Enter to copy</span>
-            )}
-          </form>
-
-          <div className="preset-chips-row">
-            {CALC_PRESETS.map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                className="preset-chip-btn"
-                onClick={() => {
-                  setQuickExpr(p.value);
+            >
+              <input
+                type="text"
+                value={quickExpr}
+                onChange={(e) => {
+                  setQuickExpr(e.target.value);
                   setCopiedQuick(false);
                 }}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+                placeholder="Calculate or convert..."
+                aria-label="Calculator, currency, unit, or timezone expression"
+              />
+              {quickExpr && (
+                <button
+                  type="button"
+                  className="zen-hover-x always"
+                  aria-label="Clear"
+                  onClick={() => {
+                    setQuickExpr('');
+                    setCopiedQuick(false);
+                  }}
+                >
+                  ×
+                </button>
+              )}
+            </form>
 
-          <div className="scroll-list">
-            {history.length === 0 ? (
-              <p className="panel-hint">
-                Supports math (+, -, *, /, %), k/jt shorthands, 12 currencies ({fxCache.isLive ? 'live' : 'ref'} rates), C/F, km/mi, px/rem, and timezones (WIB, WITA, UTC, EST).
-              </p>
+            {quickResult ? (
+              <div className="zen-calc-out">
+                <span className="zen-big-result">{quickResult.display}</span>
+                <button
+                  type="button"
+                  className={`zen-cta ${copiedQuick ? 'soft' : 'solid'} sm`}
+                  onClick={() => {
+                    onCopyQuickResult?.(quickResult.copyValue);
+                    setCopiedQuick(true);
+                  }}
+                >
+                  <CopyIcon size={10} />
+                  <span>{copiedQuick ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
             ) : (
-              history.map((item) => (
-                <div key={item.expr} className="row-card">
+              <div className="zen-calc-hints">
+                {CALC_HINTS.map((expr) => (
                   <button
+                    key={expr}
                     type="button"
-                    className="clip-copy-area"
+                    className="zen-hint-link"
                     onClick={() => {
-                      setQuickExpr(item.expr);
-                      onCopyQuickResult?.(item.copyValue);
+                      setQuickExpr(expr);
+                      setCopiedQuick(false);
                     }}
                   >
-                    <div className="row-main">
-                      <span className="row-title">{item.display}</span>
-                      <span className="row-meta">{item.expr}</span>
-                    </div>
+                    <span>{expr}</span>
+                    <strong>{evaluateQuickCommand(expr, fxCache.rates, fxCache.isLive)?.display}</strong>
                   </button>
-                  <button
-                    type="button"
-                    className="chip-btn"
-                    onClick={() => onCopyQuickResult?.(item.copyValue)}
-                  >
-                    Copy
-                  </button>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </div>
-        </>
-      )}
+        )}
 
-      {subTab === 'notes' && (
-        <div className="scratchpad-wrap">
+        {subTab === 'notes' && (
           <textarea
-            className="scratchpad-input"
+            className="zen-note"
             value={noteText}
             onChange={(e) => {
               setNoteText(e.target.value);
               setCopiedNote(false);
             }}
-            placeholder="Jot down quick notes, meeting IDs, code snippets, or reminders here. Auto-saved locally..."
-            aria-label="Quick scratchpad note"
+            placeholder="Quick note..."
+            aria-label="Quick note"
           />
-          <div className="panel-hint">{noteText.length} characters saved locally</div>
-        </div>
-      )}
+        )}
 
-      {subTab === 'web' && (
-        <>
-          {addingSite && (
-            <form className="inline-form web-add-form" onSubmit={handleSiteSubmit}>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Label (e.g. ChatGPT)"
-                className="compact-input short"
-                aria-label="Site name"
-              />
-              <input
-                type="text"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://..."
-                className="compact-input"
-                aria-label="Site URL"
-              />
-              <button type="submit" className="chip-btn primary">
-                Add
-              </button>
-            </form>
-          )}
-          {error && <p className="panel-error">{error}</p>}
-
-          {sites.length === 0 ? (
-            <p className="panel-hint">No pinned apps yet. Click + Pin Site above to add quick floating web windows.</p>
-          ) : (
-            <div className="site-grid">
-              {sites.map((site, i) => {
+        {subTab === 'web' && (
+          <div className="zen-web">
+            {addingSite && (
+              <form className="zen-task-form row" onSubmit={handleSiteSubmit}>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Name"
+                  className="zen-input sm"
+                  aria-label="Site name"
+                />
+                <input
+                  type="text"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="zen-input"
+                  aria-label="Site URL"
+                />
+                <button type="submit" className="zen-cta solid sm">
+                  Add
+                </button>
+              </form>
+            )}
+            {error && <span className="panel-error">{error}</span>}
+            <div className="zen-tile-grid">
+              {sites.slice(0, 6).map((site, i) => {
                 const tint = TILE_ACCENTS[i % TILE_ACCENTS.length];
                 return (
-                  <div key={site.id} className="site-tile glass-card-item">
+                  <div key={site.id} className="zen-site-tile">
                     <button
                       type="button"
-                      className="site-open-btn"
-                      title={`Open ${site.name} in floating desktop window`}
-                      onClick={() =>
-                        bridge.openWebWindow(site.url, site.name).catch((e) => setError(String(e)))
-                      }
+                      className="zen-site-open"
+                      title={site.url}
+                      onClick={() => bridge.openWebWindow(site.url, site.name).catch((e) => setError(String(e)))}
                     >
-                      <span className="site-dot" style={{ background: `${tint}26`, color: tint, borderColor: `${tint}44` }}>
+                      <span className="zen-site-monogram" style={{ color: tint, background: `${tint}20` }}>
                         {site.name.slice(0, 1).toUpperCase()}
                       </span>
-                      <span className="site-meta-col">
-                        <span className="site-name">{site.name}</span>
-                        <span className="site-host">{shortHost(site.url)}</span>
-                      </span>
+                      <span className="zen-site-name">{site.name}</span>
                     </button>
                     <button
                       type="button"
-                      className="site-ext-btn"
-                      title="Open in default browser"
-                      aria-label={`Open ${site.name} in external browser`}
+                      className="zen-tile-hover"
+                      aria-label={`Open ${site.name} in browser`}
                       onClick={() => bridge.launchTarget(site.url)}
                     >
-                      <ExternalLinkIcon size={11} />
+                      <ExternalLinkIcon size={10} />
                     </button>
                     <button
                       type="button"
-                      className="site-del-btn"
+                      className="zen-tile-hover"
                       aria-label={`Remove ${site.name}`}
                       onClick={() => onRemoveSite(site.id)}
                     >
-                      ×
+                      <TrashIcon size={10} />
                     </button>
                   </div>
                 );
               })}
+              {sites.length < 6 && !addingSite && (
+                <button
+                  type="button"
+                  className={`zen-site-add ${sites.length % 3 === 0 ? 'full' : ''}`}
+                  onClick={() => setAddingSite(true)}
+                >
+                  <PlusIcon size={11} />
+                  <span>Pin</span>
+                </button>
+              )}
             </div>
-          )}
-          <p className="panel-hint">
-            Clicking a site opens a dedicated floating mini-window without iframe blocking; use the arrow icon for your main browser.
-          </p>
-        </>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

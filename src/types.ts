@@ -9,11 +9,36 @@ export type ThemeId =
   | 'obsidian'
   | 'graphite'
   | 'liquid-glass'
+  | 'midnight'
+  | 'emerald'
+  | 'espresso'
+  | 'bordeaux'
+  | 'nordic'
+  | 'velvet'
+  | 'slate'
+  | 'ocean'
+  | 'matcha'
+  | 'copper'
+  | 'charcoal'
   | 'rose'
   | 'lavender'
   | 'peach'
   | 'sakura';
-export type BarStyle = 'wave' | 'pixels' | 'comet' | 'shape' | 'simple' | 'hearts';
+export type BarStyle =
+  | 'wave'
+  | 'ribbon'
+  | 'aurora'
+  | 'eq'
+  | 'beads'
+  | 'vinyl'
+  | 'laser'
+  | 'stairs'
+  | 'orbit'
+  | 'shape'
+  | 'pixels'
+  | 'comet'
+  | 'simple'
+  | 'hearts';
 export type VisualizerStyle = 'pixels' | 'bars';
 export type MotionMode = 'fluid' | 'balanced' | 'battery';
 
@@ -200,6 +225,8 @@ export interface NotchtivaConfig {
   motion: MotionMode;
   albumTint: boolean;
   gameStrip: boolean;
+  pureNotch?: boolean;
+  lyricOffsetSec?: number;
   enableLyrics: boolean;
   enableWeather: boolean;
   weatherCity: string;

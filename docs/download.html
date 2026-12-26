@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Download Notchtiva v0.5.2 | Windows &amp; Linux Builds</title>
-  <meta name="description" content="Download official Notchtiva v0.5.2 installers for Windows 10/11 (.exe, Scoop, Winget) and Linux (.deb, portable AppImage) with SHA-256 verification and CLI installers." />
+  <title>Download Notchtiva v0.5.3 | Windows &amp; Linux Builds</title>
+  <meta name="description" content="Download official Notchtiva v0.5.3 installers for Windows 10/11 (.exe, Scoop, Winget) and Linux (.deb, portable AppImage) with SHA-256 verification and CLI installers." />
   <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -794,7 +794,7 @@
 
       <div class="container">
         <div class="dl-os-detect" id="osDetectPill">Checking OS...</div>
-        <h1 class="dl-title" data-i18n="dl_title">Download Notchtiva v0.5.2</h1>
+        <h1 class="dl-title" data-i18n="dl_title">Download Notchtiva v0.5.3</h1>
         <p class="dl-sub" data-i18n="dl_sub">Pick Windows or Linux builds directly from official GitHub Releases, verify SHA-256 hashes, and inspect release details.</p>
 
         <div class="os-seg" id="osSeg" role="group" aria-label="Filter platform">
@@ -816,19 +816,20 @@
                 <div>
                   <span class="plat-kicker" id="winBadge" data-i18n="win_kicker">Windows 10 &amp; 11 (x64)</span>
                   <h2 class="plat-name">Windows</h2>
-                  <p class="plat-req" data-i18n="win_req">NSIS currentUser installer (no UAC admin prompt). Uses built-in WebView2 runtime.</p>
+                  <p class="plat-req" data-i18n="win_req">Bespoke frameless custom setup with live notch preview &amp; traffic lights (no UAC admin prompt). Uses built-in WebView2 runtime.</p>
                 </div>
               </div>
 
               <div style="margin-top: 1.25rem; display: grid; gap: 0.75rem;">
-                <a class="btn-amber" data-dl-guide="./installing-windows.html?dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">
+                <a class="btn-amber" data-dl-guide="./installing-windows.html?dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva-Setup-0.5.3.exe">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4.5 11.2 3.3V11.3H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z"/></svg>
-                  <span data-i18n="win_btn">Download Setup (.exe · 2.02 MiB)</span>
+                  <span data-i18n="win_btn">Download Custom Setup (.exe · ~7.2 MiB)</span>
                 </a>
+                <a class="rel-chip-link" style="justify-content:center; text-align:center;" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_x64-setup.exe">Classic NSIS Installer (for Scoop / Winget · ~2.1 MiB)</a>
               </div>
 
               <div class="sha-line" style="margin-top: 0.9rem;">
-                <strong>SHA-256:</strong> 5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd
+                <strong>SHA-256:</strong> Verified in <a href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">SHA256SUMS.txt</a>
               </div>
             </div>
 
@@ -839,8 +840,8 @@
                   <button type="button" class="cli-tab" data-wcli="scoop" aria-selected="false">Scoop</button>
                   <button type="button" class="cli-tab" data-wcli="winget" aria-selected="false">Winget</button>
                 </div>
-                <pre><code id="winCliCode">Get-FileHash "$env:USERPROFILE\Downloads\Notchtiva_0.5.2_x64-setup.exe" -Algorithm SHA256
-# Match: 5FC325CD29FF09BF77D3C2073D14C99E51AE63BAD64B6CBC946B73B23CF0B9FD</code></pre>
+                <pre><code id="winCliCode">Get-FileHash "$env:USERPROFILE\Downloads\Notchtiva-Setup-0.5.3.exe" -Algorithm SHA256
+# Check match against SHA256SUMS.txt on GitHub Releases v0.5.3</code></pre>
                 <div class="cli-foot">
                   <button type="button" class="copy-mini" id="copyWinBtn" data-i18n="copy_cmd">Copy Command</button>
                   <span id="winCopyStatus" class="mono" style="font-size: 12px; color: var(--amber);" role="status" aria-live="polite"></span>
@@ -869,17 +870,17 @@
                 <div class="pkg-box">
                   <div>
                     <div class="pkg-title" data-i18n="deb_title">Debian / Ubuntu (.deb)</div>
-                    <div class="pkg-meta">Notchtiva_0.5.2_amd64.deb · 3.47 MiB</div>
+                    <div class="pkg-meta">Notchtiva_0.5.3_amd64.deb</div>
                   </div>
-                  <a class="btn-dark" data-dl-guide="./installing-linux.html?pkg=deb&amp;dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.deb" data-i18n="dl_deb">Download .deb</a>
+                  <a class="btn-dark" data-dl-guide="./installing-linux.html?pkg=deb&amp;dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.deb" data-i18n="dl_deb">Download .deb</a>
                 </div>
 
                 <div class="pkg-box">
                   <div>
                     <div class="pkg-title" data-i18n="app_title">Portable AppImage</div>
-                    <div class="pkg-meta">Notchtiva_0.5.2_amd64.AppImage · 78.65 MiB</div>
+                    <div class="pkg-meta">Notchtiva_0.5.3_amd64.AppImage</div>
                   </div>
-                  <a class="btn-dark" data-dl-guide="./installing-linux.html?pkg=appimage&amp;dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.AppImage" data-i18n="dl_app">Download AppImage</a>
+                  <a class="btn-dark" data-dl-guide="./installing-linux.html?pkg=appimage&amp;dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.AppImage" data-i18n="dl_app">Download AppImage</a>
                 </div>
               </div>
             </div>
@@ -890,7 +891,7 @@
                   <button type="button" class="cli-tab" data-lcli="deb" aria-selected="true">APT (.deb)</button>
                   <button type="button" class="cli-tab" data-lcli="appimage" aria-selected="false">AppImage</button>
                 </div>
-                <pre><code id="linCliCode">sudo apt install ./Notchtiva_0.5.2_amd64.deb</code></pre>
+                <pre><code id="linCliCode">sudo apt install ./Notchtiva_0.5.3_amd64.deb</code></pre>
                 <div class="cli-foot">
                   <button type="button" class="copy-mini" id="copyLinBtn" data-i18n="copy_cmd">Copy Command</button>
                   <span id="linCopyStatus" class="mono" style="font-size: 12px; color: var(--amber);" role="status" aria-live="polite"></span>
@@ -918,10 +919,28 @@
           <article class="rel-row-card">
             <div class="rel-row-head">
               <div>
-                <span class="rel-ver">v0.5.2</span>
-                <span class="mono" style="margin-left: 0.6rem; font-size: 12.5px; color: var(--ink-card-sub);">2026-12-09 · Latest</span>
+                <span class="rel-ver">v0.5.3</span>
+                <span class="mono" style="margin-left: 0.6rem; font-size: 12.5px; color: var(--ink-card-sub);">2026-12-26 · Latest</span>
               </div>
               <a href="./whats-new.html" style="font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px;" data-i18n="rel_notes">Release Notes</a>
+            </div>
+            <div class="rel-files">
+              <a class="rel-chip-link" data-dl-guide="./installing-windows.html?dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva-Setup-0.5.3.exe">Custom Setup (.exe)</a>
+              <a class="rel-chip-link" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_x64-setup.exe">Classic NSIS (.exe)</a>
+              <a class="rel-chip-link" data-dl-guide="./installing-linux.html?pkg=deb&amp;dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.deb">Linux .deb</a>
+              <a class="rel-chip-link" data-dl-guide="./installing-linux.html?pkg=appimage&amp;dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.AppImage">Linux AppImage</a>
+              <a class="rel-chip-link" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a>
+            </div>
+            <div class="sha-line">Checksums published automatically in SHA256SUMS.txt</div>
+          </article>
+
+          <article class="rel-row-card">
+            <div class="rel-row-head">
+              <div>
+                <span class="rel-ver">v0.5.2</span>
+                <span class="mono" style="margin-left: 0.6rem; font-size: 12.5px; color: var(--ink-card-sub);">2026-12-09</span>
+              </div>
+              <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2" target="_blank" rel="noopener noreferrer" style="font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px;">GitHub Tag</a>
             </div>
             <div class="rel-files">
               <a class="rel-chip-link" data-dl-guide="./installing-windows.html?dl=1" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_x64-setup.exe">Windows Setup (.exe · 2.02 MiB)</a>
@@ -1154,13 +1173,13 @@
 
       // CLI Switches & Copy
       const WIN_CLI = {
-        verify: 'Get-FileHash "$env:USERPROFILE\\Downloads\\Notchtiva_0.5.2_x64-setup.exe" -Algorithm SHA256\n# Match: 5FC325CD29FF09BF77D3C2073D14C99E51AE63BAD64B6CBC946B73B23CF0B9FD',
+        verify: 'Get-FileHash "$env:USERPROFILE\\Downloads\\Notchtiva-Setup-0.5.3.exe" -Algorithm SHA256\n# Check match against SHA256SUMS.txt on GitHub Releases v0.5.3',
         scoop: 'scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva\nscoop install notchtiva',
-        winget: '# microsoft/winget-pkgs PR #500426 is queued for review.\n# Install from cloned repo manifest:\ngit clone https://github.com/JosuaZxz/Notchtiva.git\nwinget install --manifest .\\Notchtiva\\packaging\\winget\\JosuaZxz\\Notchtiva\\0.5.2'
+        winget: '# microsoft/winget-pkgs PR #500426 is queued for review.\n# Install from cloned repo manifest:\ngit clone https://github.com/JosuaZxz/Notchtiva.git\nwinget install --manifest .\\Notchtiva\\packaging\\winget\\JosuaZxz\\Notchtiva\\0.5.3'
       };
       const LIN_CLI = {
-        deb: 'sudo apt install ./Notchtiva_0.5.2_amd64.deb',
-        appimage: 'chmod +x Notchtiva_0.5.2_amd64.AppImage\n./Notchtiva_0.5.2_amd64.AppImage'
+        deb: 'sudo apt install ./Notchtiva_0.5.3_amd64.deb',
+        appimage: 'chmod +x Notchtiva_0.5.3_amd64.AppImage\n./Notchtiva_0.5.3_amd64.AppImage'
       };
 
       const winCliCode = document.getElementById('winCliCode');
@@ -1195,7 +1214,7 @@
       const I18N = {
         en: {
           nav_home: 'Home', nav_dl: 'Download', nav_docs: 'Docs', nav_changelog: 'Changelog', nav_picks: 'Pick Platform',
-          dl_title: 'Download Notchtiva v0.5.2',
+          dl_title: 'Download Notchtiva v0.5.3',
           dl_sub: 'Pick Windows or Linux builds directly from official GitHub Releases, verify SHA-256 hashes, and inspect release details.',
           tab_all: 'All Platforms',
           win_kicker: 'Windows 10 & 11 (x64)', win_req: 'NSIS currentUser installer (no UAC admin prompt). Uses built-in WebView2 runtime.',
@@ -1214,7 +1233,7 @@
         },
         id: {
           nav_home: 'Beranda', nav_dl: 'Unduh', nav_docs: 'Docs', nav_changelog: 'Riwayat', nav_picks: 'Pilih OS',
-          dl_title: 'Unduh Notchtiva v0.5.2',
+          dl_title: 'Unduh Notchtiva v0.5.3',
           dl_sub: 'Pilih versi Windows atau Linux langsung dari GitHub Releases resmi, lengkap dengan detail ukuran dan cek hash SHA-256.',
           tab_all: 'Semua Platform',
           win_kicker: 'Windows 10 & 11 (x64)', win_req: 'Installer NSIS per-user (tanpa UAC admin). Memakai WebView2 bawaan Windows.',

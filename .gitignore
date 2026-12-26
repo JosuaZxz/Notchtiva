@@ -18,5 +18,9 @@ SHA256SUMS.txt
 *.p12
 *.msix
 
-# Private local agent marketing context
+# Private local agent marketing context & scratch tools
 .agents/
+.playwright-cli/
+scratch/
+installer/src-tauri/payload/*.gz
+installer/src-tauri/gen/schemas/

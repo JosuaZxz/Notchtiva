@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AudioState } from '../../types';
-import { MicIcon, VolumeIcon } from '../Icons';
+import { MicIcon, PulseBarsIcon, VolumeIcon } from '../Icons';
 
 interface Props {
   audio: AudioState;
@@ -31,69 +31,51 @@ export const CallsPanel: React.FC<Props> = ({ audio, callSec, onToggleMic, onTog
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + 0.34);
-      setToneStatus('587 Hz chime OK');
-      window.setTimeout(() => setToneStatus(null), 2200);
+      setToneStatus('OK');
+      window.setTimeout(() => setToneStatus(null), 1600);
     } catch {
-      setToneStatus('Audio locked');
+      setToneStatus('Blocked');
     }
   };
 
-  return (
-    <div className="panel-stack calls-panel-v2">
-      <div className="panel-header-row">
-        <span className="panel-kicker">Microphone & Calls</span>
-        <span className="kbd-badge">Ctrl+Alt+M</span>
-      </div>
+  const stateClass = !audio.micSupported ? 'off' : audio.micMuted ? 'muted' : 'live';
+  const stateWord = !audio.micSupported
+    ? 'No mic'
+    : audio.micMuted
+      ? 'Muted'
+      : audio.micActive
+        ? `${audio.micAppName || 'Call'} · ${fmtCall(callSec)}`
+        : 'Live';
 
+  return (
+    <div className="zen-panel zen-calls">
       <button
         type="button"
-        className={`mic-big-btn ${audio.micMuted ? 'muted' : 'live'}`}
-        onClick={onToggleMic}
+        className={`zen-mic-row ${stateClass}`}
         disabled={!audio.micSupported}
+        title="Ctrl+Alt+M to toggle anywhere"
+        onClick={onToggleMic}
       >
-        <div className={`mic-orb ${audio.micMuted ? 'muted' : 'live'}`}>
-          <MicIcon size={18} muted={audio.micMuted} />
-        </div>
-        <div className="mic-copy-col">
-          <div className="mic-state-title">
-            {!audio.micSupported
-              ? 'No Capture Device'
-              : audio.micMuted
-                ? 'Microphone Muted'
-                : 'Microphone Live'}
-          </div>
-          <div className="mic-state-sub">
-            {audio.micActive
-              ? `${audio.micAppName || 'Active call'} · ${fmtCall(callSec)}`
-              : 'Tap card to mute or unmute system-wide'}
-          </div>
-        </div>
-        <span className={`mic-pill-state ${audio.micMuted ? 'muted' : 'live'}`}>
-          {audio.micMuted ? 'MUTED' : 'ON AIR'}
+        <span className={`zen-mic-dot ${stateClass}`}>
+          <MicIcon size={16} muted={audio.micMuted || !audio.micSupported} />
         </span>
+        <span className="zen-mic-word">{stateWord}</span>
+        {audio.micSupported && <span className="zen-key">Ctrl+Alt+M</span>}
       </button>
 
-      <div className="calls-sub-grid">
+      <div className="zen-calls-pair">
         <button
           type="button"
-          className={`calls-sub-card ${audio.masterMuted ? 'warn' : ''}`}
+          className={`zen-quiet-pill ${audio.masterMuted ? 'coral' : ''}`}
           onClick={onToggleSpeaker}
         >
-          <VolumeIcon size={15} muted={audio.masterMuted} />
-          <div className="calls-sub-meta">
-            <span className="calls-sub-title">{audio.masterMuted ? 'Speakers Muted' : 'Speakers Active'}</span>
-            <span className="calls-sub-desc">
-              {audio.masterMuted ? 'Tap to restore output' : `Output ${Math.round(audio.masterVolume * 100)}%`}
-            </span>
-          </div>
+          <VolumeIcon size={13} muted={audio.masterMuted} />
+          <span>{audio.masterMuted ? 'Muted' : `${Math.round(audio.masterVolume * 100)}%`}</span>
         </button>
 
-        <button type="button" className="calls-sub-card" onClick={playTestTone}>
-          <span className="chime-dot" aria-hidden="true" />
-          <div className="calls-sub-meta">
-            <span className="calls-sub-title">{toneStatus || 'Speaker Check'}</span>
-            <span className="calls-sub-desc">Play 587 Hz audio chime</span>
-          </div>
+        <button type="button" className="zen-quiet-pill" onClick={playTestTone}>
+          <PulseBarsIcon size={13} />
+          <span>{toneStatus || 'Chime'}</span>
         </button>
       </div>
     </div>

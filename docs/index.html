@@ -833,19 +833,11 @@
       padding-top: 0;
     }
 
-    .sim-desktop-dune {
-      position: absolute;
-      inset: auto 0 0 0;
-      width: 100%;
-      height: 155px;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Authentic Notchtiva Island Shell with Continuous Spring Morph */
+    /* Authentic Notchtiva v0.5.3 Island Shell with Continuous Spring Morph */
     .nt-island {
-      --isl-surface: #020203;
+      --isl-surface: #0b0c10;
       --isl-text: #f7f8f8;
+      --ear-color: #0b0c10;
       position: relative;
       z-index: 4;
       width: min(100%, 414px);
@@ -868,6 +860,34 @@
       will-change: width, height, border-radius;
     }
 
+    /* Concave shoulder ears pinned flush when Bezel Notch or Normal Notch is active */
+    .ha-screen.is-notch-flush .nt-island {
+      overflow: visible;
+      border-top: 0;
+      border-radius: 0 0 22px 22px;
+    }
+
+    .ha-screen.is-notch-flush .nt-island::before,
+    .ha-screen.is-notch-flush .nt-island::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .ha-screen.is-notch-flush .nt-island::before {
+      left: -10px;
+      background: radial-gradient(circle at 0 100%, transparent 9.5px, var(--ear-color) 10px);
+    }
+
+    .ha-screen.is-notch-flush .nt-island::after {
+      right: -10px;
+      background: radial-gradient(circle at 100% 100%, transparent 9.5px, var(--ear-color) 10px);
+    }
+
     .nt-island.has-split-lyrics {
       width: min(100%, 524px);
       height: 206px;
@@ -878,49 +898,96 @@
     .nt-island.panel-clip { height: 174px; }
     .nt-island.panel-controls { height: 198px; }
 
-    .ha-screen.is-notch-flush .nt-island {
-      border-top: 0;
-      border-radius: 0 0 26px 26px;
-    }
-
     .nt-island.is-collapsed {
       width: 196px;
-      height: 40px;
+      height: 36px;
       border-radius: 999px;
       cursor: pointer;
     }
 
     .nt-island.is-collapsed.mode-eyes {
       width: 118px;
-      height: 38px;
+      height: 36px;
     }
 
     .ha-screen.is-notch-flush .nt-island.is-collapsed {
-      border-radius: 0 0 18px 18px;
+      width: 185px;
+      height: 32px;
+      border-radius: 0 0 14px 14px;
     }
 
-    /* Dose Cap Slot 2/2: Frosted Liquid Glass Shader inside Simulator */
+    /* Bezel Notch: locked pure black void ignoring theme/album colors */
+    .ha-screen.is-bezel-notch .nt-island {
+      --isl-surface: #000000;
+      --ear-color: #000000;
+      background: #000000 !important;
+      border-color: transparent !important;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+    }
+
+    .bezel-mic-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #ff9f0a;
+      display: inline-block;
+      margin-left: auto;
+    }
+
+    /* Surface themes (visible even while collapsed in Normal Notch, Glass, and Capsule) */
+    .nt-island[data-theme="midnight"] { --isl-surface: #0f172a; --ear-color: #0f172a; border-color: rgba(147, 197, 253, 0.24); }
+    .nt-island[data-theme="forest"] { --isl-surface: #0e1e18; --ear-color: #0e1e18; border-color: rgba(110, 231, 183, 0.22); }
+    .nt-island[data-theme="copper"] { --isl-surface: #231612; --ear-color: #231612; border-color: rgba(242, 169, 59, 0.28); }
+    .nt-island[data-theme="sakura"] { --isl-surface: #261622; --ear-color: #261622; border-color: rgba(249, 168, 212, 0.28); }
+
+    /* Dose Cap Slot 2/2: Frosted Liquid Glass Shader inside Simulator (stays visible while idle) */
     .nt-island.is-glass {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(16, 20, 32, 0.56) 58%, rgba(8, 10, 16, 0.72));
+      --ear-color: rgba(255, 255, 255, 0.14);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.18), rgba(16, 20, 32, 0.44) 58%, rgba(8, 10, 16, 0.6));
       -webkit-backdrop-filter: blur(18px) saturate(1.35);
       backdrop-filter: blur(18px) saturate(1.35);
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.32);
     }
 
-    .nt-island.is-music-grad:not(.is-glass) {
+    .nt-island.is-music-grad:not(.is-glass):not(.is-bezel-locked) {
+      --ear-color: #4f1024;
       background:
-        radial-gradient(75% 110% at 18% 45%, #d60e37 0%, rgba(214, 14, 55, 0.56) 48%, transparent 76%),
-        radial-gradient(85% 115% at 88% 40%, #1e4fa6 0%, rgba(30, 79, 166, 0.48) 54%, transparent 82%),
+        radial-gradient(75% 110% at 18% 45%, #c91439 0%, rgba(201, 20, 57, 0.5) 48%, transparent 76%),
+        radial-gradient(85% 115% at 88% 40%, #1c4c9c 0%, rgba(28, 76, 156, 0.45) 54%, transparent 82%),
         #0c1220;
       border-color: rgba(255, 255, 255, 0.16);
     }
 
-    .nt-island.track-alt.is-music-grad:not(.is-glass) {
+    .nt-island.track-alt.is-music-grad:not(.is-glass):not(.is-bezel-locked) {
+      --ear-color: #261963;
       background:
-        radial-gradient(75% 110% at 20% 45%, #4b2fd6 0%, rgba(75, 47, 214, 0.52) 48%, transparent 76%),
-        radial-gradient(85% 115% at 88% 40%, #0d7a72 0%, rgba(13, 122, 114, 0.44) 54%, transparent 82%),
+        radial-gradient(75% 110% at 20% 45%, #4b2fd6 0%, rgba(75, 47, 214, 0.48) 48%, transparent 76%),
+        radial-gradient(85% 115% at 88% 40%, #0d7a72 0%, rgba(13, 122, 114, 0.42) 54%, transparent 82%),
         #0b1120;
     }
+
+    .theme-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background-color: rgba(11, 14, 23, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .th-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .th-dot:hover { transform: scale(1.14); }
+    .th-dot[aria-pressed="true"] { border-color: #f2a93b; transform: scale(1.15); }
 
     .nt-pill-trigger {
       width: 100%;
@@ -1051,7 +1118,10 @@
       margin-top: 2px;
       font-size: 11px;
       font-weight: 600;
-      color: #ffffff;
+      background: linear-gradient(90deg, #ffffff 0%, #f7d79c 55%, rgba(255, 255, 255, 0.62) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2420,10 +2490,10 @@
         <div class="hero-cta-wrap hero-anim-4">
           <a class="btn-lime" href="./download.html">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.5l4-4 1.4 1.4L12 16.3l-5.4-5.4L8 9.5l4 4V3h2ZM4 19h16v2H4v-2Z"/></svg>
-            <span data-i18n="hero_cta">Download v0.5.2</span>
+            <span data-i18n="hero_cta">Download v0.5.3</span>
           </a>
           <p class="hero-micro">
-            <span data-i18n="micro_a">Free Source-Available</span> · <a href="./download.html#windows" data-i18n="micro_win">Windows (.exe · 2.02 MiB)</a> &amp; <a href="./download.html#linux" data-i18n="micro_lin">Linux (.deb / AppImage)</a> · <a href="#views" data-i18n="micro_views">17 Screens</a>
+            <span data-i18n="micro_a">Free Source-Available</span> · <a href="./download.html#windows" data-i18n="micro_win">Windows (.exe · Custom Setup)</a> &amp; <a href="./download.html#linux" data-i18n="micro_lin">Linux (.deb / AppImage)</a> · <a href="#views" data-i18n="micro_views">17 Screens</a>
           </p>
         </div>
 
@@ -2442,14 +2512,23 @@
               <button type="button" class="sim-ctrl-btn" id="stateClockPill" aria-pressed="false" data-i18n="st_clock">Pill</button>
               <button type="button" class="sim-ctrl-btn" id="idleEyes" aria-pressed="false" data-i18n="st_eyes">Eyes</button>
             </div>
-            <div class="bezel-switch-group" role="group" aria-label="Shape and shader">
-              <button type="button" class="sim-ctrl-btn" id="shapeToggle" aria-pressed="false">Notch</button>
-              <button type="button" class="sim-ctrl-btn" id="glassToggle" aria-pressed="false">Glass</button>
+            <div class="bezel-switch-group" role="group" aria-label="Style preset">
+              <button type="button" class="sim-ctrl-btn" data-preset="bezel" aria-pressed="false">Bezel Notch</button>
+              <button type="button" class="sim-ctrl-btn" data-preset="normal" aria-pressed="false">Normal Notch</button>
+              <button type="button" class="sim-ctrl-btn" data-preset="glass" aria-pressed="false">Liquid Glass</button>
+              <button type="button" class="sim-ctrl-btn" data-preset="capsule" aria-pressed="true">Capsule</button>
+            </div>
+            <div class="theme-swatches" role="group" aria-label="Surface theme">
+              <button type="button" class="th-dot" data-theme-pick="obsidian" style="background:#0b0c10;" title="Obsidian" aria-label="Obsidian theme" aria-pressed="true"></button>
+              <button type="button" class="th-dot" data-theme-pick="midnight" style="background:#172554;" title="Midnight" aria-label="Midnight theme" aria-pressed="false"></button>
+              <button type="button" class="th-dot" data-theme-pick="forest" style="background:#14532d;" title="Forest" aria-label="Forest theme" aria-pressed="false"></button>
+              <button type="button" class="th-dot" data-theme-pick="copper" style="background:#78350f;" title="Copper" aria-label="Copper theme" aria-pressed="false"></button>
+              <button type="button" class="th-dot" data-theme-pick="sakura" style="background:#831843;" title="Sakura" aria-label="Sakura theme" aria-pressed="false"></button>
             </div>
           </div>
 
           <div class="ha-screen" id="simDesktop" aria-label="Live interactive Notchtiva desktop preview">
-            <svg class="sim-desktop-dune" viewBox="0 0 940 155" preserveAspectRatio="none" aria-hidden="true">
+            <svg class="sim-desktop-dune" style="position:absolute;inset:auto 0 0 0;width:100%;height:155px;pointer-events:none;z-index:0;" viewBox="0 0 940 155" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="duneGradA" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stop-color="#354e72" stop-opacity="0.72" />
@@ -2459,12 +2538,13 @@
               <path d="M0 118 Q 240 28 480 98 T 940 72 L 940 155 L 0 155 Z" fill="url(#duneGradA)" />
             </svg>
 
-            <div class="nt-island is-music-grad" id="ntIsland">
+            <div class="nt-island is-music-grad" id="ntIsland" data-theme="obsidian">
               <button type="button" class="nt-pill-trigger" id="ntPillTrigger" hidden aria-label="Expand Notchtiva island">
                 <span class="sensor-clock-txt" id="pillClockTxt">21:30</span>
                 <span class="sensor-cam-ring" id="pillSensorCam" aria-hidden="true">
                   <span class="sensor-cam-lens"></span>
                 </span>
+                <span class="bezel-mic-dot" id="pillBezelDot" hidden aria-hidden="true"></span>
                 <div class="nt-pill-eyes" id="pillEyesGroup" hidden aria-hidden="true">
                   <span class="nt-eye"></span>
                   <span class="nt-eye"></span>
@@ -2719,7 +2799,7 @@
           </a>
         </div>
 
-        <p class="verified-strip" data-i18n="ver_strip">v0.5.2 · Source-Available · ~15.8 MB RAM · Zero Telemetry</p>
+        <p class="verified-strip" data-i18n="ver_strip">v0.5.3 · Source-Available · ~15.8 MB RAM · Zero Telemetry</p>
       </div>
     </section>
 
@@ -2834,7 +2914,7 @@
     <section class="mid-lime-cta">
       <div class="container mid-cta-flex">
         <h2 data-i18n="mid_cta_h">Built in Rust. Ready in seconds.</h2>
-        <a class="btn-blue" href="./download.html" data-i18n="hero_cta">Download v0.5.2</a>
+        <a class="btn-blue" href="./download.html" data-i18n="hero_cta">Download v0.5.3</a>
       </div>
     </section>
 
@@ -2876,7 +2956,7 @@
         <div class="views-head">
           <div>
             <h2 class="sec-h2" data-i18n="v_h">Seventeen real views.</h2>
-            <p class="sec-sub" data-i18n="v_sub">Uncropped 760x530 captures from build v0.5.2.</p>
+            <p class="sec-sub" data-i18n="v_sub">Uncropped 760x530 captures from build v0.5.3.</p>
           </div>
 
           <div class="morph-seg" id="filterSeg" role="group" aria-label="Screenshot category filters">
@@ -2955,7 +3035,7 @@
     <section class="install-band" id="install">
       <div class="container install-grid" data-glide>
         <div class="install-panel">
-          <h2 style="font-family:var(--f-display); font-size:1.7rem; font-weight:700; letter-spacing:-0.03em;" data-i18n="inst_h">Install v0.5.2</h2>
+          <h2 style="font-family:var(--f-display); font-size:1.7rem; font-weight:700; letter-spacing:-0.03em;" data-i18n="inst_h">Install v0.5.3</h2>
 
           <div class="inst-seg" id="instSeg" role="tablist" aria-label="Install method">
             <span class="inst-seg-thumb" id="instThumb" aria-hidden="true"></span>
@@ -2966,8 +3046,8 @@
           </div>
 
           <div class="code-box">
-            <pre><code id="installCode">Get-FileHash "$env:USERPROFILE\Downloads\Notchtiva_0.5.2_x64-setup.exe" -Algorithm SHA256
-# Match: 5FC325CD29FF09BF77D3C2073D14C99E51AE63BAD64B6CBC946B73B23CF0B9FD</code></pre>
+            <pre><code id="installCode">Get-FileHash "$env:USERPROFILE\Downloads\Notchtiva-Setup-0.5.3.exe" -Algorithm SHA256
+# Check match against SHA256SUMS.txt on GitHub Releases v0.5.3</code></pre>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
               <button type="button" class="btn-lime" id="copyCmdBtn" style="min-height:40px; padding:0 18px; font-size:13.5px; border-radius:10px;" data-i18n="copy_cmd">Copy Command</button>
               <span id="copyStatus" class="mono" style="font-size:12.5px; color:var(--amber);" role="status" aria-live="polite"></span>
@@ -3052,7 +3132,7 @@
             <li><a href="#try" data-i18n="nav_try">Live Notch</a></li>
             <li><a href="#cases" data-i18n="nav_cases">Use Cases</a></li>
             <li><a href="#views" data-i18n="nav_views">17 Views</a></li>
-            <li><a href="./download.html">Download v0.5.2</a></li>
+            <li><a href="./download.html">Download v0.5.3</a></li>
           </ul>
         </div>
 
@@ -3133,11 +3213,11 @@
         en: {
           nav_try: 'Live Notch', nav_cases: 'Use Cases', nav_modules: 'Modules', nav_views: '17 Views', nav_docs: 'Docs', nav_changelog: 'Changelog', nav_dl: 'Download',
           h1_main: 'The notch for your Windows & Linux PC',
-          sub_prefix: 'Built for your', sub_and: 'and', hero_cta: 'Download v0.5.2',
-          micro_a: 'Free Source-Available', micro_win: 'Windows (.exe · 2.02 MiB)', micro_lin: 'Linux (.deb / AppImage)', micro_views: '17 Screens',
+          sub_prefix: 'Built for your', sub_and: 'and', hero_cta: 'Download v0.5.3',
+          micro_a: 'Free Source-Available', micro_win: 'Windows (.exe · Custom Setup)', micro_lin: 'Linux (.deb / AppImage)', micro_views: '17 Screens',
           st_open: 'Open', st_clock: 'Pill', st_eyes: 'Eyes',
           cta_win_dl: 'Download for Windows', cta_lin_dl: 'Download for Linux (.deb / AppImage)',
-          ver_strip: 'v0.5.2 · Source-Available · ~15.8 MB RAM · Zero Telemetry',
+          ver_strip: 'v0.5.3 · Source-Available · ~15.8 MB RAM · Zero Telemetry',
           why_h: 'Built to stay out of your way.', why_sub: 'Anchored to the top edge. Always one glance away.',
           w1_t: 'Zero focus stealing', w1_p: 'Native non-activating overlay. Games and editors keep input.',
           w2_t: 'Real daily tools', w2_p: 'Lyrics, FX math, prayer arc, water log, and shelf.',
@@ -3150,13 +3230,13 @@
           fw_h: 'Above every window.', fw_p: 'Folds into a thin bar, clock pill, or cursor eyes when resting.',
           cmp_old_t: 'Window hopping', cmp_o1: 'Alt+Tab to music', cmp_o2: 'Browser tab for FX rates', cmp_o3: 'Taskbar for volume & mic', cmp_o4: 'Separate timer & shelf apps',
           cmp_new_t: 'With Notchtiva', cmp_n_sub: 'Everything in one top-edge glance.',
-          v_h: 'Seventeen real views.', v_sub: 'Uncropped 760x530 captures from build v0.5.2.',
+          v_h: 'Seventeen real views.', v_sub: 'Uncropped 760x530 captures from build v0.5.3.',
           f_all: 'All (17)', f_media: 'Media (6)', f_daily: 'Daily (5)', f_system: 'System (6)', g_bind: 'Shortcut', g_zoom: 'Full Size',
           pv_h: 'Private by design.', pv_link: 'Read privacy details in Docs',
           pv1_t: 'Zero telemetry', pv1_p: 'No analytics or crash tracking.',
           pv2_t: 'Opt-in network', pv2_p: 'Lyrics, FX, and weather only on demand.',
           pv3_t: 'SHA-256 verified', pv3_p: 'Full Rust and web source on GitHub.',
-          inst_h: 'Install v0.5.2', copy_cmd: 'Copy Command',
+          inst_h: 'Install v0.5.3', copy_cmd: 'Copy Command',
           fq1_q: 'How do I verify installer integrity?', fq1_a: 'Every official release is built cleanly in GitHub Actions and published alongside a SHA-256 hash in SHA256SUMS.txt. Verify the checksum in PowerShell or inspect the Rust and TypeScript source on GitHub.',
           fq2_q: 'Which music players work?', fq2_a: 'Spotify, YouTube Music, Apple Music, and browsers via native Windows SMTC and Linux MPRIS.',
           fq3_q: 'Privacy & License', fq3_a: 'Copyright (c) 2026 JosuaZxz. Free Source-Available Software for personal and educational use.',
@@ -3166,11 +3246,11 @@
         id: {
           nav_try: 'Coba Live', nav_cases: 'Kegunaan', nav_modules: 'Modul', nav_views: '17 Layar', nav_docs: 'Docs', nav_changelog: 'Riwayat', nav_dl: 'Unduh',
           h1_main: 'Notch desktop untuk Windows & Linux',
-          sub_prefix: 'Dibuat untuk', sub_and: 'dan', hero_cta: 'Unduh v0.5.2',
-          micro_a: 'Gratis Source-Available', micro_win: 'Windows (.exe · 2.02 MiB)', micro_lin: 'Linux (.deb / AppImage)', micro_views: '17 Layar',
+          sub_prefix: 'Dibuat untuk', sub_and: 'dan', hero_cta: 'Unduh v0.5.3',
+          micro_a: 'Gratis Source-Available', micro_win: 'Windows (.exe · Custom Setup)', micro_lin: 'Linux (.deb / AppImage)', micro_views: '17 Layar',
           st_open: 'Buka', st_clock: 'Kapsul', st_eyes: 'Mata',
           cta_win_dl: 'Unduh untuk Windows', cta_lin_dl: 'Unduh untuk Linux (.deb / AppImage)',
-          ver_strip: 'v0.5.2 · Source-Available · ~15.8 MB RAM · Nol Telemetri',
+          ver_strip: 'v0.5.3 · Source-Available · ~15.8 MB RAM · Nol Telemetri',
           why_h: 'Tidak mengganggu fokus.', why_sub: 'Menempel di tepi atas layar. Sekali lirik langsung beres.',
           w1_t: 'Nol curi fokus', w1_p: 'Overlay ringan tanpa mengganggu game atau editor.',
           w2_t: 'Alat harian nyata', w2_p: 'Lirik, kurs FX, jadwal shalat, minum, dan rak file.',
@@ -3183,13 +3263,13 @@
           fw_h: 'Di atas semua jendela.', fw_p: 'Lipat jadi bar tipis, kapsul jam, atau mata kursor saat diam.',
           cmp_old_t: 'Pindah-pindah jendela', cmp_o1: 'Alt+Tab ke musik', cmp_o2: 'Buka tab browser cek kurs', cmp_o3: 'Taskbar buat volume & mic', cmp_o4: 'Buka aplikasi timer terpisah',
           cmp_new_t: 'Dengan Notchtiva', cmp_n_sub: 'Semua beres dari satu bilah atas.',
-          v_h: 'Tujuh belas layar asli.', v_sub: 'Tangkapan utuh 760x530 dari rilis v0.5.2.',
+          v_h: 'Tujuh belas layar asli.', v_sub: 'Tangkapan utuh 760x530 dari rilis v0.5.3.',
           f_all: 'Semua (17)', f_media: 'Media (6)', f_daily: 'Harian (5)', f_system: 'Sistem (6)', g_bind: 'Pintasan', g_zoom: 'Perbesar',
           pv_h: 'Privat sejak awal.', pv_link: 'Baca detail privasi di Docs',
           pv1_t: 'Nol telemetri', pv1_p: 'Tanpa analitik atau pelacak.',
           pv2_t: 'Jaringan opt-in', pv2_p: 'Lirik, kurs, dan cuaca hanya saat diminta.',
           pv3_t: 'Terverifikasi SHA-256', pv3_p: 'Seluruh kode sumber terbuka di GitHub.',
-          inst_h: 'Pasang v0.5.2', copy_cmd: 'Salin Perintah',
+          inst_h: 'Pasang v0.5.3', copy_cmd: 'Salin Perintah',
           fq1_q: 'Bagaimana cara cek keaslian installer?', fq1_a: 'Setiap rilis resmi dibangun langsung oleh GitHub Actions dan disertai hash SHA-256 pada SHA256SUMS.txt. Anda dapat memeriksa checksum via PowerShell atau meninjau kode sumber Rust dan TypeScript di GitHub.',
           fq2_q: 'Pemutar musik apa saja yang cocok?', fq2_a: 'Spotify, YouTube Music, Apple Music, dan browser via SMTC Windows & MPRIS Linux.',
           fq3_q: 'Privasi & Lisensi', fq3_a: 'Hak Cipta (c) 2026 JosuaZxz. Gratis Source-Available untuk pemakaian pribadi dan belajar.',
@@ -3210,10 +3290,10 @@
       ];
 
       const METHODS = {
-        exe: 'Get-FileHash "$env:USERPROFILE\\Downloads\\Notchtiva_0.5.2_x64-setup.exe" -Algorithm SHA256\n# Match: 5FC325CD29FF09BF77D3C2073D14C99E51AE63BAD64B6CBC946B73B23CF0B9FD',
+        exe: 'Get-FileHash "$env:USERPROFILE\\Downloads\\Notchtiva-Setup-0.5.3.exe" -Algorithm SHA256\n# Check match against SHA256SUMS.txt on GitHub Releases v0.5.3',
         scoop: 'scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva\nscoop install notchtiva',
-        winget: '# microsoft/winget-pkgs PR #500426 is queued for review.\n# Or install from cloned repo manifest:\nwinget install --manifest .\\packaging\\winget\\JosuaZxz\\Notchtiva\\0.5.2',
-        linux: 'curl -L -o Notchtiva.AppImage https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.2/Notchtiva_0.5.2_amd64.AppImage\nchmod +x Notchtiva.AppImage && ./Notchtiva.AppImage'
+        winget: '# microsoft/winget-pkgs PR #500426 is queued for review.\n# Or install from cloned repo manifest:\nwinget install --manifest .\\packaging\\winget\\JosuaZxz\\Notchtiva\\0.5.3',
+        linux: 'curl -L -o Notchtiva.AppImage https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.AppImage\nchmod +x Notchtiva.AppImage && ./Notchtiva.AppImage'
       };
 
       const TRACKS = [
@@ -3385,15 +3465,54 @@
       const dockEl = document.getElementById('ntDock');
       const pillClockTxt = document.getElementById('pillClockTxt');
       const pillSensorCam = document.getElementById('pillSensorCam');
+      const pillBezelDot = document.getElementById('pillBezelDot');
+      let isBezelLocked = false;
+      let activeTheme = 'obsidian';
 
       function updateIslandAppearance() {
-        islandEl.classList.toggle('is-music-grad', !isCollapsed && activePanel === 'music' && albumTint);
+        islandEl.dataset.theme = isBezelLocked ? 'obsidian' : activeTheme;
+        islandEl.classList.toggle('is-bezel-locked', isBezelLocked);
+        desktopEl.classList.toggle('is-bezel-notch', isBezelLocked);
+        desktopEl.classList.toggle('is-notch-flush', isNotchShape);
+        islandEl.classList.toggle('is-glass', isGlass && !isBezelLocked);
+        islandEl.classList.toggle('is-music-grad', !isCollapsed && !isBezelLocked && activePanel === 'music' && albumTint);
         islandEl.classList.toggle('track-alt', TRACKS[trackIdx].altTheme);
         islandEl.classList.toggle('has-split-lyrics', !isCollapsed && activePanel === 'music' && splitLyrics);
         islandEl.classList.toggle('panel-web', !isCollapsed && activePanel === 'web');
         islandEl.classList.toggle('panel-widgets', !isCollapsed && activePanel === 'widgets');
         islandEl.classList.toggle('panel-clip', !isCollapsed && activePanel === 'clip');
         islandEl.classList.toggle('panel-controls', !isCollapsed && activePanel === 'controls');
+        if (pillBezelDot) pillBezelDot.hidden = !(isCollapsed && isBezelLocked && !isEyesPreset);
+        if (isCollapsed && isBezelLocked && !isEyesPreset) {
+          pillClockTxt.hidden = true;
+          pillSensorCam.hidden = false;
+        }
+      }
+
+      function applyStylePreset(preset) {
+        if (preset === 'bezel') {
+          isNotchShape = true;
+          isBezelLocked = true;
+          isGlass = false;
+        } else if (preset === 'normal') {
+          isNotchShape = true;
+          isBezelLocked = false;
+          isGlass = false;
+        } else if (preset === 'glass') {
+          isNotchShape = false;
+          isBezelLocked = false;
+          isGlass = true;
+        } else {
+          isNotchShape = false;
+          isBezelLocked = false;
+          isGlass = false;
+        }
+        document.querySelectorAll('[data-preset]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.preset === preset));
+        });
+        if (!isCollapsed) setIdleMode('open');
+        else setIdleMode(isEyesPreset ? 'eyes' : 'clock');
+        updateIslandAppearance();
       }
 
       function setIdleMode(mode) {
@@ -3404,7 +3523,7 @@
         pillTrigger.hidden = !isCollapsed;
         cardBody.hidden = isCollapsed;
         dockEl.hidden = isCollapsed;
-        pillClockTxt.hidden = mode !== 'clock';
+        pillClockTxt.hidden = mode !== 'clock' || isBezelLocked;
         pillSensorCam.hidden = mode !== 'clock';
         pillEyesGroup.hidden = mode !== 'eyes';
         document.getElementById('stateExpanded').setAttribute('aria-pressed', String(mode === 'open'));
@@ -3431,16 +3550,13 @@
       document.getElementById('stateExpanded').addEventListener('click', () => setIdleMode('open'));
       document.getElementById('stateClockPill').addEventListener('click', () => setIdleMode('clock'));
       document.getElementById('idleEyes').addEventListener('click', () => setIdleMode(isEyesPreset ? 'open' : 'eyes'));
-      document.getElementById('shapeToggle').addEventListener('click', (e) => {
-        isNotchShape = !isNotchShape;
-        desktopEl.classList.toggle('is-notch-flush', isNotchShape);
-        e.currentTarget.setAttribute('aria-pressed', String(isNotchShape));
-      });
-      document.getElementById('glassToggle').addEventListener('click', (e) => {
-        isGlass = !isGlass;
-        islandEl.classList.toggle('is-glass', isGlass);
-        e.currentTarget.setAttribute('aria-pressed', String(isGlass));
-      });
+      document.querySelectorAll('[data-preset]').forEach((btn) => btn.addEventListener('click', () => applyStylePreset(btn.dataset.preset)));
+      document.querySelectorAll('[data-theme-pick]').forEach((dot) => dot.addEventListener('click', () => {
+        activeTheme = dot.dataset.themePick;
+        document.querySelectorAll('[data-theme-pick]').forEach((d) => d.setAttribute('aria-pressed', String(d === dot)));
+        if (isBezelLocked) applyStylePreset('normal');
+        else updateIslandAppearance();
+      }));
 
       function fmtSec(s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
       function syncMusicUi() {

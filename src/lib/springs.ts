@@ -53,17 +53,25 @@ export class DampedSpring {
   }
 }
 
-export function buildIslandOutlinePath(w: number, h: number, r: number, notchFactor: number): string {
+export function buildIslandOutlinePath(
+  w: number,
+  h: number,
+  r: number,
+  notchFactor: number,
+  openK = 0,
+  cx = 0,
+): string {
   const halfW = w / 2;
-  const L = -halfW;
-  const R = halfW;
+  const L = cx - halfW;
+  const R = cx + halfW;
   const n = Math.max(0, Math.min(1, notchFactor));
-  const expandCollapseT = Math.max(0, Math.min(1, (h - 46) / 60));
-  const flareMax = 7 * (1 - expandCollapseT);
+  const ok = Math.max(0, Math.min(1, openK));
 
-  if (n > 0.5 && flareMax > 0.4) {
-    const f = Math.min(flareMax * (2 * n - 1), h / 2);
-    const rr = Math.min(r, h / 2, w / 2);
+  // Flush hardware bezel notch profile: y=0, concave top ear fillets
+  // (6px idle -> 8px expanded), straight vertical sides, convex bottom corners.
+  if (n > 0.5) {
+    const f = Math.min((6 + 2 * ok) * (2 * n - 1), h * 0.45);
+    const rr = Math.min(r, h * 0.5, w * 0.49);
     const cmds = [
       `M ${(L - f).toFixed(2)} 0`,
       f > 0.05 ? `A ${f.toFixed(2)} ${f.toFixed(2)} 0 0 1 ${L.toFixed(2)} ${f.toFixed(2)}` : '',

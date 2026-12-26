@@ -69,6 +69,14 @@ pub fn configure_tool_window(window: &WebviewWindow) {
     let _ = window;
 }
 
+pub fn focus_tool_window(window: &WebviewWindow) {
+    #[cfg(target_os = "windows")]
+    windows::focus_tool_window(window);
+
+    #[cfg(not(target_os = "windows"))]
+    let _ = window.set_focus();
+}
+
 pub fn set_overlay_click_through(window: &WebviewWindow, click_through: bool) {
     #[cfg(target_os = "windows")]
     windows::set_overlay_click_through(window, click_through);
@@ -119,17 +127,6 @@ pub fn take_smtc_dirty() -> bool {
     #[cfg(target_os = "windows")]
     {
         windows::take_smtc_dirty()
-    }
-    #[cfg(not(target_os = "windows"))]
-    {
-        false
-    }
-}
-
-pub fn is_media_playing() -> bool {
-    #[cfg(target_os = "windows")]
-    {
-        windows::is_media_playing()
     }
     #[cfg(not(target_os = "windows"))]
     {

@@ -46,6 +46,127 @@ export const THEMES: Record<ThemeId, ThemeSpec> = {
     muted: '#D5DCE6',
     ambience: 'none',
   },
+  midnight: {
+    id: 'midnight',
+    label: 'Midnight',
+    surface: '#0B1220',
+    glass: false,
+    edge: 'rgba(122, 184, 255, 0.24)',
+    accent: '#7AB8FF',
+    text: '#EEF3FA',
+    muted: '#B4C2D6',
+    ambience: 'stars',
+  },
+  emerald: {
+    id: 'emerald',
+    label: 'Forest',
+    surface: '#0A1914',
+    glass: false,
+    edge: 'rgba(110, 231, 183, 0.22)',
+    accent: '#6EE7B7',
+    text: '#ECF7F2',
+    muted: '#A9CCC0',
+    ambience: 'glow',
+  },
+  espresso: {
+    id: 'espresso',
+    label: 'Espresso',
+    surface: '#18110C',
+    glass: false,
+    edge: 'rgba(244, 178, 90, 0.24)',
+    accent: '#F4B25A',
+    text: '#F6EFE8',
+    muted: '#CEBBA8',
+    ambience: 'glow',
+  },
+  bordeaux: {
+    id: 'bordeaux',
+    label: 'Bordeaux',
+    surface: '#1C0D12',
+    glass: false,
+    edge: 'rgba(242, 141, 156, 0.24)',
+    accent: '#F28D9C',
+    text: '#F8EEF0',
+    muted: '#D6B4BA',
+    ambience: 'glow',
+  },
+  nordic: {
+    id: 'nordic',
+    label: 'Nordic',
+    surface: '#141A21',
+    glass: false,
+    edge: 'rgba(140, 196, 223, 0.22)',
+    accent: '#8CC4DF',
+    text: '#EDF2F6',
+    muted: '#B3C2CE',
+    ambience: 'none',
+  },
+  velvet: {
+    id: 'velvet',
+    label: 'Velvet',
+    surface: '#190E24',
+    glass: false,
+    edge: 'rgba(207, 168, 255, 0.26)',
+    accent: '#CFA8FF',
+    text: '#F5EFFB',
+    muted: '#CEBBE0',
+    ambience: 'stars',
+  },
+  slate: {
+    id: 'slate',
+    label: 'Titanium',
+    surface: '#181C22',
+    glass: false,
+    edge: 'rgba(207, 214, 222, 0.22)',
+    accent: '#CFD6DE',
+    text: '#F0F2F5',
+    muted: '#B6BEC8',
+    ambience: 'none',
+  },
+  ocean: {
+    id: 'ocean',
+    label: 'Abyss',
+    surface: '#09181D',
+    glass: false,
+    edge: 'rgba(90, 215, 232, 0.24)',
+    accent: '#5AD7E8',
+    text: '#EBF7F9',
+    muted: '#A6C8CF',
+    ambience: 'glow',
+  },
+  matcha: {
+    id: 'matcha',
+    label: 'Matcha',
+    surface: '#121912',
+    glass: false,
+    edge: 'rgba(163, 217, 140, 0.22)',
+    accent: '#A3D98C',
+    text: '#EFF5ED',
+    muted: '#B7C7B2',
+    ambience: 'glow',
+  },
+  copper: {
+    id: 'copper',
+    label: 'Copper',
+    surface: '#1C130E',
+    glass: false,
+    edge: 'rgba(229, 149, 107, 0.24)',
+    accent: '#E5956B',
+    text: '#F7EFEA',
+    muted: '#D1B8AA',
+    ambience: 'glow',
+  },
+  charcoal: {
+    id: 'charcoal',
+    label: 'Carbon',
+    surface: '#111214',
+    glass: false,
+    edge: 'rgba(255, 181, 71, 0.22)',
+    accent: '#FFB547',
+    text: '#F2F2F0',
+    muted: '#B8B8B2',
+    ambience: 'none',
+  },
   rose: {
     id: 'rose',
     label: 'Rosé',
@@ -227,7 +348,8 @@ export async function extractAlbumPalette(dataUrl: string): Promise<AlbumPalette
           satMult: number,
         ): [number, number, number] => {
           const [bh, bs] = rgbToHsl(bn.r / bn.w, bn.g / bn.w, bn.b / bn.w);
-          return hslToRgb(bh, Math.max(0.55, Math.min(0.98, bs * satMult)), targetL);
+          const nextSat = bs < 0.14 ? bs * 1.1 : Math.min(0.92, Math.max(bs, bs * satMult));
+          return hslToRgb(bh, nextSat, targetL);
         };
 
         const primaryBin = ranked[0];
@@ -241,25 +363,35 @@ export async function extractAlbumPalette(dataUrl: string): Promise<AlbumPalette
           ranked.find((bn) => bn !== primaryBin && bn !== secondaryBin && bn.w > (primaryBin?.w ?? 0) * 0.04) ||
           secondaryBin;
 
-        const baseAnchor: [number, number, number] =
-          darkW > 0.5
+        // Avoid inventing fake magenta/pink washes from dark or neutral monochrome album covers.
+        const isNeutralCover = sat < 0.14;
+        const baseAnchor: [number, number, number] = isNeutralCover
+          ? [16, 16, 19]
+          : darkW > 0.5
             ? (() => {
                 const [dh, ds] = rgbToHsl(darkR / darkW, darkG / darkW, darkB / darkW);
-                return hslToRgb(dh, Math.max(0.42, Math.min(0.86, ds * 1.15)), 0.16);
+                const nextDs = ds < 0.14 ? ds : Math.min(0.8, ds * 1.1);
+                return hslToRgb(dh, nextDs, 0.15);
               })()
-            : hslToRgb(hue, Math.max(0.45, Math.min(0.85, sat * 1.1)), 0.15);
+            : hslToRgb(hue, Math.min(0.8, sat * 1.05), 0.14);
 
-        const hero1: [number, number, number] = primaryBin
-          ? binToVibrantRgb(primaryBin, 0.52, 1.24)
-          : hslToRgb(hue, Math.min(0.95, Math.max(0.56, sat * 1.2)), 0.52);
+        const hero1: [number, number, number] = isNeutralCover
+          ? [48, 49, 54]
+          : primaryBin
+            ? binToVibrantRgb(primaryBin, 0.48, 1.18)
+            : hslToRgb(hue, Math.min(0.9, sat * 1.15), 0.48);
 
-        const hero2: [number, number, number] = secondaryBin
-          ? binToVibrantRgb(secondaryBin, 0.46, 1.28)
-          : hslToRgb(hue + 38, Math.min(0.96, Math.max(0.58, sat * 1.22)), 0.48);
+        const hero2: [number, number, number] = isNeutralCover
+          ? [32, 33, 38]
+          : secondaryBin
+            ? binToVibrantRgb(secondaryBin, 0.42, 1.2)
+            : hslToRgb(hue + 32, Math.min(0.9, sat * 1.16), 0.44);
 
-        const glow3: [number, number, number] = tertiaryBin
-          ? binToVibrantRgb(tertiaryBin, 0.62, 1.2)
-          : hslToRgb(hue - 28, Math.min(0.94, Math.max(0.54, sat * 1.15)), 0.6);
+        const glow3: [number, number, number] = isNeutralCover
+          ? [72, 74, 80]
+          : tertiaryBin
+            ? binToVibrantRgb(tertiaryBin, 0.56, 1.14)
+            : hslToRgb(hue - 24, Math.min(0.88, sat * 1.1), 0.54);
 
         const strip = document.createElement('canvas');
         strip.width = 6;
@@ -269,8 +401,8 @@ export async function extractAlbumPalette(dataUrl: string): Promise<AlbumPalette
           sctx.drawImage(img, 0, 0, 6, 60);
         }
         const palette: AlbumPalette = {
-          textRgb: hslToRgb(hue, Math.min(1, Math.max(0.45, sat * 1.12)), 0.78),
-          strongRgb: hslToRgb(hue, Math.min(1, Math.max(0.5, sat * 1.22)), 0.66),
+          textRgb: isNeutralCover ? [214, 214, 210] : hslToRgb(hue, Math.min(0.95, sat * 1.08), 0.78),
+          strongRgb: isNeutralCover ? [184, 184, 180] : hslToRgb(hue, Math.min(0.95, sat * 1.16), 0.66),
           meshColors: [baseAnchor, hero1, hero2, glow3],
           streakDataUrl: strip.toDataURL('image/png'),
         };

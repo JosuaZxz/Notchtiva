@@ -9,7 +9,8 @@ use clipboard::ClipboardStore;
 use shelf_lan::ShelfLanManager;
 use stats::StatsMonitor;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::menu::{Menu, MenuItem};
@@ -421,6 +422,8 @@ fn now_ms() -> u128 {
         .unwrap_or(0)
 }
 
+static SETTINGS_CREATING: AtomicBool = AtomicBool::new(false);
+
 fn show_or_create_settings_window(app: &AppHandle, opened_at: &Arc<Mutex<u128>>) -> Result<(), String> {
     if let Ok(mut g) = opened_at.lock() {
         *g = now_ms();
@@ -429,20 +432,24 @@ fn show_or_create_settings_window(app: &AppHandle, opened_at: &Arc<Mutex<u128>>)
         let win_main = win.clone();
         let _ = win.run_on_main_thread(move || {
             let _ = win_main.center();
-            platform::prepare_tool_exstyle(&win_main);
-            let _ = win_main.show();
-            platform::configure_tool_window(&win_main);
+            platform::focus_tool_window(&win_main);
             let _ = win_main.set_focus();
         });
         return Ok(());
     }
-    let win = tauri::WebviewWindowBuilder::new(
+    if SETTINGS_CREATING
+        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
+        return Ok(());
+    }
+    let build_res = tauri::WebviewWindowBuilder::new(
         app,
         "settings",
         tauri::WebviewUrl::App("index.html?view=settings".into()),
     )
     .title("Notchtiva Settings")
-    .inner_size(552.0, 412.0)
+    .inner_size(652.0, 480.0)
     .transparent(true)
     .decorations(false)
     .always_on_top(true)
@@ -453,8 +460,9 @@ fn show_or_create_settings_window(app: &AppHandle, opened_at: &Arc<Mutex<u128>>)
     .center()
     .focused(true)
     .visible(false)
-    .build()
-    .map_err(|e| e.to_string())?;
+    .build();
+    SETTINGS_CREATING.store(false, Ordering::Release);
+    let win = build_res.map_err(|e| e.to_string())?;
     let win_main = win.clone();
     let _ = win.run_on_main_thread(move || {
         platform::prepare_tool_exstyle(&win_main);
@@ -476,7 +484,7 @@ async fn open_settings_window(app: AppHandle, state: State<'_, AppState>) -> Res
 #[tauri::command]
 fn close_settings_window(app: AppHandle) -> Result<(), String> {
     if let Some(win) = app.get_webview_window("settings") {
-        let _ = win.close();
+        let _ = win.destroy();
     }
     Ok(())
 }
@@ -590,6 +598,8 @@ fn save_user_config(state: State<'_, AppState>, json: String) -> Result<(), Stri
     std::fs::write(path, json).map_err(|e| e.to_string())
 }
 
+static LAST_WIN_POS: OnceLock<Mutex<(i32, i32)>> = OnceLock::new();
+
 fn position_on_primary_monitor(
     win: &WebviewWindow,
     alignment: &str,
@@ -618,7 +628,21 @@ fn position_on_primary_monitor(
     let desired_y = mon_pos.y + ((vertical_offset_px.max(0) as f64) * scale).round() as i32;
     let clamped_y = desired_y.clamp(min_y, max_y);
 
-    let _ = win.set_position(PhysicalPosition::new(x, clamped_y));
+    let pos_cache = LAST_WIN_POS.get_or_init(|| Mutex::new((i32::MIN, i32::MIN)));
+    let should_move = pos_cache
+        .lock()
+        .map(|mut g| {
+            if *g != (x, clamped_y) {
+                *g = (x, clamped_y);
+                true
+            } else {
+                false
+            }
+        })
+        .unwrap_or(true);
+    if should_move {
+        let _ = win.set_position(PhysicalPosition::new(x, clamped_y));
+    }
     ((clamped_y - mon_pos.y) as f64 / scale).round() as i32
 }
 
@@ -632,7 +656,7 @@ fn start_background_loops(
     pinned_open: Arc<Mutex<bool>>,
 ) {
     // Dedicated MTA background worker: runs event-assisted SMTC, WASAPI Core Audio, and system telemetry off the UI thread.
-    let trim_hitbox = hitbox.clone();
+    let _ = &hitbox;
     let media_app = app.clone();
     thread::spawn(move || {
         platform::init_background_mta();
@@ -640,7 +664,6 @@ fn start_background_loops(
         let mut last_audio = Instant::now() - Duration::from_secs(10);
         let mut last_stats = Instant::now() - Duration::from_secs(10);
         let mut last_controls = Instant::now() - Duration::from_secs(30);
-        let mut last_trim = Instant::now();
         let mut last_media_sig = (false, false, String::new(), String::new(), String::new());
 
         loop {
@@ -698,15 +721,6 @@ fn start_background_loops(
                 }
             }
 
-            // Periodically trim cold standby pages only when completely idle (collapsed and not playing) so playback never hitches.
-            if last_trim.elapsed() >= Duration::from_secs(180) {
-                last_trim = Instant::now();
-                let is_collapsed = trim_hitbox.lock().map(|h| !h.expanded).unwrap_or(true);
-                if is_collapsed && !last_media_sig.1 && !platform::is_media_playing() {
-                    platform::trim_working_set_tree();
-                }
-            }
-
             thread::sleep(Duration::from_millis(250));
         }
     });
@@ -743,6 +757,7 @@ fn start_background_loops(
                 width: 142.0,
                 height: 36.0,
                 expanded: false,
+                gaze_enabled: false,
             });
             let pad = if hb.expanded { 16.0 } else { 10.0 };
             let inside = rel_x >= hb.left - pad
@@ -764,7 +779,8 @@ fn start_background_loops(
                 let _ = app_cursor.emit("notchtiva://cursor", CursorSnapshot { inside, rel_x, rel_y });
             }
 
-            if !hb.expanded
+            if hb.gaze_enabled
+                && !hb.expanded
                 && (prev_gaze_x.is_nan()
                     || (rel_x - prev_gaze_x).abs() > 5.0
                     || (rel_y - prev_gaze_y).abs() > 5.0)
@@ -783,9 +799,9 @@ fn start_background_loops(
             }
 
             let sleep_ms = if (rel_y >= -20.0 && rel_y < 360.0) || inside || hb.expanded {
-                40
+                60
             } else {
-                105
+                160
             };
             thread::sleep(Duration::from_millis(sleep_ms));
         }
@@ -841,6 +857,7 @@ pub fn run() {
                 width: 142.0,
                 height: 36.0,
                 expanded: false,
+                gaze_enabled: false,
             }));
             let ignoring_cursor = Arc::new(Mutex::new(false));
             let pinned_open = Arc::new(Mutex::new(false));
@@ -980,9 +997,9 @@ pub fn run() {
                 ignoring_cursor,
                 pinned_open,
             );
-            // Release cold WebView2/React startup pages shortly after mount without disturbing initial render.
+            // Release cold startup pages from the lightweight Rust host process only.
             thread::spawn(|| {
-                thread::sleep(Duration::from_secs(4));
+                thread::sleep(Duration::from_secs(8));
                 platform::trim_working_set_tree();
             });
             Ok(())
@@ -1036,21 +1053,11 @@ pub fn run() {
         ])
         .on_window_event(|window, event| {
             if window.label() == "settings" {
-                match event {
-                    WindowEvent::Focused(false) => {
-                        let state = window.state::<AppState>();
-                        let opened_at = state.settings_opened_at_ms.lock().map(|g| *g).unwrap_or(0);
-                        if now_ms().saturating_sub(opened_at) > 420 {
-                            let _ = window.close();
-                        }
-                    }
-                    WindowEvent::Destroyed => {
-                        thread::spawn(|| {
-                            thread::sleep(Duration::from_millis(900));
-                            platform::trim_working_set_tree();
-                        });
-                    }
-                    _ => {}
+                if let WindowEvent::Destroyed = event {
+                    thread::spawn(|| {
+                        thread::sleep(Duration::from_millis(900));
+                        platform::trim_working_set_tree();
+                    });
                 }
             }
         })

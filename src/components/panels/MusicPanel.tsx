@@ -46,6 +46,7 @@ interface Props {
   barStyle: BarStyle;
   albumTintEnabled: boolean;
   enableLyrics: boolean;
+  lyricOffsetSec: number;
   splitLyrics: boolean;
   palette: AlbumPalette | null;
   fallbackAccent: string;
@@ -145,6 +146,7 @@ export const MusicPanel: React.FC<Props> = ({
   barStyle,
   albumTintEnabled,
   enableLyrics,
+  lyricOffsetSec,
   splitLyrics,
   palette,
   fallbackAccent,
@@ -174,10 +176,10 @@ export const MusicPanel: React.FC<Props> = ({
     const prev = syncStampRef.current;
     const predicted = prev.playing ? prev.basePos + Math.max(0, (now - prev.atMs) / 1000) : prev.basePos;
     const delta = media.positionSec - predicted;
-    // Prevent coarse Windows SMTC position ticks from snapping our smooth lyric clock backward.
+    // Correct both forward and backward drift cleanly once offset passes 0.2s.
     const sameTrack = prev.trackKey === trackKey && prev.playing && media.isPlaying;
-    const isManualSeekOrJump = Math.abs(delta) > 1.15;
-    if (!sameTrack || isManualSeekOrJump || delta >= 0.06) {
+    const isManualSeekOrJump = Math.abs(delta) > 0.65;
+    if (!sameTrack || isManualSeekOrJump || Math.abs(delta) >= 0.2) {
       syncStampRef.current = { basePos: media.positionSec, atMs: now, trackKey, playing: media.isPlaying };
       setLivePosSec(media.positionSec);
     }
@@ -185,14 +187,14 @@ export const MusicPanel: React.FC<Props> = ({
 
   useEffect(() => {
     if (!media.hasSession || !media.isPlaying) return;
-    const stepMs = splitLyrics && fetchedLines.length > 0 ? 220 : 900;
+    const stepMs = (enableLyrics || splitLyrics) && fetchedLines.length > 0 ? 100 : 650;
     const id = window.setInterval(() => {
       const elapsed = (performance.now() - syncStampRef.current.atMs) / 1000;
       const next = syncStampRef.current.basePos + Math.max(0, elapsed);
       setLivePosSec(media.durationSec > 0 ? Math.min(media.durationSec, next) : next);
     }, stepMs);
     return () => clearInterval(id);
-  }, [media.hasSession, media.isPlaying, media.durationSec, splitLyrics, fetchedLines.length]);
+  }, [media.hasSession, media.isPlaying, media.durationSec, enableLyrics, splitLyrics, fetchedLines.length]);
 
   useEffect(() => {
     setArtFailed(false);
@@ -297,26 +299,26 @@ export const MusicPanel: React.FC<Props> = ({
     return PREVIEW_LYRICS[media.title] || [];
   }, [fetchedLines, media.title]);
 
-  const LYRIC_LEAD_SEC = 1.05;
+  // Gentle 0.2s anticipation plus user-tunable sync offset; stays -1 during instrumental intros.
+  const effectiveLyricTime = livePosSec + 0.2 + lyricOffsetSec;
   const activeIndex = useMemo(() => {
     if (!syncedLines.length) return -1;
-    let idx = 0;
+    let idx = -1;
     for (let i = 0; i < syncedLines.length; i++) {
-      // Forward lead (+1.05s) compensates Windows SMTC + audio latency so next line previews smoothly.
-      if (syncedLines[i].time <= livePosSec + LYRIC_LEAD_SEC) idx = i;
+      if (syncedLines[i].time <= effectiveLyricTime) idx = i;
       else break;
     }
     return idx;
-  }, [syncedLines, livePosSec]);
+  }, [syncedLines, effectiveLyricTime]);
 
   const activeLineProgressPct = useMemo(() => {
-    if (activeIndex < 0 || !syncedLines[activeIndex]) return 100;
-    const startT = Math.max(0, syncedLines[activeIndex].time - LYRIC_LEAD_SEC);
+    if (activeIndex < 0 || !syncedLines[activeIndex]) return 0;
+    const startT = syncedLines[activeIndex].time;
     const nextRow = syncedLines[activeIndex + 1];
-    const endT = nextRow ? Math.max(startT + 0.8, nextRow.time - LYRIC_LEAD_SEC) : startT + 4.5;
-    const ratio = (livePosSec - startT) / Math.max(0.4, endT - startT);
-    return Math.round(Math.max(8, Math.min(100, ratio * 100)));
-  }, [activeIndex, syncedLines, livePosSec]);
+    const endT = nextRow ? Math.max(startT + 0.6, nextRow.time) : startT + 4.5;
+    const ratio = (effectiveLyricTime - startT) / Math.max(0.4, endT - startT);
+    return Math.round(Math.max(4, Math.min(100, ratio * 100)));
+  }, [activeIndex, syncedLines, effectiveLyricTime]);
 
   const prevIdxRef = useRef(-1);
   useEffect(() => {
@@ -375,6 +377,7 @@ export const MusicPanel: React.FC<Props> = ({
           <div className="cover-wrap" data-paused={!media.isPlaying}>
             {media.artworkDataUrl && !artFailed ? (
               <img
+                key={media.artworkKey || `${media.title}|${media.artist}`}
                 src={media.artworkDataUrl}
                 alt={`${media.title} cover`}
                 className="cover-art"
@@ -398,9 +401,16 @@ export const MusicPanel: React.FC<Props> = ({
               {media.artist || media.appName}
             </div>
             {!splitLyrics && enableLyrics && inlineLyric && (
-              <div key={`${activeIndex}-${inlineLyric}`} className="track-lyric">
+              <button
+                key={`${activeIndex}-${inlineLyric}`}
+                type="button"
+                className="track-lyric"
+                style={{ ['--lyric-p' as string]: `${activeLineProgressPct}%` } as React.CSSProperties}
+                title="Open synced lyrics"
+                onClick={onToggleSplitLyrics}
+              >
                 {inlineLyric}
-              </div>
+              </button>
             )}
           </div>
 
@@ -547,8 +557,8 @@ export const MusicPanel: React.FC<Props> = ({
               {syncedLines.map((row, idx) => {
                 const isOn = idx === activeIndex;
                 const isPast = activeIndex >= 0 && idx < activeIndex;
-                const isNext = activeIndex >= 0 && idx === activeIndex + 1;
-                const isFar = activeIndex >= 0 && Math.abs(idx - activeIndex) >= 2;
+                const isNext = (activeIndex === -1 && idx === 0) || (activeIndex >= 0 && idx === activeIndex + 1);
+                const isFar = activeIndex >= 0 ? Math.abs(idx - activeIndex) >= 2 : idx >= 2;
                 const cls = `lyric-jump-btn ${isOn ? 'on' : isPast ? 'past' : isNext ? 'next' : ''} ${isFar ? 'far' : ''}`;
                 return (
                   <button

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2"><img src="https://img.shields.io/badge/release-v0.5.2-F2A93B?style=flat-square&labelColor=0B0B0D" alt="Release v0.5.2" /></a>
+  <a href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.3"><img src="https://img.shields.io/badge/release-v0.5.3-F2A93B?style=flat-square&labelColor=0B0B0D" alt="Release v0.5.3" /></a>
   <a href="https://github.com/JosuaZxz/Notchtiva/actions/workflows/release.yml"><img src="https://github.com/JosuaZxz/Notchtiva/actions/workflows/release.yml/badge.svg" alt="Build Status" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011%2F10%20%7C%20Linux-1C1C1F?style=flat-square&labelColor=0B0B0D" alt="Windows 11/10 and Linux" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Source--Available-EFEDE8?style=flat-square&labelColor=0B0B0D" alt="Source-Available License" /></a>
@@ -129,8 +129,9 @@
 Notchtiva sits at the top edge of your screen as either a floating **Capsule** pill or a flush top-bezel **Notch**, without stealing focus, interrupting fullscreen windows, or appearing in `Alt+Tab` or the taskbar.
 
 - **Non-intrusive Win32 layer:** Stays topmost (`WS_EX_TOOLWINDOW` + `WS_EX_NOACTIVATE`) without stealing app or game focus, zero titlebar outline, zero `explorer.exe` DLL hooks, and no `Alt+Tab` or taskbar clutter.
+- **Bespoke frameless setup (`Notchtiva-Setup-0.5.3.exe`):** Per-user UAC-free installer with a living top-edge notch preview, traffic-light window controls, starting style picker, progress rendered inside the notch, and built-in uninstaller.
 - **Click-to-lock ergonomics:** Hover the pill to expand temporarily and move away to auto-fold, or click anywhere on the island to lock it open while clicks outside the card pass straight through to underlying apps.
-- **Native system backends & low footprint:** Live playback, audio volume, mic mute, `Keep Awake`, clipboard history, and telemetry run in Rust on Windows (`SMTC` event listeners, `WASAPI`, `GDI/DWM`, `SetThreadExecutionState`) and Linux (`MPRIS2`, `PipeWire/PulseAudio`, `X11/Wayland`). Ships as a `2.02 MiB` Windows setup with `~15.8 MB` core process memory and zero telemetry servers.
+- **Native system backends & low footprint:** Live playback, audio volume, mic mute, `Keep Awake`, clipboard history, and telemetry run in Rust on Windows (`SMTC` event listeners, `WASAPI`, `GDI/DWM`, `SetThreadExecutionState`) and Linux (`MPRIS2`, `PipeWire/PulseAudio`, `X11/Wayland`). Ships with `~15.8 MB` core process memory and zero telemetry servers.
 
 ---
 
@@ -138,15 +139,15 @@ Notchtiva sits at the top edge of your screen as either a floating **Capsule** p
 
 | Module | Implementation Details |
 | --- | --- |
-| **Capsule &amp; Top Notch** | Switch between floating **Capsule** (`18px` to `34px` spring morph) and flush **Notch** (`10px` bezel flares). Choose `Sensor`, `Clock`, animated `Mascot`, or `Minimal` idle style. |
+| **Bezel Notch, Normal Notch &amp; Capsule** | Switch between pure black flush **Bezel Notch** (concave shoulder ears, camera/mic indicator only when idle), themed **Normal Notch** (retains themes and Liquid Glass while collapsed), and floating **Capsule**. |
 | **Optical Liquid Glass** | Real-time WebGL2 fragment shader computing squircle SDF geometry, Snell refraction (`IOR 1.44`), Vogel disk blur, subtle chromatic rim dispersion, Fresnel highlights, and adaptive text contrast over live desktop captures (`WDA_EXCLUDEFROMCAPTURE` + Win32 GDI). |
-| **Media &amp; Synced Lyrics** | Album artwork, color-matched animated shader mesh, 6-bar stereo waveform, 6 progress bar styles (`Wave`, `Pixels`, `Comet`, `Shape`, `Simple`, `Hearts`), volume slider, and LRCLIB synced lyrics drawer (`524px` split view) with click-to-seek over **Windows SMTC** and **Linux MPRIS2**. |
+| **Media &amp; Synced Lyrics** | Album artwork with deduplicated hash cache, color-matched animated shader mesh, 6-bar stereo waveform, **14 progress bar styles** (`Wave`, `Pixels`, `Comet`, `Ribbon`, `Aurora`, `EQ`, `Beads`, `Vinyl`, `Laser`, `Stairs`, `Orbit`, and more), volume slider, and LRCLIB synced lyrics drawer (`524px` split view) with `100ms` clock, intro hold, and configurable lyric sync offset (`+1.50s` default inside Settings &gt; Music &amp; Lyrics). |
 | **Prayer, Focus &amp; Water** | Offline solar calculation (`Kemenag`, `MWL`, `ISNA`) across 5 daily prayers (`Subuh`, `Dzuhur`, `Ashar`, `Maghrib`, `Isya`) with interactive sun arc and optional music auto-pause, 4-round Pomodoro timer, and daily water tracker with soft audio alert chimes. |
 | **Calc &amp; Live FX, Notes &amp; Web Popups** | Live FX calculator (12 currencies + 6h cache), `k`/`rb`/`jt` shorthands, tax/percent math (`250k + 11%`), timezone converter (`14:00 utc to wib`), persistent `Quick Note` scratchpad, and native `Web Popups` windows that never break on iframe-blocked sites. |
 | **Controls, Snip &amp; Keep Awake** | Volume/brightness sliders, real Win32 `Keep Awake` display lock (`AWAKE` badge), `Ctrl+Alt+M` mic mute, `Snip Screen`, `Game Bar`, and a 2-second delayed `Pick Color` eyedropper with RGB swatch history. |
 | **Clipboard &amp; Quick Vault** | Live clipboard capture supporting text, links, images, and file drops with pin/search filters and real thumbnail previews. |
 | **File Shelf &amp; Phone Deck** | Drag-and-drop file tray and encrypted-token local Wi-Fi server with QR pairing so phones on the same network can upload/download files or control media and volume. |
-| **Customization** | Reorder or hide any utility tab, pick `Fluid` / `Balanced` / `Battery saver` spring motion, switch `Crystal` / `Frosted` / `Smoked` glass finishes, and select from 7 surface themes. |
+| **Customization &amp; Settings** | Redesigned floating-sidebar Settings window with traffic-light controls. Reorder or hide any utility tab, pick `Fluid` / `Balanced` / `Battery saver` spring motion, switch `Crystal` / `Frosted` / `Smoked` glass finishes, and select from **18 surface themes**. |
 
 ---
 
@@ -172,29 +173,34 @@ Notchtiva sits at the top edge of your screen as either a floating **Capsule** p
 
 ### Windows 10 / 11
 
-**Option 1: Direct UAC-Free Installer (`2.02 MiB`)**
-1. Download **`Notchtiva_0.5.2_x64-setup.exe`** and `SHA256SUMS.txt` from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2) page.
+<p align="center">
+  <img src="docs/screenshots/notchtiva-custom-installer.png" alt="Notchtiva v0.5.3 custom frameless installer" width="600" />
+</p>
+
+**Option 1: Custom Frameless Installer (Recommended, UAC-Free)**
+1. Download **`Notchtiva-Setup-0.5.3.exe`** and `SHA256SUMS.txt` from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.3) page.
 2. *(Optional)* Verify checksum in PowerShell:
    ```powershell
-   Get-FileHash .\Notchtiva_0.5.2_x64-setup.exe -Algorithm SHA256
+   Get-FileHash .\Notchtiva-Setup-0.5.3.exe -Algorithm SHA256
    ```
-3. Run the installer (installs per-user into `%LOCALAPPDATA%\Notchtiva` with no administrator UAC prompt required).
+3. Run the installer (installs per-user into `%LOCALAPPDATA%\Notchtiva` with zero admin UAC prompt, live notch style picker, and built-in uninstaller).
 
-**Option 2: Install via Scoop Bucket**
+**Option 2: Classic NSIS Installer or Scoop Bucket**
+Download `Notchtiva_0.5.3_x64-setup.exe` from [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.3), or install via Scoop:
 ```powershell
 scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva
 scoop install notchtiva
 ```
 
 ### Linux (`Ubuntu / Debian` &amp; `AppImage`)
-Download prebuilt `x86_64` packages from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.2) page:
+Download prebuilt `x86_64` packages from the [Releases](https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.3) page:
 ```bash
 # Debian / Ubuntu
-sudo apt install ./Notchtiva_0.5.2_amd64.deb
+sudo apt install ./Notchtiva_0.5.3_amd64.deb
 
 # Portable AppImage
-chmod +x Notchtiva_0.5.2_amd64.AppImage
-./Notchtiva_0.5.2_amd64.AppImage
+chmod +x Notchtiva_0.5.3_amd64.AppImage
+./Notchtiva_0.5.3_amd64.AppImage
 ```
 
 #### Windows SmartScreen Notice
@@ -212,6 +218,10 @@ npm run tauri build -- --bundles nsis
 For local Windows per-user build + install:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/install-local.ps1 -Build
+```
+To build the custom frameless setup executable (`Notchtiva-Setup-0.5.3.exe`):
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-custom-installer.ps1 -BuildApp
 ```
 
 ---

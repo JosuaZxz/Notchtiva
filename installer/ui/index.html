@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notchtiva Setup</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="setup-stage" id="setupStage" data-screen="welcome" data-style="bezel-notch" data-notch="idle">
+    <!-- Subtle architectural horizon curve behind the living notch -->
+    <svg class="horizon-art" viewBox="0 0 680 220" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="arcGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#e8a848" stop-opacity="0" />
+          <stop offset="32%" stop-color="#f3f1ec" stop-opacity="0.16" />
+          <stop offset="50%" stop-color="#e8a848" stop-opacity="0.34" />
+          <stop offset="68%" stop-color="#f3f1ec" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#e8a848" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="horizonVeil" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#19202e" stop-opacity="0.52" />
+          <stop offset="65%" stop-color="#0d1017" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#08090d" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M-20 132 Q340 42 700 132 L700 0 L-20 0 Z" fill="url(#horizonVeil)" />
+      <path class="arc-draw arc-main" pathLength="1" d="M-20 132 Q340 42 700 132" fill="none" stroke="url(#arcGlow)" stroke-width="1.2" />
+      <path class="arc-draw arc-sub" pathLength="1" d="M60 156 Q340 78 620 156" fill="none" stroke="rgba(243,241,236,0.05)" stroke-width="1" />
+    </svg>
+
+    <!-- Draggable top strip + traffic-light window controls -->
+    <header class="chrome-bar" data-drag-region>
+      <div class="setup-traffic-lights" role="group" aria-label="Window controls">
+        <button type="button" class="tl-dot red" id="btnClose" aria-label="Close setup window" title="Close">
+          <svg class="tl-glyph" viewBox="0 0 8 8" width="6.5" height="6.5" aria-hidden="true">
+            <path d="M1.5 1.5l5 5M6.5 1.5l-5 5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button type="button" class="tl-dot yellow" id="btnMinimize" aria-label="Minimize setup window" title="Minimize">
+          <svg class="tl-glyph" viewBox="0 0 8 8" width="6.5" height="6.5" aria-hidden="true">
+            <path d="M1.25 4h5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        </button>
+        <span class="tl-dot green" aria-hidden="true"></span>
+      </div>
+      <span class="version-stamp" id="versionStamp">v0.5.3</span>
+    </header>
+
+    <!-- Full-scale Living Top-Edge Notch pinned to the actual window edge -->
+    <button
+      type="button"
+      class="living-notch"
+      id="livingNotch"
+      aria-label="Toggle live notch preview"
+      title="Click to preview expanded notch"
+    >
+      <!-- Concave shoulder ears visible in flush notch styles -->
+      <span class="notch-ear left" aria-hidden="true"></span>
+      <span class="notch-ear right" aria-hidden="true"></span>
+
+      <!-- Idle sensor / mascot eyes -->
+      <span class="notch-idle-view" aria-hidden="true">
+        <span class="notch-camera"></span>
+        <span class="notch-sensor-dot"></span>
+        <span class="notch-eyes">
+          <span class="notch-eye"></span>
+          <span class="notch-eye"></span>
+        </span>
+      </span>
+
+      <!-- Expanded live mini media preview -->
+      <span class="notch-music-view" aria-hidden="true">
+        <span class="nm-art"></span>
+        <span class="nm-meta">
+          <span class="nm-title">Late Signal</span>
+          <span class="nm-sub">Synced lyrics active</span>
+        </span>
+        <span class="nm-eq">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="nm-rail"><span class="nm-rail-fill"></span></span>
+      </span>
+
+      <!-- Live installation / removal progress rendered INSIDE the notch -->
+      <span class="notch-progress-view" aria-hidden="true">
+        <span class="np-top">
+          <span class="np-stage" id="notchStage">Preparing environment</span>
+          <span class="np-pct" id="notchPct">0%</span>
+        </span>
+        <span class="np-rail">
+          <span class="np-rail-fill" id="notchRailFill"></span>
+        </span>
+      </span>
+    </button>
+
+    <!-- Error alert toast anchored cleanly above footer -->
+    <div class="error-toast" id="errorBanner" role="alert" hidden>
+      <span class="error-text" id="errorText"></span>
+      <button type="button" class="error-dismiss" id="btnDismissError">Dismiss</button>
+    </div>
+
+    <!-- 0. Loading -->
+    <section class="view" id="viewLoading" hidden>
+      <div class="hero-center">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="hero-sub">Reading setup details...</p>
+      </div>
+    </section>
+
+    <!-- 1. Welcome / Update -->
+    <section class="view is-active" id="viewWelcome" aria-labelledby="welcomeTitle">
+      <div class="hero-center">
+        <div class="emblem-stage">
+          <span class="emblem-ring outer" aria-hidden="true"></span>
+          <span class="emblem-ring inner" aria-hidden="true"></span>
+          <img src="icon.png" alt="Notchtiva icon" class="emblem-icon" draggable="false" />
+        </div>
+
+        <h1 class="hero-title mask-reveal" id="welcomeTitle"><span>Notchtiva</span></h1>
+        <p class="hero-sub stagger-1" id="welcomeSub">Your desktop, at the top edge.</p>
+        <p class="update-note stagger-2" id="existingNotice" hidden>
+          <span class="update-dot" aria-hidden="true"></span>
+          <span id="existingNoticeText">v0.5.3 detected, preferences preserved</span>
+        </p>
+
+        <div class="hero-actions stagger-3">
+          <button type="button" class="btn btn-ivory" id="btnQuickInstall">Install Notchtiva</button>
+          <button type="button" class="btn btn-ghost" id="btnOpenCustomize">Customize</button>
+        </div>
+
+        <p class="whisper-meta stagger-4">
+          <span id="metaSize">6.1 MB</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span>Per-user, no admin UAC</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <button type="button" class="path-link" id="btnPathCustomize">Change folder</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. Customize (Live Notch Studio) -->
+    <section class="view" id="viewCustomize" aria-labelledby="customizeTitle" hidden>
+      <div class="studio-layout">
+        <div class="studio-head">
+          <h1 class="studio-title" id="customizeTitle">Choose your starting notch</h1>
+          <p class="studio-sub">Click any style to morph the live notch above.</p>
+        </div>
+
+        <div class="style-strip" id="styleStrip" role="radiogroup" aria-label="Default notch style">
+          <span class="style-active-pill" id="styleActivePill" aria-hidden="true"></span>
+          <button type="button" class="style-chip is-selected" role="radio" aria-checked="true" data-style-choice="bezel-notch">
+            <span class="chip-mini" aria-hidden="true"><span class="cm-bezel"></span></span>
+            <span class="chip-label">Bezel Notch</span>
+          </button>
+          <button type="button" class="style-chip" role="radio" aria-checked="false" data-style-choice="normal-notch">
+            <span class="chip-mini" aria-hidden="true"><span class="cm-normal"></span></span>
+            <span class="chip-label">Normal Notch</span>
+          </button>
+          <button type="button" class="style-chip" role="radio" aria-checked="false" data-style-choice="liquid-glass">
+            <span class="chip-mini" aria-hidden="true"><span class="cm-glass"></span></span>
+            <span class="chip-label">Liquid Glass</span>
+          </button>
+          <button type="button" class="style-chip" role="radio" aria-checked="false" data-style-choice="capsule">
+            <span class="chip-mini" aria-hidden="true"><span class="cm-capsule"></span></span>
+            <span class="chip-label">Capsule</span>
+          </button>
+        </div>
+
+        <div class="studio-tray">
+          <div class="tray-folder">
+            <label class="tray-label" for="installDirInput">Install folder</label>
+            <div class="folder-row">
+              <input id="installDirInput" type="text" class="folder-input" spellcheck="false" autocomplete="off" />
+              <button type="button" class="btn btn-browse" id="btnBrowse">Browse</button>
+            </div>
+          </div>
+
+          <div class="tray-divider" aria-hidden="true"></div>
+
+          <div class="tray-switches">
+            <div class="inline-switch-row">
+              <span class="sw-label" id="lblDesktop">Desktop shortcut</span>
+              <button type="button" class="switch is-on" role="switch" aria-checked="true" aria-labelledby="lblDesktop" id="swDesktop">
+                <span class="switch-thumb"></span>
+              </button>
+            </div>
+            <div class="v-divider" aria-hidden="true"></div>
+            <div class="inline-switch-row">
+              <span class="sw-label" id="lblAutostart">Start with Windows</span>
+              <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lblAutostart" id="swAutostart">
+                <span class="switch-thumb"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <button type="button" class="btn btn-ghost" id="btnBackWelcome">Back</button>
+          <button type="button" class="btn btn-ivory" id="btnStartInstall">Install Notchtiva</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Installing / Uninstalling -->
+    <section class="view" id="viewProgress" aria-labelledby="progressTitle" hidden>
+      <div class="hero-center progress-center">
+        <div class="emblem-stage small progress-emblem">
+          <svg class="progress-arc-svg" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+            <circle cx="36" cy="36" r="31" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <circle cx="36" cy="36" r="31" fill="none" stroke="rgba(232,168,72,0.75)" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="38 157" />
+          </svg>
+          <img src="icon.png" alt="Notchtiva icon" class="emblem-icon small" draggable="false" />
+        </div>
+
+        <h1 class="progress-title" id="progressTitle">Installing Notchtiva</h1>
+        <p class="progress-detail" id="progressDetail">Starting setup...</p>
+
+        <div class="sr-only" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressRail"></div>
+
+        <ol class="timeline" id="stageList" aria-label="Setup steps">
+          <span class="timeline-track" aria-hidden="true"><span class="timeline-fill" id="timelineFill"></span></span>
+          <li class="tl-step" data-threshold="8">
+            <span class="tl-node" aria-hidden="true"></span>
+            <span class="tl-label">Prepare</span>
+          </li>
+          <li class="tl-step" data-threshold="20">
+            <span class="tl-node" aria-hidden="true"></span>
+            <span class="tl-label">Extract</span>
+          </li>
+          <li class="tl-step" data-threshold="78">
+            <span class="tl-node" aria-hidden="true"></span>
+            <span class="tl-label">Shortcuts</span>
+          </li>
+          <li class="tl-step" data-threshold="95">
+            <span class="tl-node" aria-hidden="true"></span>
+            <span class="tl-label">Style</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Ready -->
+    <section class="view" id="viewReady" aria-labelledby="readyTitle" hidden>
+      <div class="hero-center">
+        <div class="check-stage" aria-hidden="true">
+          <span class="check-pulse"></span>
+          <svg viewBox="0 0 56 56" width="56" height="56">
+            <circle class="check-ring-stroke" cx="28" cy="28" r="25" fill="rgba(232,168,72,0.06)" stroke="rgba(232,168,72,0.6)" stroke-width="1.4" />
+            <path class="check-stroke" d="M18.5 28.5l6.5 6.5 12.5-13.5" fill="none" stroke="#f3f1ec" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <h1 class="ready-title" id="readyTitle">Ready on your desktop</h1>
+        <p class="hero-sub" id="readyDesc">Starting with Bezel Notch. Switch styles anytime in Settings.</p>
+        <p class="ready-path" id="readyPath"></p>
+
+        <div class="ready-launch-toggle">
+          <span class="sw-label" id="lblLaunchNow">Launch after closing</span>
+          <button type="button" class="switch is-on" role="switch" aria-checked="true" aria-labelledby="lblLaunchNow" id="swLaunchNow">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <div class="hero-actions single">
+          <button type="button" class="btn btn-ivory" id="btnFinish">Launch Notchtiva</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Uninstall -->
+    <section class="view" id="viewUninstall" aria-labelledby="uninstallTitle" hidden>
+      <div class="hero-center">
+        <div class="emblem-stage small muted">
+          <span class="emblem-ring inner" aria-hidden="true"></span>
+          <img src="icon.png" alt="Notchtiva icon" class="emblem-icon small" draggable="false" />
+        </div>
+
+        <h1 class="uninstall-title" id="uninstallTitle">Remove Notchtiva</h1>
+        <p class="hero-sub narrow">
+          Removes the app binary, shortcuts, and Windows Apps entry. Saved preferences stay intact unless deleted below.
+        </p>
+
+        <div class="uninstall-switch-pill">
+          <span class="sw-label" id="lblDeleteData">Also delete saved preferences</span>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lblDeleteData" id="swDeleteData">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelUninstall">Cancel</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmUninstall">Uninstall</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Uninstalled Done -->
+    <section class="view" id="viewUninstalled" aria-labelledby="uninstalledTitle" hidden>
+      <div class="hero-center">
+        <div class="check-stage muted" aria-hidden="true">
+          <svg viewBox="0 0 56 56" width="56" height="56">
+            <circle cx="28" cy="28" r="25" fill="rgba(255,255,255,0.03)" stroke="rgba(243,241,236,0.28)" stroke-width="1.4" />
+            <path class="check-stroke" d="M18.5 28.5l6.5 6.5 12.5-13.5" fill="none" stroke="#f3f1ec" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <h1 class="ready-title" id="uninstalledTitle">Uninstall complete</h1>
+        <p class="hero-sub narrow">
+          Notchtiva has been removed from this PC. Any leftover setup file cleans up after closing.
+        </p>
+
+        <div class="hero-actions single">
+          <button type="button" class="btn btn-ivory" id="btnCloseDone">Close</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

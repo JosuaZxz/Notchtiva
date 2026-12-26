@@ -1,7 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PrayerMethod, SystemStats, TodoItem, WaterLog } from '../../types';
 import { computePrayerSnapshot, PRAYER_CITIES } from '../../lib/prayer';
-import { WaterDropIcon } from '../Icons';
+import {
+  BellIcon,
+  CheckIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusIcon,
+  ResetIcon,
+  TrashIcon,
+  WaterDropIcon,
+} from '../Icons';
+import { RadialRing } from '../PanelPrimitives';
 
 interface Props {
   stats: SystemStats;
@@ -39,7 +49,7 @@ interface WeatherSnapshot {
   city: string;
 }
 
-type WidgetSubTab = 'today' | 'prayer' | 'water';
+type WidgetSubTab = 'focus' | 'prayer' | 'water' | 'tasks' | 'today';
 
 const FOCUS_ROUNDS = [
   { id: 1, label: '1', mins: 25 },
@@ -48,6 +58,38 @@ const FOCUS_ROUNDS = [
   { id: 4, label: '4', mins: 25 },
   { id: 5, label: 'Long', mins: 15 },
 ];
+
+const WEEK_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+function getWeekDays(now: Date): Array<{ initial: string; dayNum: number; isToday: boolean }> {
+  const day = now.getDay();
+  const offsetToMon = (day + 6) % 7;
+  const monday = new Date(now);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(now.getDate() - offsetToMon);
+  return WEEK_INITIALS.map((initial, idx) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + idx);
+    return { initial, dayNum: d.getDate(), isToday: idx === offsetToMon };
+  });
+}
+
+function quadBezierPoint(
+  t: number,
+  x0: number,
+  y0: number,
+  cx: number,
+  cy: number,
+  x1: number,
+  y1: number,
+): { x: number; y: number } {
+  const c = Math.max(0, Math.min(1, t));
+  const inv = 1 - c;
+  return {
+    x: inv * inv * x0 + 2 * inv * c * cx + c * c * x1,
+    y: inv * inv * y0 + 2 * inv * c * cy + c * c * y1,
+  };
+}
 
 export const WidgetsPanel: React.FC<Props> = ({
   stats,
@@ -78,9 +120,11 @@ export const WidgetsPanel: React.FC<Props> = ({
   onUndoWater,
   onToggleWaterReminder,
 }) => {
-  const [subTab, setSubTab] = useState<WidgetSubTab>('today');
+  const [subTab, setSubTab] = useState<WidgetSubTab>('focus');
   const [todoText, setTodoText] = useState('');
+  const [addingTask, setAddingTask] = useState(false);
   const [cityInput, setCityInput] = useState(weatherCity || 'Jakarta');
+  const [editingWeather, setEditingWeather] = useState(false);
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const [weatherState, setWeatherState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [now, setNow] = useState(() => new Date());
@@ -126,333 +170,274 @@ export const WidgetsPanel: React.FC<Props> = ({
     };
   }, [enableWeather, weatherCity]);
 
-  const timeStr = now.toLocaleTimeString([], {
+  const clockStr = now.toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
     hour12: !use24hClock,
   });
-  const dateStr = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  const weekDays = useMemo(() => getWeekDays(now), [now]);
+
+  const roundTotalSec = (focusRound === 5 ? 15 : 25) * 60;
+  const roundProgress = Math.max(0, Math.min(1, 1 - focusSecLeft / roundTotalSec));
   const fm = Math.floor(focusSecLeft / 60);
   const fs = focusSecLeft % 60;
   const focusStr = `${fm < 10 ? '0' : ''}${fm}:${fs < 10 ? '0' : ''}${fs}`;
+  const finishTimeStr = new Date(now.getTime() + focusSecLeft * 1000).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: !use24hClock,
+  });
+  const playheadPct = Math.min(
+    100,
+    Math.max(0, ((Math.min(focusRound, 5) - 1 + (focusRound < 5 ? roundProgress : 0)) / 4) * 100),
+  );
+
+  const doneCount = todos.filter((t) => t.done).length;
+  const openCount = todos.length - doneCount;
 
   const prayer = computePrayerSnapshot(prayerCity, prayerMethod, now);
-  const waterPct = Math.min(100, Math.round((waterLog.totalMl / Math.max(250, waterGoalMl)) * 100));
-  const waterHours = [9, 10, 11, 12, 13, 14, 15, 17, 19, 21];
+  const sunPos = quadBezierPoint(prayer.dayProgress, 10, 62, 95, -14, 180, 62);
+
+  const waterHours = [9, 11, 13, 15, 17, 19, 21];
+
+  const heroStat =
+    stats.batteryPercent != null
+      ? {
+          value: stats.batteryPercent,
+          label: stats.batteryCharging ? 'Charging' : 'Battery',
+          big: `${stats.batteryPercent}%`,
+          color: stats.batteryCharging ? '#6EE7B7' : '#F2A93B',
+        }
+      : stats.gpuPercent != null
+        ? {
+            value: Math.round(stats.gpuPercent),
+            label: 'GPU',
+            big: `${Math.round(stats.gpuPercent)}%`,
+            color: '#B7A2FF',
+          }
+        : {
+            value: Math.round(stats.cpuPercent),
+            label: 'CPU',
+            big: `${Math.round(stats.cpuPercent)}%`,
+            color: '#7AC7FF',
+          };
 
   return (
-    <div className="widgets-layout">
-      <div className="panel-header-row">
-        <div className="chip-tabs" role="tablist" aria-label="Widgets pages">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'today'}
-            className={`filter-chip ${subTab === 'today' ? 'active' : ''}`}
-            onClick={() => setSubTab('today')}
-          >
-            Today & Focus
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'prayer'}
-            className={`filter-chip ${subTab === 'prayer' ? 'active' : ''}`}
-            onClick={() => setSubTab('prayer')}
-          >
-            Prayer · {prayer.next.label}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'water'}
-            className={`filter-chip ${subTab === 'water' ? 'active' : ''}`}
-            onClick={() => setSubTab('water')}
-          >
-            Water · {waterPct}%
-          </button>
+    <div className="zen-panel">
+      <div className="zen-top-row">
+        <div className="zen-tabs" role="tablist" aria-label="Widgets pages">
+          {([
+            { id: 'focus', label: 'Focus' },
+            { id: 'prayer', label: 'Prayer' },
+            { id: 'water', label: 'Water' },
+            { id: 'tasks', label: 'Tasks' },
+            { id: 'today', label: 'Today' },
+          ] as Array<{ id: WidgetSubTab; label: string }>).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={subTab === tab.id}
+              className={`zen-tab ${subTab === tab.id ? 'on' : ''}`}
+              onClick={() => setSubTab(tab.id)}
+            >
+              {tab.label}
+              {tab.id === 'focus' && focusRunning && <span className="zen-tab-dot violet" />}
+            </button>
+          ))}
         </div>
-        <span className="mono-time">{dateStr}</span>
+        <span className="zen-clock">{clockStr}</span>
       </div>
 
-      {subTab === 'today' && (
-        <>
-          <div className="widget-card wide">
-            <div className="widget-clock-row">
-              <div>
-                <div className="clock-big">{timeStr}</div>
-                <div className="pomo-rounds">
+      <div key={subTab} className="zen-body sub-morph">
+        {subTab === 'focus' && (
+          <div className="zen-focus">
+            <div className="zen-focus-left">
+              <div className="zen-big-num">{focusStr}</div>
+              <span className="zen-sub">{focusRunning ? finishTimeStr : `Round ${focusRound === 5 ? 'break' : focusRound}`}</span>
+            </div>
+
+            <div className="zen-focus-right">
+              <div className="zen-rail-block">
+                <div className="zen-rail">
+                  <div className="zen-rail-fill" style={{ width: `${playheadPct}%` }} />
+                  <div className="zen-rail-orb" style={{ left: `${playheadPct}%` }} aria-hidden="true" />
+                </div>
+                <div className="zen-rail-labels">
                   {FOCUS_ROUNDS.map((r) => (
                     <button
                       key={r.id}
                       type="button"
-                      className={`pomo-round-pill ${focusRound === r.id ? 'on' : ''}`}
+                      className={`zen-round-btn ${focusRound === r.id ? 'on' : ''}`}
                       onClick={() => onSelectFocusRound(r.id)}
-                      title={r.id === 5 ? 'Long break (15m)' : `Focus round ${r.id} of 4`}
+                      title={r.id === 5 ? 'Long break (15m)' : `Focus round ${r.id}`}
                     >
                       {r.label}
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="focus-box">
-                <span className="focus-time">{focusStr}</span>
-                <div className="focus-btns">
-                  <button type="button" className="chip-btn primary" onClick={onToggleFocus}>
-                    {focusRunning ? 'Pause' : 'Start'}
-                  </button>
-                  <button type="button" className="chip-btn" onClick={() => onResetFocus(focusRound === 5 ? 15 : 25)}>
-                    Reset
-                  </button>
-                </div>
+
+              <div className="zen-actions">
+                <button
+                  type="button"
+                  className={`zen-cta ${focusRunning ? 'soft' : 'solid'}`}
+                  onClick={onToggleFocus}
+                >
+                  {focusRunning ? <PauseIcon size={10} /> : <PlayIcon size={10} />}
+                  <span>{focusRunning ? 'Pause' : 'Start'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="zen-icon-ghost"
+                  aria-label="Reset timer"
+                  title="Reset"
+                  onClick={() => onResetFocus(focusRound === 5 ? 15 : 25)}
+                >
+                  <ResetIcon size={13} />
+                </button>
               </div>
             </div>
           </div>
+        )}
 
-          <div className="widget-grid-two">
-            <div className="widget-card">
-              <span className="widget-label">System</span>
-              <div className="stat-line">
-                <span>CPU</span>
-                <span className="mono-num">
-                  {stats.cpuPercent.toFixed(0)}%
-                  {stats.cpuTempC != null ? ` · ${Math.round(stats.cpuTempC)}°C` : ''}
-                </span>
+        {subTab === 'prayer' && (
+          <div className="zen-prayer">
+            <div className="zen-prayer-left">
+              <div className="zen-big-word">{prayer.next.label}</div>
+              <div className="zen-inline-meta">
+                <span className="zen-num-bright">{prayer.next.timeText}</span>
+                <span className="zen-sub">{prayer.countdownText}</span>
               </div>
-              <div className="stat-line">
-                <span>RAM</span>
-                <span className="mono-num">
-                  {stats.ramTotalGb > 0 ? `${stats.ramUsedGb.toFixed(1)}/${stats.ramTotalGb.toFixed(0)}G` : '--'}
-                </span>
+              <div className="zen-prayer-controls">
+                <select
+                  value={prayer.city}
+                  aria-label="Prayer city"
+                  className="zen-select"
+                  onChange={(e) => onChangePrayerCity(e.target.value)}
+                >
+                  {PRAYER_CITIES.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className={`zen-icon-ghost ${prayerPauseMedia ? 'lit-amber' : ''}`}
+                  aria-pressed={prayerPauseMedia}
+                  aria-label="Auto-pause media at prayer time"
+                  title={prayerPauseMedia ? 'Auto-pause on' : 'Auto-pause off'}
+                  onClick={onTogglePrayerPause}
+                >
+                  <BellIcon size={12} off={!prayerPauseMedia} />
+                </button>
               </div>
-              <div className="stat-line">
-                <span>{stats.batteryPercent != null ? 'Battery' : stats.gpuPercent != null ? 'GPU' : 'Host'}</span>
-                <span className="mono-num">
-                  {stats.batteryPercent != null
-                    ? `${stats.batteryPercent}%${stats.batteryCharging ? ' Charging' : ''}`
-                    : stats.gpuPercent != null
-                      ? `${Math.round(stats.gpuPercent)}%`
-                      : stats.osLabel}
-                </span>
-              </div>
             </div>
 
-            <div className="widget-card">
-              <span className="widget-label">Weather (Opt-in)</span>
-              {!enableWeather ? (
-                <div className="weather-optin">
-                  <input
-                    type="text"
-                    value={cityInput}
-                    onChange={(e) => setCityInput(e.target.value)}
-                    placeholder="City"
-                    className="compact-input"
-                    aria-label="Weather city"
-                  />
-                  <button type="button" className="chip-btn primary" onClick={() => onEnableWeather(cityInput)}>
-                    Load
-                  </button>
-                </div>
-              ) : weatherState === 'loading' ? (
-                <p className="widget-muted">Fetching forecast...</p>
-              ) : weatherState === 'error' ? (
-                <p className="panel-error">Weather unavailable. Check city or network.</p>
-              ) : weather ? (
-                <div>
-                  <div className="weather-temp">{weather.tempC}°C</div>
-                  <div className="widget-muted">
-                    {weather.label} · {weather.city}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="widget-card wide">
-            <form
-              className="inline-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!todoText.trim()) return;
-                onAddTodo(todoText.trim());
-                setTodoText('');
-              }}
-            >
-              <input
-                type="text"
-                value={todoText}
-                onChange={(e) => setTodoText(e.target.value)}
-                placeholder="Quick to-do item..."
-                className="compact-input"
-                aria-label="New to-do item"
-              />
-              <button type="submit" className="chip-btn primary">
-                Add
-              </button>
-            </form>
-            {todos.length > 0 && (
-              <div className="todo-list">
-                {todos.slice(0, 3).map((t) => (
-                  <div key={t.id} className="todo-row">
-                    <label className="todo-check">
-                      <input type="checkbox" checked={t.done} onChange={() => onToggleTodo(t.id)} />
-                      <span className={t.done ? 'done-text' : ''}>{t.text}</span>
-                    </label>
-                    <button
-                      type="button"
-                      className="mini-x"
-                      aria-label={`Delete ${t.text}`}
-                      onClick={() => onRemoveTodo(t.id)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </>
-      )}
-
-      {subTab === 'prayer' && (
-        <div className="prayer-card">
-          <div className="prayer-left">
-            <div className="prayer-city-row">
-              <select
-                value={prayer.city}
-                aria-label="Prayer city"
-                className="prayer-select"
-                onChange={(e) => onChangePrayerCity(e.target.value)}
-              >
-                {PRAYER_CITIES.map((c) => (
-                  <option key={c.name} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className={`chip-btn ${prayerPauseMedia ? 'primary' : ''}`}
-                aria-pressed={prayerPauseMedia}
-                title="Pause media automatically when prayer time arrives"
-                onClick={onTogglePrayerPause}
-              >
-                {prayerPauseMedia ? 'Mute: On' : 'Mute: Off'}
-              </button>
-            </div>
-            <div className="widget-label">Next prayer</div>
-            <div className="prayer-next-name">{prayer.next.label}</div>
-            <div className="prayer-next-meta">
-              <span className="mono-num">{prayer.next.timeText}</span>
-              <span className="prayer-countdown">{prayer.countdownText}</span>
-            </div>
-            <div className="prayer-bar-track" aria-hidden="true">
-              <div className="prayer-bar-fill" style={{ width: `${Math.round(prayer.segmentProgress * 100)}%` }} />
-            </div>
-          </div>
-
-          <div className="prayer-right">
-            <svg viewBox="0 0 180 74" className="prayer-arc-svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="notchtivaPrayerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#19B8FF" />
-                  <stop offset="55%" stopColor="#2D5BFF" />
-                  <stop offset="100%" stopColor="#7B4BFF" />
-                </linearGradient>
-              </defs>
-              <line x1="8" y1="62" x2="172" y2="62" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
-              <path
-                d="M 14 62 Q 90 -8 166 62"
-                fill="none"
-                stroke="rgba(255,255,255,0.16)"
-                strokeWidth="2"
-              />
-              <path
-                d="M 14 62 Q 90 -8 166 62"
-                fill="none"
-                stroke="url(#notchtivaPrayerGrad)"
-                strokeWidth="2.4"
-                strokeDasharray="195"
-                strokeDashoffset={Math.round(195 * (1 - prayer.dayProgress))}
-              />
-              {prayer.items.map((item, idx) => {
-                const t = idx / (prayer.items.length - 1);
-                const x = (1 - t) * (1 - t) * 14 + 2 * (1 - t) * t * 90 + t * t * 166;
-                const y = (1 - t) * (1 - t) * 62 + 2 * (1 - t) * t * -8 + t * t * 62;
-                const isNext = item.id === prayer.next.id;
-                return (
-                  <g key={item.id}>
+            <div className="zen-prayer-right">
+              <svg viewBox="0 0 190 70" className="zen-arc" aria-hidden="true">
+                <defs>
+                  <linearGradient id="zSolar" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#7AC7FF" />
+                    <stop offset="100%" stopColor="#FFE399" />
+                  </linearGradient>
+                  <radialGradient id="zHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="rgba(255,227,153,0.68)" />
+                    <stop offset="100%" stopColor="rgba(255,227,153,0)" />
+                  </radialGradient>
+                </defs>
+                <line x1="6" y1="62" x2="184" y2="62" stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
+                <path d="M 10 62 Q 95 -14 180 62" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+                <path
+                  d="M 10 62 Q 95 -14 180 62"
+                  fill="none"
+                  stroke="url(#zSolar)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeDasharray="215"
+                  strokeDashoffset={Math.round(215 * (1 - prayer.dayProgress))}
+                />
+                {prayer.items.map((item, idx) => {
+                  const pt = quadBezierPoint(idx / (prayer.items.length - 1), 10, 62, 95, -14, 180, 62);
+                  const isNext = item.id === prayer.next.id;
+                  return (
                     <circle
-                      cx={x}
-                      cy={y}
-                      r={isNext ? 4 : 2.5}
-                      fill={isNext ? '#FFE9A8' : 'rgba(255,255,255,0.45)'}
+                      key={item.id}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isNext ? 2.8 : 1.8}
+                      fill={isNext ? '#000' : 'rgba(255,255,255,0.38)'}
+                      stroke={isNext ? '#FFE399' : 'none'}
+                      strokeWidth={isNext ? 1.4 : 0}
                     />
-                  </g>
-                );
-              })}
-            </svg>
-            <div className="prayer-times-row">
-              {prayer.items.map((item) => (
-                <div key={item.id} className={`prayer-slot ${item.id === prayer.next.id ? 'on' : ''}`}>
-                  <span>{item.label}</span>
-                  <strong>{item.timeText}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {subTab === 'water' && (
-        <div className="water-card">
-          <div className="water-left">
-            <div className="water-top-meta">
-              <div>
-                <div className="water-total">
-                  <strong>{(waterLog.totalMl / 1000).toFixed(2)}</strong>
-                  <span> / {(waterGoalMl / 1000).toFixed(1)} L</span>
-                </div>
-                <div className="widget-muted">
-                  Today · {waterPct}% · {waterLog.totalMl >= waterGoalMl ? 'Goal reached' : `${waterGoalMl - waterLog.totalMl} ml left`}
-                </div>
+                  );
+                })}
+                <circle cx={sunPos.x} cy={sunPos.y} r="8" fill="url(#zHalo)" />
+                <circle cx={sunPos.x} cy={sunPos.y} r="3.4" fill="#FFF3C8" />
+              </svg>
+              <div className="zen-pt-row">
+                {prayer.items.map((item) => (
+                  <span
+                    key={item.id}
+                    className={`zen-pt ${item.id === prayer.next.id ? 'on' : ''}`}
+                    title={`${item.label} ${item.timeText}`}
+                  >
+                    {item.timeText}
+                  </span>
+                ))}
               </div>
-              <button
-                type="button"
-                className={`chip-btn ${waterReminderOn ? 'primary' : ''}`}
-                aria-pressed={waterReminderOn}
-                onClick={onToggleWaterReminder}
-              >
-                {waterReminderOn ? 'Alerts On' : 'Alerts Off'}
-              </button>
-            </div>
-            <div className="water-prog-track" aria-hidden="true">
-              <div className="water-prog-fill" style={{ width: `${waterPct}%` }} />
-            </div>
-            <div className="row-actions">
-              <button type="button" className="chip-btn primary water-drink-btn" onClick={() => onDrinkWater(waterGlassMl)}>
-                <WaterDropIcon size={12} /> +{waterGlassMl} ml Drink
-              </button>
-              <button
-                type="button"
-                className="chip-btn"
-                disabled={waterLog.totalMl <= 0}
-                onClick={() => onUndoWater(waterGlassMl)}
-              >
-                Undo
-              </button>
             </div>
           </div>
+        )}
 
-          <div className="water-chart-box" aria-label="Hourly water intake chart">
-            <div className="water-bars">
+        {subTab === 'water' && (
+          <div className="zen-water">
+            <div className="zen-water-left">
+              <div className="zen-water-num">
+                <strong>{(waterLog.totalMl / 1000).toFixed(2)}</strong>
+                <span>/ {(waterGoalMl / 1000).toFixed(1)} L</span>
+              </div>
+              <div className="zen-actions">
+                <button type="button" className="zen-cta aqua" onClick={() => onDrinkWater(waterGlassMl)}>
+                  <WaterDropIcon size={11} filled />
+                  <span>+{waterGlassMl}</span>
+                </button>
+                <button
+                  type="button"
+                  className="zen-icon-ghost"
+                  disabled={waterLog.totalMl <= 0}
+                  aria-label="Undo last drink"
+                  title="Undo"
+                  onClick={() => onUndoWater(waterGlassMl)}
+                >
+                  <ResetIcon size={12} />
+                </button>
+                <button
+                  type="button"
+                  className={`zen-icon-ghost ${waterReminderOn ? 'lit-aqua' : ''}`}
+                  aria-pressed={waterReminderOn}
+                  aria-label="Water reminders"
+                  title={waterReminderOn ? 'Alerts on' : 'Alerts off'}
+                  onClick={onToggleWaterReminder}
+                >
+                  <BellIcon size={12} off={!waterReminderOn} />
+                </button>
+              </div>
+            </div>
+
+            <div className="zen-water-bars" aria-label="Hourly water intake">
               {waterHours.map((hr) => {
-                const ml = waterLog.hourlyMl[hr] || 0;
+                const ml = (waterLog.hourlyMl[hr] || 0) + (waterLog.hourlyMl[hr + 1] || 0);
                 const hPct = Math.min(100, Math.round((ml / 400) * 100));
                 return (
-                  <div key={hr} className="water-bar-col" title={`${String(hr).padStart(2, '0')}:00 · ${ml} ml`}>
-                    <div className="water-bar-track">
-                      <div className="water-bar-fill" style={{ height: `${hPct}%` }} />
+                  <div
+                    key={hr}
+                    className="zen-wcol"
+                    title={`${String(hr).padStart(2, '0')}:00 · ${ml} ml`}
+                  >
+                    <div className="zen-wtrack">
+                      <div className="zen-wfill" style={{ height: `${hPct}%` }} />
                     </div>
                     <span>{String(hr).padStart(2, '0')}</span>
                   </div>
@@ -460,8 +445,141 @@ export const WidgetsPanel: React.FC<Props> = ({
               })}
             </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {subTab === 'tasks' && (
+          <div className="zen-tasks">
+            <div className="zen-tasks-left">
+              <div className="zen-big-num ratio">
+                {doneCount}
+                <span>/{todos.length}</span>
+              </div>
+              {addingTask ? (
+                <form
+                  className="zen-task-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!todoText.trim()) return;
+                    onAddTodo(todoText.trim());
+                    setTodoText('');
+                    setAddingTask(false);
+                  }}
+                >
+                  <input
+                    autoFocus
+                    type="text"
+                    value={todoText}
+                    onChange={(e) => setTodoText(e.target.value)}
+                    placeholder="Task..."
+                    className="zen-input"
+                    aria-label="New task"
+                  />
+                  <button type="submit" className="zen-cta solid sm">
+                    Add
+                  </button>
+                </form>
+              ) : (
+                <button type="button" className="zen-cta soft" onClick={() => setAddingTask(true)}>
+                  <PlusIcon size={11} />
+                  <span>New</span>
+                </button>
+              )}
+            </div>
+
+            <div className="zen-tasks-list">
+              {todos.length === 0 ? (
+                <span className="zen-sub centered">Clear</span>
+              ) : (
+                todos.map((t) => (
+                  <div key={t.id} className={`zen-task-item ${t.done ? 'done' : ''}`}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={t.done}
+                      className="zen-task-check"
+                      onClick={() => onToggleTodo(t.id)}
+                    >
+                      <span className={`zen-circle ${t.done ? 'on' : ''}`}>
+                        {t.done && <CheckIcon size={9} />}
+                      </span>
+                      <span className={t.done ? 'done-text' : ''}>{t.text}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="zen-hover-x"
+                      aria-label={`Delete ${t.text}`}
+                      onClick={() => onRemoveTodo(t.id)}
+                    >
+                      <TrashIcon size={11} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {subTab === 'today' && (
+          <div className="zen-today">
+            <div className="zen-today-left">
+              <div className="zen-week">
+                {weekDays.map((d, idx) => (
+                  <div key={`${d.initial}-${idx}`} className={`zen-day ${d.isToday ? 'on' : ''}`}>
+                    <span>{d.initial}</span>
+                    <strong>{d.dayNum}</strong>
+                  </div>
+                ))}
+              </div>
+              <div className="zen-today-foot">
+                <button type="button" className="zen-text-btn" onClick={() => setSubTab('tasks')}>
+                  {openCount > 0 ? `${openCount} open` : todos.length > 0 ? 'All done' : 'No tasks'}
+                </button>
+                {editingWeather ? (
+                  <form
+                    className="zen-wform"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!cityInput.trim()) return;
+                      onEnableWeather(cityInput.trim());
+                      setEditingWeather(false);
+                    }}
+                  >
+                    <input
+                      autoFocus
+                      type="text"
+                      value={cityInput}
+                      onChange={(e) => setCityInput(e.target.value)}
+                      placeholder="City"
+                      className="zen-input sm"
+                      aria-label="Weather city"
+                    />
+                  </form>
+                ) : (
+                  <button type="button" className="zen-text-btn" onClick={() => setEditingWeather(true)}>
+                    {enableWeather && weather && weatherState === 'idle'
+                      ? `${weather.tempC}° ${weather.city}`
+                      : 'Weather'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="zen-today-right" title={`CPU ${Math.round(stats.cpuPercent)}%`}>
+              <RadialRing
+                value={heroStat.value}
+                size={52}
+                strokeWidth={4}
+                color={heroStat.color}
+                trackColor="rgba(255,255,255,0.1)"
+              />
+              <div className="zen-stat-txt">
+                <strong>{heroStat.big}</strong>
+                <span>{heroStat.label}</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

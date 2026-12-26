@@ -36,6 +36,8 @@ const DEFAULT_CONFIG: NotchtivaConfig = {
   motion: 'fluid',
   albumTint: true,
   gameStrip: false,
+  pureNotch: false,
+  lyricOffsetSec: 1.5,
   enableLyrics: true,
   enableWeather: false,
   weatherCity: 'Jakarta',
@@ -132,7 +134,7 @@ function sameMedia(a: MediaInfo, b: MediaInfo, checkPos: boolean): boolean {
     (a.artworkKey || '') === (b.artworkKey || '') &&
     a.artworkDataUrl === b.artworkDataUrl &&
     a.durationSec === b.durationSec &&
-    (!checkPos || Math.abs(a.positionSec - b.positionSec) < 1.25)
+    (!checkPos || Math.abs(a.positionSec - b.positionSec) < 0.3)
   );
 }
 
@@ -203,7 +205,11 @@ export const App: React.FC = () => {
   const knownArtRef = React.useRef<{ key: string; url: string | null }>({ key: '', url: null });
   const mergeMediaArtwork = useCallback((next: MediaInfo): MediaInfo => {
     const nextKey = next.artworkKey || '';
-    if (nextKey && !next.artworkDataUrl && knownArtRef.current.key === nextKey) {
+    if (!next.hasSession || !nextKey) {
+      knownArtRef.current = { key: '', url: null };
+      return next.artworkDataUrl ? { ...next, artworkDataUrl: null } : next;
+    }
+    if (!next.artworkDataUrl && knownArtRef.current.key === nextKey) {
       return { ...next, artworkDataUrl: knownArtRef.current.url };
     }
     knownArtRef.current = { key: nextKey, url: next.artworkDataUrl };
@@ -388,12 +394,14 @@ export const App: React.FC = () => {
     const checkPos = expanded && activeTab === 'music';
     const intervalMs =
       config.motion === 'battery'
-        ? 2200
-        : media.isPlaying
-          ? 950
-          : expanded
-            ? 1200
-            : 1800;
+        ? 3000
+        : expanded && activeTab === 'music' && media.isPlaying
+          ? 650
+          : desktop
+            ? 2500
+            : media.isPlaying
+              ? 1200
+              : 2200;
     let lastAudioAt = 0;
     let lastStatsAt = 0;
     let lastExtraAt = 0;
@@ -435,7 +443,13 @@ export const App: React.FC = () => {
       setPalette(null);
       return;
     }
-    extractAlbumPalette(media.artworkDataUrl).then(setPalette);
+    let cancelled = false;
+    extractAlbumPalette(media.artworkDataUrl).then((next) => {
+      if (!cancelled) setPalette(next);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [media.artworkDataUrl]);
 
   useEffect(() => {
@@ -516,8 +530,8 @@ export const App: React.FC = () => {
         localStorage.setItem('notchtiva.config.v2', JSON.stringify(next));
         return next;
       });
-      if (!isSettingsView && patch.idleMode !== undefined) {
-        // Preview idle pill switch (including mascot welcome/farewell) immediately on the island.
+      if (!isSettingsView && (patch.idleMode !== undefined || patch.shape === 'notch' || patch.pureNotch === true)) {
+        // Preview idle pill or Bezel Notch switch immediately on the island.
         setExpanded(false);
       }
     }).then((fn) => (u5 = fn));
@@ -756,10 +770,12 @@ export const App: React.FC = () => {
         onMediaAction={async (action, val) => {
           try {
             await bridge.controlMedia(action, val);
-            setMedia(await bridge.getMediaInfo());
+            const next = await bridge.getMediaInfo(knownArtRef.current.key);
+            setMedia(mergeMediaArtwork(next));
             return true;
           } catch {
-            setMedia(await bridge.getMediaInfo());
+            const next = await bridge.getMediaInfo(knownArtRef.current.key);
+            setMedia(mergeMediaArtwork(next));
             return false;
           }
         }}

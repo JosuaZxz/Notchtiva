@@ -161,7 +161,7 @@ select {
 }
 
 .island-shell.island-floating .island-shape-svg {
-  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.36));
+  /* Skip per-frame drop-shadow rasterization during springs so WebView2 stays 60fps+ smooth. */
 }
 
 .island-shell.glass .card-inner,
@@ -197,8 +197,9 @@ select {
   background: rgba(255, 255, 255, 0.16);
 }
 
-.island-shell.pomo-breathing .island-shape-svg {
-  filter: drop-shadow(0 4px 10px rgba(123, 75, 255, 0.38));
+.island-shell.pomo-breathing .island-shape-svg path {
+  stroke: rgba(183, 162, 255, 0.45);
+  stroke-width: 1;
 }
 
 .liquid-glass-canvas {
@@ -214,18 +215,47 @@ select {
   z-index: 0;
 }
 
+.album-mesh-layer {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
 .island-shape-svg {
   position: absolute;
   top: 0;
-  left: -12px;
+  left: -14px;
   pointer-events: none;
   overflow: visible;
-  z-index: 1;
+  z-index: 2;
+}
+
+.bezel-notch-void {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.bezel-mic-dot {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: #ff9f0a;
+}
+
+.bezel-mic-dot.muted {
+  background: rgba(255, 117, 107, 0.72);
 }
 
 .island-content-mask {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -323,7 +353,7 @@ select {
 }
 
 .m-svg-eye {
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
+  /* Crisp flat fill avoids per-frame blur recomposition on entering/leaving mascot SVGs. */
 }
 
 .m-enter-body {
@@ -720,17 +750,16 @@ select {
 }
 
 .dock-dot {
-  width: 4px;
-  height: 4px;
+  width: 3.5px;
+  height: 3.5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.32);
-  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+  background: rgba(255, 255, 255, 0.28);
+  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
 }
 
 .dock-dot.active {
-  width: 13px;
+  width: 14px;
   background: var(--isl-accent);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--isl-accent) 45%, transparent);
 }
 
 .dock-dot.sep {
@@ -763,9 +792,9 @@ select {
   transform: translateY(8px) scale(0.95);
   pointer-events: none;
   transition:
-    max-height 0.56s cubic-bezier(0.18, 0.9, 0.25, 1),
-    opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.56s cubic-bezier(0.18, 0.9, 0.25, 1);
+    max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .island-bottom-dock.open .card-tab-strip {
@@ -1058,12 +1087,13 @@ select {
 
 .cover-badge {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 7px;
-  border: 2px solid var(--isl-surface);
+  right: -3px;
+  bottom: -3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   color: #0b0b0d;
   display: grid;
   place-items: center;
@@ -1091,15 +1121,34 @@ select {
 }
 
 .track-lyric {
+  display: block;
+  max-width: 100%;
   margin-top: 2px;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font-family: inherit;
   font-size: 11px;
-  font-weight: 500;
-  color: #ffffff;
-  opacity: 0.9;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  animation: trackLyricIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 1) var(--lyric-p, 100%),
+    rgba(255, 255, 255, 0.5) calc(var(--lyric-p, 100%) + 14%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: trackLyricIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.track-lyric:hover {
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
 }
 
 @keyframes trackLyricIn {
@@ -2577,6 +2626,18 @@ select {
   gap: 6px;
   padding-bottom: 10px;
   border-bottom: 1px solid rgba(239, 237, 232, 0.09);
+}
+
+.setting-row-split {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting-row-split > .chip-btn {
+  flex-shrink: 0;
+  min-width: 52px;
 }
 
 .setting-row:last-child {

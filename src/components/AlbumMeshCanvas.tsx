@@ -148,10 +148,10 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLSh
 }
 
 const DEFAULT_COLS: [[number, number, number], [number, number, number], [number, number, number], [number, number, number]] = [
-  [22, 26, 56],
-  [68, 92, 214],
-  [148, 72, 206],
-  [54, 152, 210],
+  [8, 8, 10],
+  [18, 18, 22],
+  [24, 24, 28],
+  [14, 14, 18],
 ];
 
 export const AlbumMeshCanvas: React.FC<Props> = ({
@@ -230,16 +230,18 @@ export const AlbumMeshCanvas: React.FC<Props> = ({
       const st = stateRef.current;
       const dt = Math.min(0.1, Math.max(0.001, (now - prevNow) / 1000));
       prevNow = now;
-      if (!st.reducedMotion) {
-        // Living fluid drift while playing, gentle idle breathing when paused.
-        simTime += dt * (st.isPlaying ? 1.15 : 0.35);
+      if (!st.reducedMotion && st.isPlaying && !document.hidden) {
+        simTime += dt * 1.1;
       }
 
       const targetCols = st.palette?.meshColors || DEFAULT_COLS;
-      const lerpK = st.reducedMotion ? 1.0 : Math.min(1.0, 1.0 - Math.exp(-dt * 4.2));
+      const lerpK = st.reducedMotion ? 1.0 : Math.min(1.0, 1.0 - Math.exp(-dt * 4.5));
+      let settling = false;
       for (let i = 0; i < 4; i++) {
         for (let ch = 0; ch < 3; ch++) {
-          curColsRef.current[i][ch] += (targetCols[i][ch] - curColsRef.current[i][ch]) * lerpK;
+          const diff = targetCols[i][ch] - curColsRef.current[i][ch];
+          if (Math.abs(diff) > 0.6) settling = true;
+          curColsRef.current[i][ch] += diff * lerpK;
         }
       }
       const c = curColsRef.current;
@@ -259,14 +261,14 @@ export const AlbumMeshCanvas: React.FC<Props> = ({
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      if (scheduleNext && !st.reducedMotion) {
+      if (scheduleNext && !st.reducedMotion && !document.hidden && (st.isPlaying || settling)) {
         raf = requestAnimationFrame(tick);
       }
     };
 
     const tick = (now: number) => {
       raf = 0;
-      if (now - lastDraw >= 45) {
+      if (now - lastDraw >= 66) {
         lastDraw = now;
         renderFrame(now, true);
       } else {
@@ -274,10 +276,18 @@ export const AlbumMeshCanvas: React.FC<Props> = ({
       }
     };
 
-    redrawRef.current = () => renderFrame(performance.now(), false);
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const onVisibility = () => {
+      if (!document.hidden) kick();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    redrawRef.current = kick;
     renderFrame(performance.now(), true);
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       redrawRef.current = null;
       if (raf) cancelAnimationFrame(raf);
       glTexRef.current = null;
@@ -288,6 +298,12 @@ export const AlbumMeshCanvas: React.FC<Props> = ({
       gl.deleteShader(fs);
     };
   }, [active, reducedMotion]);
+
+  useEffect(() => {
+    if (active && isPlaying) {
+      redrawRef.current?.();
+    }
+  }, [active, isPlaying, palette]);
 
   useEffect(() => {
     if (!active || !artworkDataUrl) {
@@ -301,16 +317,20 @@ export const AlbumMeshCanvas: React.FC<Props> = ({
     img.onload = () => {
       if (cancelled || !glTexRef.current) return;
       const off = document.createElement('canvas');
-      off.width = 64;
-      off.height = 64;
+      off.width = 48;
+      off.height = 48;
       const octx = off.getContext('2d');
       if (!octx) return;
-      octx.filter = 'blur(8px) saturate(1.52) contrast(1.06)';
-      octx.drawImage(img, -8, -8, 80, 80);
+      octx.filter = 'blur(6px) saturate(1.38) contrast(1.04)';
+      octx.drawImage(img, -6, -6, 60, 60);
       const { gl, tex } = glTexRef.current;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off);
       glTexRef.current.hasTex = true;
+      redrawRef.current?.();
+    };
+    img.onerror = () => {
+      if (glTexRef.current) glTexRef.current.hasTex = false;
       redrawRef.current?.();
     };
     img.src = artworkDataUrl;
@@ -324,8 +344,8 @@ export const AlbumMeshCanvas: React.FC<Props> = ({
   return (
     <canvas
       ref={canvasRef}
-      width={224}
-      height={112}
+      width={144}
+      height={72}
       className="album-mesh-canvas"
       aria-hidden="true"
     />

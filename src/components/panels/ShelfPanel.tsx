@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LanShareState, ShelfFile } from '../../types';
+import { CopyIcon, FileIcon, SmartphoneIcon, TrashIcon, UploadIcon } from '../Icons';
 
 interface Props {
   files: ShelfFile[];
@@ -27,117 +28,139 @@ export const ShelfPanel: React.FC<Props> = ({
   onStopShare,
 }) => {
   const [pathInput, setPathInput] = useState('');
+  const [showPath, setShowPath] = useState(false);
   const [showQr, setShowQr] = useState(false);
-
-  const handleManualAdd = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pathInput.trim()) return;
-    onAddPaths([pathInput.trim()]);
-    setPathInput('');
-  };
+  const [dragHover, setDragHover] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
   if (showQr) {
     return (
-      <div className="panel-stack">
-        <div className="panel-header-row">
-          <span className="panel-kicker">Send to Phone (Same Wi-Fi)</span>
-          <button type="button" className="chip-btn" onClick={() => setShowQr(false)}>
+      <div className="zen-panel">
+        <div className="zen-top-row">
+          <span className="zen-tab on">Phone</span>
+          <button type="button" className="zen-text-btn" onClick={() => setShowQr(false)}>
             Back
           </button>
         </div>
-
         {lan.error ? (
-          <div className="row-card">
-            <div className="row-main">
-              <span className="row-title">Wi-Fi Server Unavailable</span>
-              <span className="row-meta">{lan.error}</span>
-            </div>
-          </div>
+          <span className="panel-error">{lan.error}</span>
         ) : lan.running && lan.shelfQrSvg ? (
-          <div className="qr-stage">
-            <div className="qr-box" dangerouslySetInnerHTML={{ __html: lan.shelfQrSvg }} />
-            <div className="qr-info">
-              <p className="row-title">Scan with phone camera</p>
-              <p className="row-meta">Download shelf files or upload photos straight back to this PC.</p>
+          <div className="zen-qr">
+            <div className="qr-box mini" dangerouslySetInnerHTML={{ __html: lan.shelfQrSvg }} />
+            <div className="zen-qr-copy">
               <code className="qr-url">{lan.shelfUrl}</code>
-              <button type="button" className="chip-btn" onClick={onStopShare}>
-                Stop Wi-Fi Server
-              </button>
+              <div className="zen-mini-acts">
+                {lan.shelfUrl && (
+                  <button
+                    type="button"
+                    className="zen-text-btn bright"
+                    onClick={() => {
+                      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(lan.shelfUrl || '').catch(() => {});
+                      setCopiedUrl(true);
+                      setTimeout(() => setCopiedUrl(false), 1200);
+                    }}
+                  >
+                    <CopyIcon size={10} /> {copiedUrl ? 'Copied' : 'Copy'}
+                  </button>
+                )}
+                <button type="button" className="zen-text-btn" onClick={onStopShare}>
+                  Stop
+                </button>
+              </div>
             </div>
           </div>
         ) : (
-          <div className="row-card">
-            <div className="row-main">
-              <span className="row-title">Starting local server...</span>
-              <span className="row-meta">Waiting for LAN address</span>
-            </div>
-          </div>
+          <span className="zen-sub centered">Starting...</span>
         )}
       </div>
     );
   }
 
   return (
-    <div className="panel-stack">
-      <div className="panel-header-row">
-        <span className="panel-kicker">File Shelf · {files.length}</span>
-        <div className="row-actions">
+    <div
+      className="zen-panel"
+      onDragEnter={() => setDragHover(true)}
+      onDragLeave={() => setDragHover(false)}
+      onDrop={() => setDragHover(false)}
+    >
+      <div className="zen-top-row">
+        <span className="zen-tab on">{files.length > 0 ? `Shelf ${files.length}` : 'Shelf'}</span>
+        <div className="zen-mini-acts">
           {files.length > 0 && (
-            <button type="button" className="link-btn" onClick={onClearFiles}>
+            <button type="button" className="zen-text-btn" onClick={onClearFiles}>
               Clear
             </button>
           )}
+          <button type="button" className="zen-text-btn" onClick={() => setShowPath((v) => !v)}>
+            {showPath ? 'Done' : 'Path'}
+          </button>
           <button
             type="button"
-            className="chip-btn primary"
+            className="zen-text-btn bright"
             onClick={() => {
               onStartShare();
               setShowQr(true);
             }}
           >
-            Send to Phone
+            <SmartphoneIcon size={11} /> Phone
           </button>
         </div>
       </div>
 
-      <form className="inline-form" onSubmit={handleManualAdd}>
-        <input
-          type="text"
-          value={pathInput}
-          onChange={(e) => setPathInput(e.target.value)}
-          placeholder="Drop files on island or paste file path..."
-          className="compact-input"
-          aria-label="File path to add to shelf"
-        />
-        <button type="submit" className="chip-btn">
-          Stage
-        </button>
-      </form>
+      {showPath && (
+        <form
+          className="zen-task-form row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!pathInput.trim()) return;
+            onAddPaths([pathInput.trim()]);
+            setPathInput('');
+            setShowPath(false);
+          }}
+        >
+          <input
+            autoFocus
+            type="text"
+            value={pathInput}
+            onChange={(e) => setPathInput(e.target.value)}
+            placeholder="Paste file path..."
+            className="zen-input"
+            aria-label="File path to add to shelf"
+          />
+          <button type="submit" className="zen-cta solid sm">
+            Add
+          </button>
+        </form>
+      )}
 
-      <div className="scroll-list">
-        {files.length === 0 ? (
-          <p className="panel-hint">
-            Drag files onto the island while organizing folders, or open Send to Phone to receive uploads from mobile.
-          </p>
-        ) : (
-          files.map((f) => (
-            <div key={f.id} className="row-card">
-              <div className="row-main">
-                <span className="row-title">{f.name}</span>
-                <span className="row-meta">{fmtBytes(f.sizeBytes)}</span>
-              </div>
+      {files.length === 0 ? (
+        <div className={`zen-drop ${dragHover ? 'on' : ''}`}>
+          <UploadIcon size={15} />
+          <span>Drop files</span>
+        </div>
+      ) : (
+        <div className="zen-list">
+          {files.map((f) => (
+            <div key={f.id} className="zen-clip-row">
+              <span className="zen-clip-ico file" aria-hidden="true">
+                <FileIcon size={12} />
+              </span>
+              <span className="zen-row-main">
+                <strong>{f.name}</strong>
+                <span className="zen-row-meta">{fmtBytes(f.sizeBytes)}</span>
+              </span>
               <button
                 type="button"
-                className="mini-x"
+                className="zen-hover-x"
                 aria-label={`Remove ${f.name}`}
                 onClick={() => onRemoveFile(f.id)}
               >
-                ×
+                <TrashIcon size={11} />
               </button>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

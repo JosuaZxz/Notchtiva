@@ -1,5 +1,6 @@
 import React from 'react';
 import { AgentStatus, LanShareState } from '../../types';
+import { RefreshIcon, SmartphoneIcon, TerminalIcon } from '../Icons';
 
 interface Props {
   agents: AgentStatus[];
@@ -11,6 +12,8 @@ interface Props {
   onRefreshAgents: () => void;
 }
 
+const MONITORED = 'Claude Code, Codex, OpenCode, Gemini CLI, Aider, Hermes';
+
 export const AgentsDeckPanel: React.FC<Props> = ({
   agents,
   lan,
@@ -21,81 +24,82 @@ export const AgentsDeckPanel: React.FC<Props> = ({
   onRefreshAgents,
 }) => {
   return (
-    <div className="panel-stack">
-      <div className="panel-header-row">
-        <span className="panel-kicker">AI Agents</span>
-        <button type="button" className="link-btn" onClick={onRefreshAgents}>
-          Refresh
+    <div className="zen-panel zen-agents">
+      <div className="zen-agent-head" title={MONITORED}>
+        {agents.length === 0 ? (
+          <div className="zen-agent-stat">
+            <TerminalIcon size={14} />
+            <span>Standby</span>
+          </div>
+        ) : (
+          <div className="zen-agent-items">
+            {agents.slice(0, 2).map((a) => (
+              <div key={a.id} className="zen-agent-stat">
+                <span className={`agent-dot ${a.status}`} />
+                <strong>{a.name}</strong>
+                <span className="zen-sub">{a.status}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          className="zen-icon-ghost sm"
+          aria-label="Refresh agents"
+          title={`Scan ${MONITORED}`}
+          onClick={onRefreshAgents}
+        >
+          <RefreshIcon size={11} />
         </button>
       </div>
 
-      {agents.length === 0 ? (
-        <p className="panel-hint">
-          No local coding agent processes detected (Claude Code, Codex, OpenCode, Gemini CLI, Aider, Hermes).
-        </p>
-      ) : (
-        <div className="agent-list">
-          {agents.slice(0, 4).map((a) => (
-            <div key={a.id} className="row-card">
-              <div className="row-main">
-                <span className="row-title">{a.name}</span>
-                <span className="row-meta">{a.detail}</span>
-              </div>
-              <span className={`agent-badge ${a.status}`}>{a.status}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="zen-hair" />
 
-      <div className="deck-divider" />
-
-      <div className="panel-header-row">
-        <span className="panel-kicker">PC Deck (Phone Remote)</span>
+      <div className="zen-deck">
         {!lan.running ? (
-          <button type="button" className="chip-btn primary" onClick={onStartDeck}>
-            Turn On
-          </button>
+          <>
+            <div className="zen-agent-stat">
+              <SmartphoneIcon size={14} />
+              <span>PC Deck</span>
+            </div>
+            <button type="button" className="zen-cta solid sm" onClick={onStartDeck}>
+              Start
+            </button>
+          </>
         ) : (
-          <button type="button" className="chip-btn" onClick={onStopDeck}>
-            Turn Off
-          </button>
-        )}
-      </div>
-
-      {lan.error && <p className="panel-error">{lan.error}</p>}
-
-      {lan.running && lan.deckQrSvg && (
-        <div className="qr-stage compact">
-          <div className="qr-box small" dangerouslySetInnerHTML={{ __html: lan.deckQrSvg }} />
-          <div className="qr-info">
-            {lan.pendingDevice ? (
-              <>
-                <p className="row-title">Phone waiting: {lan.pendingDevice}</p>
-                <div className="row-actions">
-                  <button type="button" className="chip-btn primary" onClick={onApprovePhone}>
-                    Allow Phone
+          <div className="zen-qr">
+            {lan.deckQrSvg && (
+              <div className="qr-box mini" dangerouslySetInnerHTML={{ __html: lan.deckQrSvg }} />
+            )}
+            <div className="zen-qr-copy">
+              {lan.pendingDevice ? (
+                <div className="zen-mini-acts">
+                  <strong>{lan.pendingDevice}</strong>
+                  <button type="button" className="zen-text-btn bright" onClick={onApprovePhone}>
+                    Allow
                   </button>
-                  <button type="button" className="chip-btn" onClick={onDisconnectPhone}>
+                  <button type="button" className="zen-text-btn" onClick={onDisconnectPhone}>
                     Deny
                   </button>
                 </div>
-              </>
-            ) : lan.pairedDevice ? (
-              <>
-                <p className="row-title">Paired: {lan.pairedDevice}</p>
-                <button type="button" className="chip-btn" onClick={onDisconnectPhone}>
-                  Disconnect
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="row-title">Scan to open Deck in mobile browser</p>
+              ) : lan.pairedDevice ? (
+                <div className="zen-mini-acts">
+                  <span>{lan.pairedDevice}</span>
+                  <button type="button" className="zen-text-btn" onClick={onDisconnectPhone}>
+                    Unpair
+                  </button>
+                </div>
+              ) : (
                 <code className="qr-url">{lan.deckUrl}</code>
-              </>
-            )}
+              )}
+            </div>
+            <button type="button" className="zen-text-btn" onClick={onStopDeck}>
+              Stop
+            </button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
+      {lan.error && <span className="panel-error">{lan.error}</span>}
     </div>
   );
 };

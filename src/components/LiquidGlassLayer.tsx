@@ -85,8 +85,9 @@ float sdBodyAndEar(vec2 p, out float topClip) {
   vec2 dBot = vec2(abs(p.x) - (halfBox.x - r), max(0.0, p.y - (u_size.y - r)));
   float distBottom = length(max(dBot, 0.0)) + min(max(dBot.x, dBot.y), 0.0) - r;
 
-  // Taper ear flare smoothly down to 0 when expanded so glass & mask corners align cleanly.
-  float flare = n > 0.5 ? min(7.0 * (2.0 * n - 1.0), u_size.y * 0.35) * (1.0 - smoothstep(0.05, 0.55, u_openK)) : 0.0;
+  // Keep concave top ear fillets intact when collapsed (6px) and expanded (8px).
+  float flare = n > 0.5 ? mix(6.0, 8.0, clamp(u_openK, 0.0, 1.0)) * (2.0 * n - 1.0) : 0.0;
+  flare = min(flare, u_size.y * 0.45);
   if (flare > 0.4 && p.y <= flare) {
     float ax = abs(p.x);
     vec2 earCenter = vec2(halfBox.x + flare, flare);
@@ -372,14 +373,13 @@ export const LiquidGlassLayer: React.FC<Props> = ({
     luma: number;
     ver: number;
   }>({
-    width: 274,
-    height: 36,
+    width: 160,
+    height: 24,
     stageH: 72,
-    data: new Uint8Array(274 * 36 * 4),
+    data: new Uint8Array(160 * 24 * 4),
     luma: 0.35,
     ver: 0,
   });
-  const burstUntilRef = useRef(0);
 
   const finishId = glassFinish === 'frosted' ? 1 : glassFinish === 'smoked' ? 2 : 0;
   const latestGeom = useRef({
@@ -442,7 +442,7 @@ export const LiquidGlassLayer: React.FC<Props> = ({
 
     const loopPoll = async () => {
       if (stopped) return;
-      if (!inflight) {
+      if (!inflight && !document.hidden) {
         inflight = true;
         try {
           const g = latestGeom.current;
@@ -464,7 +464,6 @@ export const LiquidGlassLayer: React.FC<Props> = ({
                 luma: frame.avgLuma,
                 ver: prevVer + 1,
               };
-              burstUntilRef.current = Math.max(burstUntilRef.current, performance.now() + 420);
               onAvgLuma?.(frame.avgLuma);
               requestDrawRef.current?.();
             }
@@ -477,24 +476,22 @@ export const LiquidGlassLayer: React.FC<Props> = ({
       }
       if (!stopped) {
         const g = latestGeom.current;
-        const bursting = performance.now() < burstUntilRef.current;
-        const nextMs = reducedMotion
-          ? (g.expanded ? 240 : 600)
-          : bursting
-            ? 50
+        const nextMs = document.hidden
+          ? 1000
+          : reducedMotion
+            ? (g.expanded ? 320 : 900)
             : g.expanded || g.animating
-              ? 120
-              : 340;
+              ? 280
+              : 450;
         scheduleNext(nextMs);
       }
     };
 
-    // Foreground window changes / minimizes immediately wake high-FPS backdrop sampling.
+    // Debounce window changes so Windows 11 minimize/maximize animations finish without DWM capture stalls.
     bridge
       .listen('notchtiva://backdrop-dirty', () => {
-        if (stopped) return;
-        burstUntilRef.current = performance.now() + 700;
-        scheduleNext(0);
+        if (stopped || document.hidden) return;
+        scheduleNext(260);
       })
       .then((fn) => {
         unlistenDirty = fn;

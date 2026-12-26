@@ -451,10 +451,17 @@ export const bridge = {
     await invoke('launch_target', { target });
   },
 
-  async setHitbox(left: number, top: number, width: number, height: number, expanded: boolean): Promise<void> {
+  async setHitbox(
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    expanded: boolean,
+    gazeEnabled = false,
+  ): Promise<void> {
     if (!isTauriRuntime()) return;
     await invoke('set_island_hitbox', {
-      hitbox: { left, top, width, height, expanded },
+      hitbox: { left, top, width, height, expanded, gazeEnabled },
     }).catch(() => {});
   },
 

@@ -165,6 +165,8 @@ pub struct IslandHitbox {
     pub width: f64,
     pub height: f64,
     pub expanded: bool,
+    #[serde(default)]
+    pub gaze_enabled: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

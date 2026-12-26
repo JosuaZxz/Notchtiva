@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ReminderItem } from '../../types';
+import { BellIcon, CheckIcon } from '../Icons';
 
 interface Props {
   reminders: ReminderItem[];
@@ -9,6 +10,12 @@ interface Props {
   onDoneReminder: (id: string) => void;
   onClearNotifications: () => void;
 }
+
+const PRESETS = [
+  { label: 'Stretch', mins: 15 },
+  { label: 'Eyes', mins: 20 },
+  { label: 'Water', mins: 30 },
+];
 
 export const NotificationsPanel: React.FC<Props> = ({
   reminders,
@@ -32,29 +39,20 @@ export const NotificationsPanel: React.FC<Props> = ({
   const activeReminders = reminders.filter((r) => !r.done);
 
   return (
-    <div className="panel-stack">
-      <div className="panel-header-row">
-        <span className="panel-kicker">Reminders & Alerts</span>
-        {notifications.length > 0 && (
-          <button type="button" className="link-btn" onClick={onClearNotifications}>
-            Clear alerts
-          </button>
-        )}
-      </div>
-
-      <form className="inline-form" onSubmit={submit}>
+    <div className="zen-panel">
+      <form className="zen-field" onSubmit={submit}>
+        <BellIcon size={12} />
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Remind me to..."
-          className="compact-input"
+          placeholder="Remind me..."
           aria-label="Reminder text"
         />
         <select
           value={mins}
           onChange={(e) => setMins(Number(e.target.value))}
-          className="compact-select"
+          className="zen-select bare"
           aria-label="Minutes until reminder"
         >
           <option value={5}>5m</option>
@@ -62,27 +60,32 @@ export const NotificationsPanel: React.FC<Props> = ({
           <option value={30}>30m</option>
           <option value={60}>1h</option>
         </select>
-        <button type="submit" className="chip-btn primary">
+        <button type="submit" className="zen-cta solid sm">
           Set
         </button>
       </form>
 
-      <div className="scroll-list">
+      <div className="zen-list">
         {activeReminders.map((r) => {
           const leftMin = Math.ceil((r.dueAtMs - now) / 60000);
           const due = leftMin <= 0;
           return (
-            <div key={r.id} className={`row-card ${due ? 'highlight' : ''}`}>
-              <div className="row-main">
-                <span className="row-title">{r.title}</span>
-                <span className="row-meta">{due ? 'Due now' : `in ${leftMin}m`}</span>
-              </div>
-              <div className="row-actions">
-                <button type="button" className="chip-btn" onClick={() => onSnoozeReminder(r.id)}>
+            <div key={r.id} className={`zen-row ${due ? 'due' : ''}`}>
+              <span className="zen-row-main">
+                <strong>{r.title}</strong>
+                <span className="zen-row-meta">{due ? 'now' : `${leftMin}m`}</span>
+              </span>
+              <div className="zen-mini-acts">
+                <button type="button" className="zen-text-btn" onClick={() => onSnoozeReminder(r.id)}>
                   +10m
                 </button>
-                <button type="button" className="chip-btn primary" onClick={() => onDoneReminder(r.id)}>
-                  Done
+                <button
+                  type="button"
+                  className="zen-icon-ghost sm lit-emerald"
+                  aria-label={`Mark ${r.title} done`}
+                  onClick={() => onDoneReminder(r.id)}
+                >
+                  <CheckIcon size={11} />
                 </button>
               </div>
             </div>
@@ -90,17 +93,33 @@ export const NotificationsPanel: React.FC<Props> = ({
         })}
 
         {notifications.map((n) => (
-          <div key={n.id} className="row-card">
-            <div className="row-main">
-              <span className="row-title">{n.title}</span>
-              <span className="row-meta">{n.body}</span>
-            </div>
-            <span className="mono-time">{n.timeLabel}</span>
+          <div key={n.id} className="zen-row muted">
+            <span className="zen-row-main">
+              <strong>{n.title}</strong>
+              <span className="zen-row-meta">{n.timeLabel}</span>
+            </span>
           </div>
         ))}
 
-        {activeReminders.length === 0 && notifications.length === 0 && (
-          <p className="panel-hint">No active reminders or alerts. Set a quick timer above.</p>
+        {activeReminders.length === 0 && notifications.length === 0 ? (
+          <div className="zen-empty-chips">
+            {PRESETS.map((q) => (
+              <button
+                key={q.label}
+                type="button"
+                className="zen-ghost-chip"
+                onClick={() => onAddReminder(q.label, q.mins)}
+              >
+                {q.label} {q.mins}m
+              </button>
+            ))}
+          </div>
+        ) : (
+          notifications.length > 0 && (
+            <button type="button" className="zen-text-btn end" onClick={onClearNotifications}>
+              Clear
+            </button>
+          )
         )}
       </div>
     </div>

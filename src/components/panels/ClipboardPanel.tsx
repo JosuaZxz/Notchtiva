@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ClipboardEntry } from '../../types';
 import { isTauriRuntime } from '../../lib/bridge';
+import { CopyIcon, FileIcon, ImageIcon, LinkIcon, PinIcon, SearchIcon, TrashIcon } from '../Icons';
 
 interface Props {
   entries: ClipboardEntry[];
@@ -18,6 +19,13 @@ const FILTERS = [
   { id: 'image', label: 'Images' },
   { id: 'file', label: 'Files' },
 ];
+
+function KindIcon({ kind }: { kind: string }) {
+  if (kind === 'link') return <LinkIcon size={12} />;
+  if (kind === 'image') return <ImageIcon size={12} />;
+  if (kind === 'file') return <FileIcon size={12} />;
+  return <CopyIcon size={12} />;
+}
 
 export const ClipboardPanel: React.FC<Props> = ({
   entries,
@@ -42,16 +50,16 @@ export const ClipboardPanel: React.FC<Props> = ({
   }, [entries, filter, query]);
 
   return (
-    <div className="panel-stack">
-      <div className="panel-header-row">
-        <div className="chip-tabs" role="tablist" aria-label="Clipboard type filter">
+    <div className="zen-panel">
+      <div className="zen-top-row">
+        <div className="zen-tabs" role="tablist" aria-label="Clipboard filter">
           {FILTERS.map((f) => (
             <button
               key={f.id}
               type="button"
               role="tab"
               aria-selected={filter === f.id}
-              className={`filter-chip ${filter === f.id ? 'active' : ''}`}
+              className={`zen-tab ${filter === f.id ? 'on' : ''}`}
               onClick={() => setFilter(f.id)}
             >
               {f.label}
@@ -59,34 +67,36 @@ export const ClipboardPanel: React.FC<Props> = ({
           ))}
         </div>
         {entries.some((e) => !e.pinned) && (
-          <button type="button" className="link-btn" onClick={onClearUnpinned}>
+          <button type="button" className="zen-text-btn" onClick={onClearUnpinned}>
             Clear
           </button>
         )}
       </div>
 
-      <div className="inline-form">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search clipboard..."
-          className="compact-input"
-          aria-label="Search clipboard history"
-        />
+      <div className="zen-search-bar">
+        <div className="zen-field flex-1">
+          <SearchIcon size={12} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search..."
+            aria-label="Search clipboard history"
+          />
+        </div>
         {!isTauriRuntime() && onAddPreviewItem && (
           <>
             <input
               type="text"
               value={previewInput}
               onChange={(e) => setPreviewInput(e.target.value)}
-              placeholder="Sample copy..."
-              className="compact-input short"
+              placeholder="Sample..."
+              className="zen-input sm"
               aria-label="Add sample clipboard item"
             />
             <button
               type="button"
-              className="chip-btn"
+              className="zen-text-btn bright"
               onClick={() => {
                 if (!previewInput.trim()) return;
                 onAddPreviewItem(previewInput.trim());
@@ -99,53 +109,50 @@ export const ClipboardPanel: React.FC<Props> = ({
         )}
       </div>
 
-      <div className="scroll-list">
+      <div className="zen-list">
         {visible.length === 0 ? (
-          <p className="panel-hint">
-            {entries.length === 0
-              ? 'Clipboard history is empty. Copy text, links, files, or screenshots to collect them here.'
-              : 'No clipboard items match your filter.'}
-          </p>
+          <span className="zen-sub centered">
+            {entries.length === 0 ? 'Nothing copied yet' : 'No match'}
+          </span>
         ) : (
           visible.map((item) => (
-            <div key={item.id} className="row-card">
+            <div key={item.id} className={`zen-clip-row ${item.pinned ? 'pinned' : ''}`}>
               <button
                 type="button"
-                className="clip-copy-area"
+                className="zen-clip-btn"
                 onClick={() => {
                   onCopy(item.id, item.content);
                   setCopiedId(item.id);
-                  setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 1200);
+                  setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 1100);
                 }}
               >
-                {item.imageDataUrl && (
-                  <img src={item.imageDataUrl} alt="Copied preview" className="clip-thumb" />
-                )}
-                <div className="row-main">
-                  <span className="row-title">
-                    {copiedId === item.id ? 'Copied to clipboard' : item.preview}
+                {item.imageDataUrl ? (
+                  <img src={item.imageDataUrl} alt="Copied preview" className="zen-clip-thumb" />
+                ) : (
+                  <span className={`zen-clip-ico ${item.kind}`} aria-hidden="true">
+                    <KindIcon kind={item.kind} />
                   </span>
-                  <span className="row-meta">{item.kind}</span>
-                </div>
+                )}
+                <span className="zen-clip-txt">
+                  {copiedId === item.id ? 'Copied' : item.preview}
+                </span>
               </button>
-              <div className="row-actions">
-                <button
-                  type="button"
-                  className={`chip-btn ${item.pinned ? 'primary' : ''}`}
-                  aria-label={item.pinned ? 'Unpin item' : 'Pin item'}
-                  onClick={() => onTogglePin(item.id)}
-                >
-                  {item.pinned ? 'Pinned' : 'Pin'}
-                </button>
-                <button
-                  type="button"
-                  className="mini-x"
-                  aria-label="Delete clipboard entry"
-                  onClick={() => onRemove(item.id)}
-                >
-                  ×
-                </button>
-              </div>
+              <button
+                type="button"
+                className={`zen-hover-x pin ${item.pinned ? 'always lit-amber' : ''}`}
+                aria-label={item.pinned ? 'Unpin item' : 'Pin item'}
+                onClick={() => onTogglePin(item.id)}
+              >
+                <PinIcon size={11} filled={item.pinned} />
+              </button>
+              <button
+                type="button"
+                className="zen-hover-x"
+                aria-label="Delete clipboard entry"
+                onClick={() => onRemove(item.id)}
+              >
+                <TrashIcon size={11} />
+              </button>
             </div>
           ))
         )}

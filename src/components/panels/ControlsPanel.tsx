@@ -1,5 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ControlsState, SystemStats } from '../../types';
+import {
+  AwakeIcon,
+  BluetoothIcon,
+  GamepadIcon,
+  MoonIcon,
+  SunIcon,
+  VolumeIcon,
+  WifiIcon,
+} from '../Icons';
 
 interface Props {
   controls: ControlsState;
@@ -15,7 +24,6 @@ interface Props {
 
 export const ControlsPanel: React.FC<Props> = ({
   controls,
-  stats,
   gameStrip,
   onVolume,
   onToggleMute,
@@ -24,114 +32,136 @@ export const ControlsPanel: React.FC<Props> = ({
   onToggleKeepAwake,
   onToggleGameStrip,
 }) => {
-  const [notice, setNotice] = useState<string | null>(null);
+  const volPct = Math.round((controls.muted ? 0 : controls.volume) * 100);
+  const brightPct = controls.brightness ?? 75;
 
   return (
-    <div className="panel-stack">
-      <div className="panel-header-row">
-        <span className="panel-kicker">Quick Controls</span>
-        <span className="panel-sub">{stats.displayServer}</span>
-      </div>
-
-      <div className="controls-sliders">
-        <label className="control-slider-row">
-          <span className="ctrl-label">Volume</span>
+    <div className="zen-panel zen-controls">
+      <div className="zen-sliders">
+        <div className="zen-capsule">
+          <div className="zen-cap-fill" style={{ width: `${Math.max(volPct, controls.muted ? 0 : 8)}%` }} />
+          <span className={`zen-cap-icon ${volPct > 18 ? 'dark' : ''}`} aria-hidden="true">
+            <VolumeIcon size={13} muted={controls.muted} />
+          </span>
           <input
             type="range"
             min={0}
             max={100}
-            value={Math.round((controls.muted ? 0 : controls.volume) * 100)}
+            value={volPct}
+            aria-label="Master volume"
+            className="zen-cap-input"
             onChange={(e) => onVolume(Number(e.target.value) / 100)}
           />
-          <span className="mono-time">{controls.muted ? 'Mute' : `${Math.round(controls.volume * 100)}%`}</span>
-        </label>
+          <span className={`zen-cap-val ${volPct > 86 ? 'dark' : ''}`}>
+            {controls.muted ? '0%' : `${volPct}%`}
+          </span>
+        </div>
 
-        <label className="control-slider-row">
-          <span className="ctrl-label">Bright</span>
+        <div className={`zen-capsule ${!controls.capabilities.brightness ? 'dim' : ''}`}>
+          <div
+            className="zen-cap-fill"
+            style={{ width: `${controls.capabilities.brightness ? Math.max(brightPct, 8) : 0}%` }}
+          />
+          <span
+            className={`zen-cap-icon ${controls.capabilities.brightness && brightPct > 18 ? 'dark' : ''}`}
+            aria-hidden="true"
+          >
+            <SunIcon size={13} />
+          </span>
           <input
             type="range"
             min={0}
             max={100}
             disabled={!controls.capabilities.brightness}
-            value={controls.brightness ?? 75}
+            value={brightPct}
+            aria-label="Display brightness"
+            className="zen-cap-input"
             onChange={(e) => onBrightness(Number(e.target.value))}
           />
-          <span className="mono-time">
+          <span
+            className={`zen-cap-val ${controls.capabilities.brightness && brightPct > 86 ? 'dark' : ''}`}
+          >
             {controls.brightness != null ? `${controls.brightness}%` : 'N/A'}
           </span>
-        </label>
+        </div>
       </div>
 
-      <div className="controls-grid controls-grid-v2">
+      <div className="zen-cc-grid">
         <button
           type="button"
-          className={`ctrl-tile ${controls.keepAwake ? 'active awake' : ''}`}
+          className={`zen-cc-btn ${controls.keepAwake ? 'on amber' : ''}`}
           aria-pressed={controls.keepAwake}
-          onClick={() => {
-            onToggleKeepAwake();
-            setNotice(
-              controls.keepAwake
-                ? 'Screen sleep policy restored to system timer.'
-                : 'Keep Awake locked: display and PC will stay awake.',
-            );
-          }}
+          title={controls.keepAwake ? 'Keep Awake is on' : 'Keep Awake'}
+          onClick={onToggleKeepAwake}
         >
-          {controls.keepAwake ? 'Keep Awake: On' : 'Keep Awake'}
+          <span className="zen-cc-ico">
+            <AwakeIcon size={13} />
+          </span>
+          <span>Awake</span>
         </button>
+
         <button
           type="button"
-          className={`ctrl-tile ${controls.muted ? 'active' : ''}`}
+          className={`zen-cc-btn ${controls.muted ? 'on coral' : ''}`}
           aria-pressed={controls.muted}
+          title={controls.muted ? 'Unmute audio' : 'Mute audio'}
           onClick={onToggleMute}
         >
-          {controls.muted ? 'Unmute Audio' : 'Mute Audio'}
+          <span className="zen-cc-ico">
+            <VolumeIcon size={13} muted={controls.muted} />
+          </span>
+          <span>Audio</span>
         </button>
+
         <button
           type="button"
-          className={`ctrl-tile ${controls.wifiEnabled ? 'active' : ''}`}
-          onClick={() => {
-            onToggleRadio('wifi');
-            if (!controls.capabilities.wifi) setNotice('Opened Windows Wi-Fi settings.');
-          }}
+          className={`zen-cc-btn ${controls.wifiEnabled ? 'on sky' : ''}`}
+          title="Wi-Fi"
+          onClick={() => onToggleRadio('wifi')}
         >
-          {controls.capabilities.wifi ? 'Wi-Fi' : 'Wi-Fi ↗'}
+          <span className="zen-cc-ico">
+            <WifiIcon size={13} />
+          </span>
+          <span>Wi-Fi</span>
         </button>
+
         <button
           type="button"
-          className={`ctrl-tile ${controls.bluetoothEnabled ? 'active' : ''}`}
-          onClick={() => {
-            onToggleRadio('bluetooth');
-            if (!controls.capabilities.bluetooth) setNotice('Opened Windows Bluetooth settings.');
-          }}
+          className={`zen-cc-btn ${controls.bluetoothEnabled ? 'on sky' : ''}`}
+          title="Bluetooth"
+          onClick={() => onToggleRadio('bluetooth')}
         >
-          {controls.capabilities.bluetooth ? 'Bluetooth' : 'Bluetooth ↗'}
+          <span className="zen-cc-ico">
+            <BluetoothIcon size={13} />
+          </span>
+          <span>BT</span>
         </button>
+
         <button
           type="button"
-          className="ctrl-tile"
-          onClick={() => {
-            onToggleRadio('night_light');
-            setNotice('Opened display Night Light settings.');
-          }}
+          className="zen-cc-btn"
+          title="Night Light settings"
+          onClick={() => onToggleRadio('night_light')}
         >
-          Night Light ↗
+          <span className="zen-cc-ico">
+            <MoonIcon size={13} />
+          </span>
+          <span>Night</span>
         </button>
+
         <button
           type="button"
-          className={`ctrl-tile ${gameStrip ? 'active' : ''}`}
+          className={`zen-cc-btn ${gameStrip ? 'on emerald' : ''}`}
           aria-pressed={gameStrip}
+          title={gameStrip ? 'Game HUD on' : 'Game HUD off'}
           onClick={onToggleGameStrip}
         >
-          Game Strip {gameStrip ? 'On' : 'Off'}
+          <span className="zen-cc-ico">
+            <GamepadIcon size={13} />
+          </span>
+          <span>HUD</span>
         </button>
       </div>
-
-      {!controls.capabilities.brightness && (
-        <p className="panel-hint">
-          Direct brightness requires a laptop panel or DDC/CI external monitor.
-        </p>
-      )}
-      {notice && <p className="panel-hint">{notice}</p>}
     </div>
   );
 };

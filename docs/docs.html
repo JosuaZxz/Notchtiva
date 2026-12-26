@@ -791,7 +791,7 @@
           <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
         </div>
-        <a class="btn-chrome nav-cta-desktop" href="./download.html" data-i18n="nav_dl">Download v0.5.2</a>
+        <a class="btn-chrome nav-cta-desktop" href="./download.html" data-i18n="nav_dl">Download v0.5.3</a>
         <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16" />
@@ -805,7 +805,7 @@
     <a href="./index.html" data-i18n="nav_home">Showcase</a>
     <a href="./docs.html" data-i18n="nav_docs">Docs</a>
     <a href="./whats-new.html" data-i18n="nav_changelog">Whats New</a>
-    <a href="./download.html" data-i18n="nav_dl">Download v0.5.2</a>
+    <a href="./download.html" data-i18n="nav_dl">Download v0.5.3</a>
   </nav>
 
   <div class="docs-shell">
@@ -857,7 +857,7 @@
         <h1 class="docs-title" data-i18n="hero_title">Notchtiva Reference Manual</h1>
         <p class="docs-lead" data-i18n="hero_lead">Everything inside Notchtiva: architecture, keyboard shortcuts, optical glass rendering, math/FX syntax, prayer calculation, AI agent hooks, privacy guarantees, and clean installation.</p>
         <div class="docs-meta-pills">
-          <span class="meta-pill"><strong data-i18n="pill_ver">Version</strong> 0.5.2</span>
+          <span class="meta-pill"><strong data-i18n="pill_ver">Version</strong> 0.5.3</span>
           <span class="meta-pill"><strong>Stack</strong> Rust + Tauri v2 + React 19 + WebGL2</span>
           <span class="meta-pill"><strong>OS</strong> Windows 10/11 &amp; Linux (X11/Wayland)</span>
         </div>
@@ -870,7 +870,7 @@
         <ul class="doc-list">
           <li data-i18n="l_01_1"><strong>Non-intrusive window layer:</strong> On Windows, Notchtiva uses WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE with zero titlebar outline and zero explorer.exe DLL injection, keeping games and fullscreen editors uninterrupted.</li>
           <li data-i18n="l_01_2"><strong>Dual geometry:</strong> Switch between a floating Capsule pill (18px to 34px spring morph) or a flush top-bezel Notch (10px flares) with horizontal alignment and vertical pixel offset.</li>
-          <li data-i18n="l_01_3"><strong>Lightweight runtime (v0.5.2):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 2.02 MiB UAC-free Windows setup.</li>
+          <li data-i18n="l_01_3"><strong>Lightweight runtime (v0.5.3):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 2.02 MiB UAC-free Windows setup.</li>
         </ul>
       </article>
 
@@ -911,7 +911,7 @@
             <tbody>
               <tr><td data-i18n="opt_idle">Idle Presets</td><td><code>clock</code> · <code>sensor</code> · <code>mascot</code> (cursor eyes) · <code>minimal</code></td></tr>
               <tr><td data-i18n="opt_finish">Glass Finishes</td><td><code>crystal</code> · <code>frosted</code> · <code>smoked</code></td></tr>
-              <tr><td data-i18n="opt_theme">Surface Themes</td><td><code>obsidian</code> · <code>graphite</code> · <code>liquid-glass</code> · <code>rose</code> · <code>lavender</code> · <code>peach</code> · <code>sakura</code></td></tr>
+              <tr><td data-i18n="opt_theme">Surface Themes</td><td><code>Bezel Notch</code> (pure black flush) · <code>Normal Notch</code> · <code>Capsule</code> · <code>Liquid Glass</code></td></tr>
               <tr><td data-i18n="opt_motion">Spring Motion</td><td><code>fluid</code> · <code>balanced</code> · <code>battery</code></td></tr>
             </tbody>
           </table>
@@ -921,9 +921,9 @@
       <article class="doc-section" id="media" data-keywords="music spotify youtube lyrics lrclib smtc mpris progress waveform visualizer">
         <div class="doc-kicker" data-i18n="k_04">04 · Audio &amp; Lyrics</div>
         <h2 class="doc-h2" data-i18n="h_04">SMTC / MPRIS Playback &amp; Synced LRCLIB Lyrics</h2>
-        <p class="doc-p" data-i18n="p_04_a">Notchtiva mirrors active desktop playback (Spotify, Apple Music, YouTube Music, browsers, VLC) via native Windows SMTC event listeners and Linux MPRIS2 D-Bus signals. In v0.5.2, album cover keys deduplicate transfers and keep background sessions free of timer accumulation.</p>
+        <p class="doc-p" data-i18n="p_04_a">Notchtiva mirrors active desktop playback (Spotify, Apple Music, YouTube Music, browsers, VLC) via native Windows SMTC event listeners and Linux MPRIS2 D-Bus signals. In v0.5.3, album cover keys deduplicate transfers and keep background sessions free of timer accumulation.</p>
         <ul class="doc-list">
-          <li data-i18n="l_04_1"><strong>6 progress bar styles:</strong> Switch between <code>wave</code>, <code>pixels</code>, <code>comet</code>, <code>shape</code>, <code>simple</code>, and <code>hearts</code> plus live 6-bar waveform visualizers.</li>
+          <li data-i18n="l_04_1"><strong>14 progress bar styles:</strong> Includes <code>wave</code>, <code>pixels</code>, <code>comet</code>, <code>ribbon</code>, <code>aurora</code>, <code>eq</code>, <code>beads</code>, <code>vinyl</code>, <code>laser</code>, <code>stairs</code>, <code>orbit</code>, and more, plus live waveform visualizers and configurable lyric sync offset (+1.50s default in Settings &gt; Music &amp; Lyrics).</li>
           <li data-i18n="l_04_2"><strong>LRCLIB Split Lyrics (524px):</strong> Expands a scrollable line-by-line lyrics drawer synced to playback position where clicking any lyric line seeks the active track.</li>
         </ul>
       </article>
@@ -998,7 +998,7 @@
 
         <h3 class="doc-h3" data-i18n="h_09_win">Windows (Direct UAC-Free .exe or Scoop)</h3>
         <div class="code-snippet">
-          <pre id="winCmd">Get-FileHash .\Notchtiva_0.5.2_x64-setup.exe -Algorithm SHA256
+          <pre id="winCmd">Get-FileHash .\Notchtiva_0.5.3_x64-setup.exe -Algorithm SHA256
 # Expected: 5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd
 
 scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva
@@ -1011,9 +1011,9 @@ scoop install notchtiva</pre>
 
         <h3 class="doc-h3" data-i18n="h_09_lin">Linux (Debian/Ubuntu .deb &amp; Portable AppImage)</h3>
         <div class="code-snippet">
-          <pre id="linCmd">sudo apt install ./Notchtiva_0.5.2_amd64.deb
+          <pre id="linCmd">sudo apt install ./Notchtiva_0.5.3_amd64.deb
 # Or run portable AppImage:
-chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppImage</pre>
+chmod +x Notchtiva_0.5.3_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.3_amd64.AppImage</pre>
           <div class="code-bar">
             <button type="button" class="copy-mini" data-copy-target="linCmd" data-i18n="btn_copy_cmd">Copy Commands</button>
             <span class="copy-msg" aria-live="polite"></span>
@@ -1177,7 +1177,7 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
       let lang = 'en';
       const I18N = {
         en: {
-          nav_home: 'Showcase', nav_dl_nav: 'Download', nav_views: 'Views', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_dl: 'Download v0.5.2',
+          nav_home: 'Showcase', nav_dl_nav: 'Download', nav_views: 'Views', nav_docs: 'Docs', nav_changelog: 'Whats New', nav_dl: 'Download v0.5.3',
           search_ph: 'Filter topics...', search_empty: 'No matching documentation topics found.',
           grp_core: 'Foundations', grp_modules: 'Modules', grp_system: 'Setup & Reference',
           toc_overview: 'Overview & Architecture', toc_ergonomics: 'Ergonomics & Shortcuts', toc_glass: 'Optical Glass & Themes',
@@ -1190,7 +1190,7 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
           p_01_a: 'Notchtiva is an independent top-edge desktop overlay built with Rust, Tauri v2, React, and WebGL2 for Windows 10/11 and Linux. It sits cleanly at the top center, left, or right of your display without appearing in Alt+Tab or crowding your taskbar.',
           l_01_1: '<strong>Non-intrusive window layer:</strong> On Windows, Notchtiva uses WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE with zero titlebar outline and zero explorer.exe DLL injection, keeping games and fullscreen editors uninterrupted.',
           l_01_2: '<strong>Dual geometry:</strong> Switch between a floating Capsule pill (18px to 34px spring morph) or a flush top-bezel Notch (10px flares) with horizontal alignment and vertical pixel offset.',
-          l_01_3: '<strong>Lightweight runtime (v0.5.2):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 2.02 MiB UAC-free Windows setup.',
+          l_01_3: '<strong>Lightweight runtime (v0.5.3):</strong> Core process memory stays around ~15.8 MB idle with a 22.5 us passive loop tick and ships as a 2.02 MiB UAC-free Windows setup.',
           k_02: '02 · Interaction & Controls', h_02: 'Hover, Click-to-Lock, and Global Hotkeys',
           p_02_a: 'Notchtiva only intercepts cursor hits inside the rendered pill/card region; everywhere else passes clicks straight through to desktop apps underneath.',
           l_02_1: '<strong>Hover expand:</strong> Move your cursor over the collapsed pill to expand; leaving the card auto-folds smoothly after 380ms.',
@@ -1204,8 +1204,8 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
           th_opt: 'Option', th_vals: 'Available Values',
           opt_idle: 'Idle Presets', opt_finish: 'Glass Finishes', opt_theme: 'Surface Themes', opt_motion: 'Spring Motion',
           k_04: '04 · Audio & Lyrics', h_04: 'SMTC / MPRIS Playback & Synced LRCLIB Lyrics',
-          p_04_a: 'Notchtiva mirrors active desktop playback (Spotify, Apple Music, YouTube Music, browsers, VLC) via native Windows SMTC event listeners and Linux MPRIS2 D-Bus signals. In v0.5.2, album cover keys deduplicate transfers and keep background sessions free of timer accumulation.',
-          l_04_1: '<strong>6 progress bar styles:</strong> Switch between <code>wave</code>, <code>pixels</code>, <code>comet</code>, <code>shape</code>, <code>simple</code>, and <code>hearts</code> plus live 6-bar waveform visualizers.',
+          p_04_a: 'Notchtiva mirrors active desktop playback (Spotify, Apple Music, YouTube Music, browsers, VLC) via native Windows SMTC event listeners and Linux MPRIS2 D-Bus signals. In v0.5.3, album cover keys deduplicate transfers and keep background sessions free of timer accumulation.',
+          l_04_1: '<strong>14 progress bar styles:</strong> Includes <code>wave</code>, <code>pixels</code>, <code>comet</code>, <code>ribbon</code>, <code>aurora</code>, <code>eq</code>, <code>beads</code>, <code>vinyl</code>, <code>laser</code>, <code>stairs</code>, <code>orbit</code>, and more, plus live waveform visualizers and configurable lyric sync offset (+1.50s default in Settings &gt; Music &amp; Lyrics).',
           l_04_2: '<strong>LRCLIB Split Lyrics (524px):</strong> Expands a scrollable line-by-line lyrics drawer synced to playback position where clicking any lyric line seeks the active track.',
           k_05: '05 · Productivity Toolbox', h_05: 'Calc & Live FX, Quick Note, and Web Popups',
           p_05_a: 'Replaced static tools with a fast single-bar evaluator, persistent scratchpad (localStorage), and native child popup browser windows (not broken by X-Frame-Options headers).',
@@ -1235,7 +1235,7 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
           p_10_b: '<strong>Source-Available License:</strong> Copyright &copy; 2026 JosuaZxz. Publicly inspectable for personal, non-commercial use on devices you own or control; copying, extracting, or redistributing source files, shaders, or binaries requires written permission. Read the full <a href="https://github.com/JosuaZxz/Notchtiva/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">LICENSE</a> on GitHub.'
         },
         id: {
-          nav_home: 'Beranda', nav_dl_nav: 'Unduh', nav_views: 'Galeri', nav_docs: 'Dokumen', nav_changelog: 'Rilis Baru', nav_dl: 'Unduh v0.5.2',
+          nav_home: 'Beranda', nav_dl_nav: 'Unduh', nav_views: 'Galeri', nav_docs: 'Dokumen', nav_changelog: 'Rilis Baru', nav_dl: 'Unduh v0.5.3',
           search_ph: 'Cari topik...', search_empty: 'Tidak ada topik dokumentasi yang cocok.',
           grp_core: 'Dasar Sistem', grp_modules: 'Modul', grp_system: 'Pasang & Referensi',
           toc_overview: 'Ringkasan & Arsitektur', toc_ergonomics: 'Interaksi & Pintasan', toc_glass: 'Kaca Optik & Tema',
@@ -1248,7 +1248,7 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
           p_01_a: 'Notchtiva adalah overlay desktop independen berbasis Rust, Tauri v2, React, dan WebGL2 untuk Windows 10/11 serta Linux. Ia menempel rapi di tepi atas layar tanpa muncul di Alt+Tab ataupun memenuhi taskbar.',
           l_01_1: '<strong>Lapisan jendela non-intrusif:</strong> Di Windows, Notchtiva memakai WS_EX_TOOLWINDOW dan WS_EX_NOACTIVATE tanpa bingkai judul dan tanpa suntikan DLL explorer.exe sehingga gim dan editor layar penuh tetap mulus.',
           l_01_2: '<strong>Geometri ganda:</strong> Pilih antara kapsul melayang (transisi pegas 18px ke 34px) atau gaya Notch menempel bezel atas dengan perataan kiri, tengah, atau kanan.',
-          l_01_3: '<strong>Ringan di v0.5.2:</strong> Penggunaan memori inti saat diam bertahan di ~15.8 MB dengan tick pemantauan pasif 22.5 us dan installer Windows bebas UAC berukuran 2.02 MiB.',
+          l_01_3: '<strong>Ringan di v0.5.3:</strong> Penggunaan memori inti saat diam bertahan di ~15.8 MB dengan tick pemantauan pasif 22.5 us dan installer Windows bebas UAC berukuran 2.02 MiB.',
           k_02: '02 · Interaksi & Pintasan', h_02: 'Hover, Click-to-Lock, dan Pintasan Global',
           p_02_a: 'Notchtiva hanya menangkap klik di area kapsul atau kartu yang aktif; seluruh area layar lainnya langsung tembus ke aplikasi kerja atau gim di bawahnya.',
           l_02_1: '<strong>Hover untuk membuka:</strong> Arahkan kursor ke kapsul untuk memperluas panel; menjauhkan kursor akan melipat panel kembali setelah 380ms.',
@@ -1262,7 +1262,7 @@ chmod +x Notchtiva_0.5.2_amd64.AppImage &amp;&amp; ./Notchtiva_0.5.2_amd64.AppIm
           th_opt: 'Pengaturan', th_vals: 'Pilihan Tersedia',
           opt_idle: 'Gaya Diam', opt_finish: 'Finishing Kaca', opt_theme: 'Tema Permukaan', opt_motion: 'Gerak Pegas',
           k_04: '04 · Audio & Lirik', h_04: 'Pemutar SMTC / MPRIS & Lirik Sinkron LRCLIB',
-          p_04_a: 'Notchtiva membaca lagu aktif dari pemutar musik dan browser lewat Windows SMTC atau Linux MPRIS2. Di v0.5.2, cache sampul album dideduplikasi agar sesi putar berjam-jam tetap ringan di ~15.8 MB RAM.',
+          p_04_a: 'Notchtiva membaca lagu aktif dari pemutar musik dan browser lewat Windows SMTC atau Linux MPRIS2. Di v0.5.3, cache sampul album dideduplikasi agar sesi putar berjam-jam tetap ringan di ~15.8 MB RAM.',
           l_04_1: '<strong>6 gaya bar lagu:</strong> Pilih di antara <code>wave</code>, <code>pixels</code>, <code>comet</code>, <code>shape</code>, <code>simple</code>, dan <code>hearts</code> lengkap dengan visualizer 6 bar.',
           l_04_2: '<strong>Lirik Terbelah LRCLIB (524px):</strong> Buka laci lirik sinkron baris demi baris dan klik baris mana pun untuk melompat ke detik lagu tersebut.',
           k_05: '05 · Perkakas Kerja', h_05: 'Calc & Kurs FX, Catatan Cepat, dan Web Popups',

@@ -120,36 +120,36 @@ interface Props {
   onRemoveShortcut: (id: string) => void;
 }
 
-export const ALL_TABS: Array<{ id: PanelId; label: string; Icon: React.FC<{ size?: number }> }> = [
-  { id: 'music', label: 'Music', Icon: MusicIcon },
-  { id: 'web', label: 'Calc, Notes & Web', Icon: GlobeIcon },
-  { id: 'notifications', label: 'Reminders & Alerts', Icon: BellIcon },
-  { id: 'widgets', label: 'Widgets, Prayer & Water', Icon: WidgetsIcon },
-  { id: 'shelf', label: 'File Shelf', Icon: FolderIcon },
-  { id: 'clipboard', label: 'Clipboard', Icon: ClipboardIcon },
-  { id: 'controls', label: 'Quick Controls', Icon: SlidersIcon },
-  { id: 'launcher', label: 'Snip, Color & Apps', Icon: LauncherIcon },
-  { id: 'calls', label: 'Calls & Mic Mute', Icon: MicIcon },
-  { id: 'agents', label: 'AI Agents & Remote', Icon: TerminalIcon },
+export const ALL_TABS: Array<{ id: PanelId; label: string; shortLabel: string; Icon: React.FC<{ size?: number }> }> = [
+  { id: 'music', label: 'Music', shortLabel: 'Music', Icon: MusicIcon },
+  { id: 'web', label: 'Calc, Notes & Web', shortLabel: 'Tools', Icon: GlobeIcon },
+  { id: 'notifications', label: 'Reminders & Alerts', shortLabel: 'Reminders', Icon: BellIcon },
+  { id: 'widgets', label: 'Widgets, Prayer & Water', shortLabel: 'Widgets', Icon: WidgetsIcon },
+  { id: 'shelf', label: 'File Shelf', shortLabel: 'Shelf', Icon: FolderIcon },
+  { id: 'clipboard', label: 'Clipboard', shortLabel: 'Clipboard', Icon: ClipboardIcon },
+  { id: 'controls', label: 'Quick Controls', shortLabel: 'Controls', Icon: SlidersIcon },
+  { id: 'launcher', label: 'Snip, Color & Apps', shortLabel: 'Launcher', Icon: LauncherIcon },
+  { id: 'calls', label: 'Calls & Mic Mute', shortLabel: 'Calls', Icon: MicIcon },
+  { id: 'agents', label: 'AI Agents & Remote', shortLabel: 'Agents', Icon: TerminalIcon },
 ];
 
 const PANEL_HEIGHTS: Record<PanelId, number> = {
   music: 184,
-  web: 236,
-  notifications: 232,
-  widgets: 274,
-  shelf: 230,
-  clipboard: 238,
-  controls: 236,
-  launcher: 232,
-  calls: 204,
-  agents: 244,
+  web: 168,
+  notifications: 168,
+  widgets: 176,
+  shelf: 164,
+  clipboard: 214,
+  controls: 196,
+  launcher: 158,
+  calls: 150,
+  agents: 164,
 };
 
 const DOCK_EXTRA_H = 16;
 
 const HOST_W = 560;
-const CARD_W = 414;
+const CARD_W = 428;
 
 export const DynamicIsland: React.FC<Props> = (props) => {
   const {
@@ -180,35 +180,44 @@ export const DynamicIsland: React.FC<Props> = (props) => {
   const hasLivePillActivity =
     config.gameStrip || Boolean(toast) || audio.micActive || focusRunning || (media.hasSession && media.isPlaying);
 
-  const isSensorResting = !expanded && config.idleMode === 'sensor' && !hasLivePillActivity;
-  const isMascotResting = !expanded && config.idleMode === 'mascot' && !hasLivePillActivity;
-  const isMinimalIdle = !expanded && config.idleMode === 'minimal' && !hasLivePillActivity;
+  const isBezelNotch = config.shape === 'notch';
+  const isPureBezelNotch = Boolean(isBezelNotch && config.pureNotch);
+  const isPureBezelCollapsed = isPureBezelNotch && !expanded;
+  const isSensorResting = !expanded && !isPureBezelNotch && config.idleMode === 'sensor' && !hasLivePillActivity;
+  const isMascotResting = !expanded && !isPureBezelNotch && config.idleMode === 'mascot' && !hasLivePillActivity;
+  const isMinimalIdle = !expanded && !isPureBezelNotch && config.idleMode === 'minimal' && !hasLivePillActivity;
 
-  const pillW = config.gameStrip && !expanded
-    ? 324
-    : toast && !expanded
-      ? 288
+  const pillW = isPureBezelCollapsed
+    ? 185
+    : config.gameStrip && !expanded
+      ? 324
+      : toast && !expanded
+        ? 288
+        : isMinimalIdle
+          ? 126
+          : isSensorResting
+            ? isBezelNotch ? 185 : 142
+            : isMascotResting
+              ? isBezelNotch ? 185 : 158
+              : media.hasSession && media.isPlaying && !audio.micActive && !focusRunning
+                ? isBezelNotch ? 236 : 188
+                : isBezelNotch ? 212 : 222;
+
+  const pillH = isPureBezelCollapsed
+    ? 32
+    : config.gameStrip && !expanded
+      ? 28
       : isMinimalIdle
-        ? 126
+        ? 10
         : isSensorResting
-          ? 142
+          ? isBezelNotch ? 32 : 34
           : isMascotResting
-            ? 158
-            : media.hasSession && media.isPlaying && !audio.micActive && !focusRunning
-              ? 188
-              : 222;
-
-  const pillH = config.gameStrip && !expanded
-    ? 28
-    : isMinimalIdle
-      ? 10
-      : isSensorResting
-        ? 34
-        : isMascotResting
-          ? 32
-          : 36;
+            ? 32
+            : isBezelNotch ? 34 : 36;
 
   const [dockOpen, setDockOpen] = useState(false);
+  const [navDir, setNavDir] = useState<1 | -1>(1);
+  const prevTabRef = useRef<PanelId>(activeTab);
   const dockOpenTimer = useRef<number | null>(null);
   const dockLeaveTimer = useRef<number | null>(null);
   const prevDockOpenRef = useRef(false);
@@ -231,7 +240,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
       dockOpenTimer.current = window.setTimeout(() => {
         dockOpenTimer.current = null;
         setDockOpen(true);
-      }, 420);
+      }, 480);
     }
   };
 
@@ -320,7 +329,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
         mascotTimer.current = null;
         setMascotPhase('idle');
       }, 2150);
-    } else if (prev === 'mascot') {
+    } else if (prev === 'mascot' && config.shape !== 'notch') {
       setMascotAsleep(false);
       setMascotPhase('leaving');
       mascotTimer.current = window.setTimeout(() => {
@@ -330,7 +339,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
     } else {
       setMascotPhase('idle');
     }
-  }, [config.idleMode]);
+  }, [config.idleMode, config.shape]);
 
   useEffect(() => {
     return () => {
@@ -433,15 +442,23 @@ export const DynamicIsland: React.FC<Props> = (props) => {
     return () => cancelAnimationFrame(raf);
   }, [targetW, targetH, expanded, targetNotch, targetTop, reducedMotion]);
 
+  const lastPlacementRef = useRef<{ align: string; offset: number } | null>(null);
   useEffect(() => {
     const scaledW = targetW * config.scale;
     const scaledH = targetH * config.scale;
-    const left = (HOST_W - scaledW) / 2 - (config.shape === 'notch' ? 10 : 0);
-    const width = scaledW + (config.shape === 'notch' ? 20 : 0);
+    const left = (HOST_W - scaledW) / 2 - (config.shape === 'notch' ? 12 : 0);
+    const width = scaledW + (config.shape === 'notch' ? 24 : 0);
     const top = targetTop;
-    bridge.setHitbox(left, top, width, scaledH, expanded);
-    bridge.setOverlayPlacement(config.alignment, config.verticalOffsetPx ?? 0, targetTop + scaledH);
-  }, [targetW, targetH, targetTop, config.scale, config.shape, config.alignment, config.verticalOffsetPx, expanded]);
+    const gazeEnabled = config.idleMode === 'mascot' && !expanded;
+    bridge.setHitbox(left, top, width, scaledH, expanded, gazeEnabled);
+
+    const nextOffset = config.verticalOffsetPx ?? 0;
+    const prev = lastPlacementRef.current;
+    if (!prev || prev.align !== config.alignment || prev.offset !== nextOffset || nextOffset > 0) {
+      lastPlacementRef.current = { align: config.alignment, offset: nextOffset };
+      bridge.setOverlayPlacement(config.alignment, nextOffset, targetTop + scaledH);
+    }
+  }, [targetW, targetH, targetTop, config.scale, config.shape, config.idleMode, config.alignment, config.verticalOffsetPx, expanded]);
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
@@ -459,14 +476,16 @@ export const DynamicIsland: React.FC<Props> = (props) => {
       });
 
     const onWinMove = (e: PointerEvent) => {
-      if (expanded) return;
+      if (expanded || config.idleMode !== 'mascot') return;
       const cx = window.innerWidth * 0.5;
       const cy = 28;
       const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 360));
       const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 300));
       setMascotGaze({ x: dx, y: dy });
     };
-    window.addEventListener('pointermove', onWinMove, { passive: true });
+    if (config.idleMode === 'mascot' && !expanded) {
+      window.addEventListener('pointermove', onWinMove, { passive: true });
+    }
 
     bridge
       .listen<{ inside: boolean }>('notchtiva://cursor', (snap) => {
@@ -511,7 +530,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
       if (unlistenGaze) unlistenGaze();
       if (unlisten) unlisten();
     };
-  }, [expanded, pinnedOpen, settingsOpen, hidden]);
+  }, [expanded, pinnedOpen, settingsOpen, hidden, config.idleMode]);
 
   const clearTimers = () => {
     if (enterTimer.current) {
@@ -601,24 +620,50 @@ export const DynamicIsland: React.FC<Props> = (props) => {
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
       e.preventDefault();
       const idx = visibleTabs.findIndex((t) => t.id === activeTab);
-      const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + visibleTabs.length) % visibleTabs.length;
+      const step = e.key === 'ArrowRight' ? 1 : -1;
+      setNavDir(step as 1 | -1);
+      const next = (idx + step + visibleTabs.length) % visibleTabs.length;
       props.onSelectTab(visibleTabs[next].id);
     }
   };
 
-  const collapsedRadius = isMinimalIdle ? 5 : geom.h / 2;
-  const radius = Math.min(geom.h / 2, collapsedRadius + (34 - collapsedRadius) * geom.openK);
+  useEffect(() => {
+    const prevIdx = visibleTabs.findIndex((t) => t.id === prevTabRef.current);
+    const nextIdx = visibleTabs.findIndex((t) => t.id === activeTab);
+    if (prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx) {
+      setNavDir(nextIdx > prevIdx ? 1 : -1);
+    }
+    prevTabRef.current = activeTab;
+  }, [activeTab]);
+
+  const collapsedRadius = isBezelNotch ? 10 : isMinimalIdle ? 5 : geom.h / 2;
+  const expandedRadius = isBezelNotch ? 22 : 34;
+  const radius = Math.min(geom.h / 2, collapsedRadius + (expandedRadius - collapsedRadius) * geom.openK);
   const albumMeshActive = Boolean(
-    expanded && activeTab === 'music' && config.albumTint && media.hasSession,
+    expanded &&
+    activeTab === 'music' &&
+    config.albumTint &&
+    media.hasSession &&
+    media.artworkDataUrl &&
+    palette,
   );
   const pathStr = useMemo(
-    () => buildIslandOutlinePath(geom.w, geom.h, radius, geom.notchK),
-    [geom.w, geom.h, radius, geom.notchK],
+    () => buildIslandOutlinePath(geom.w, geom.h, radius, geom.notchK, geom.openK),
+    [geom.w, geom.h, radius, geom.notchK, geom.openK],
   );
 
-  const svgPad = 12;
+  const svgPad = 14;
   const svgW = geom.w + svgPad * 2;
   const svgH = geom.h + 4;
+  const meshClipPath = useMemo(
+    () =>
+      albumMeshActive
+        ? buildIslandOutlinePath(geom.w, geom.h, radius, geom.notchK, geom.openK, svgW / 2)
+        : '',
+    [albumMeshActive, geom.w, geom.h, radius, geom.notchK, geom.openK, svgW],
+  );
+  const shapeFill = isPureBezelNotch ? '#000000' : theme.surface;
+  const showGlassLayer = theme.glass && !isPureBezelNotch;
   const accentColor = palette ? `rgb(${palette.strongRgb.join(',')})` : theme.accent;
   const activeAgent = props.agents.find((a) => a.status === 'waiting' || a.status === 'active');
   const ringPct =
@@ -651,7 +696,8 @@ export const DynamicIsland: React.FC<Props> = (props) => {
       onKeyDown={handleKeyDown}
     >
       <div
-        className={`island-shell ${config.shape === 'island' ? 'island-floating' : 'island-notch'} ${theme.glass ? 'glass' : ''} ${focusRunning && !expanded ? 'pomo-breathing' : ''}`}
+        className={`island-shell ${config.shape === 'island' ? 'island-floating' : 'island-notch'} ${showGlassLayer ? 'glass' : ''} ${focusRunning && !expanded && !isPureBezelCollapsed ? 'pomo-breathing' : ''} ${expanded ? 'is-expanded' : ''}`}
+        data-panel={expanded ? activeTab : 'collapsed'}
         style={{
           width: geom.w,
           height: geom.h,
@@ -684,7 +730,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
         }}
       >
         <LiquidGlassLayer
-          active={theme.glass}
+          active={showGlassLayer}
           expanded={expanded}
           animating={isAnimating}
           hovered={hovered}
@@ -709,7 +755,28 @@ export const DynamicIsland: React.FC<Props> = (props) => {
           onAvgLuma={setGlassLuma}
         />
 
-        {!theme.glass && !(albumMeshActive && expanded) && (
+        {albumMeshActive && (
+          <div
+            className="album-mesh-layer"
+            style={{
+              left: -svgPad,
+              width: svgW,
+              height: geom.h,
+              clipPath: `path("${meshClipPath}")`,
+            }}
+            aria-hidden="true"
+          >
+            <AlbumMeshCanvas
+              active
+              artworkDataUrl={media.artworkDataUrl}
+              palette={palette}
+              reducedMotion={reducedMotion}
+              isPlaying={media.isPlaying}
+            />
+          </div>
+        )}
+
+        {!showGlassLayer && (
           <svg
             className="island-shape-svg"
             width={svgW}
@@ -717,7 +784,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
             viewBox={`${-svgW / 2} 0 ${svgW} ${svgH}`}
             aria-hidden="true"
           >
-            <path d={pathStr} fill={theme.surface} />
+            <path d={pathStr} fill={albumMeshActive ? 'none' : shapeFill} />
           </svg>
         )}
 
@@ -730,14 +797,6 @@ export const DynamicIsland: React.FC<Props> = (props) => {
                 : `${radius.toFixed(1)}px`,
           }}
         >
-          <AlbumMeshCanvas
-            active={albumMeshActive}
-            artworkDataUrl={media.artworkDataUrl}
-            palette={palette}
-            reducedMotion={reducedMotion}
-            isPlaying={media.isPlaying}
-          />
-
           <AmbientParticlesCanvas
             ambience={theme.ambience}
             accentColor={accentColor}
@@ -767,7 +826,13 @@ export const DynamicIsland: React.FC<Props> = (props) => {
                 props.onSetPinned(true);
               }}
             >
-              {config.gameStrip ? (
+              {isPureBezelCollapsed ? (
+                <div className="bezel-notch-void" aria-hidden="true">
+                  {audio.micActive && (
+                    <span className={`bezel-mic-dot ${audio.micMuted ? 'muted' : ''}`} />
+                  )}
+                </div>
+              ) : config.gameStrip ? (
                 <div className="game-strip-row">
                   <span className="gs-chip">CPU {Math.round(stats.cpuPercent)}%</span>
                   <span className="gs-chip">
@@ -946,17 +1011,19 @@ export const DynamicIsland: React.FC<Props> = (props) => {
                         }
                       />
                     )}
-                    <span className="pill-label" title={media.hasSession && media.isPlaying ? media.title : undefined}>
-                      {audio.micActive
-                        ? `MIC ${Math.floor(callSec / 60)}:${String(callSec % 60).padStart(2, '0')}`
-                        : focusRunning
-                          ? `FOCUS ${focusRound}/4 · ${Math.floor(focusSecLeft / 60)}:${String(focusSecLeft % 60).padStart(2, '0')}`
-                          : media.hasSession && media.isPlaying
-                            ? 'MIC'
-                            : props.controls.keepAwake
-                              ? 'AWAKE'
-                              : 'Notchtiva'}
-                    </span>
+                    {!(isBezelNotch && media.hasSession && media.isPlaying && !audio.micActive && !focusRunning) && (
+                      <span className="pill-label" title={media.hasSession && media.isPlaying ? media.title : undefined}>
+                        {audio.micActive
+                          ? `MIC ${Math.floor(callSec / 60)}:${String(callSec % 60).padStart(2, '0')}`
+                          : focusRunning
+                            ? `FOCUS ${focusRound}/4 · ${Math.floor(focusSecLeft / 60)}:${String(focusSecLeft % 60).padStart(2, '0')}`
+                            : media.hasSession && media.isPlaying
+                              ? media.title || 'Playing'
+                              : props.controls.keepAwake
+                                ? 'AWAKE'
+                                : 'Notchtiva'}
+                      </span>
+                    )}
                   </div>
 
                   <div className="pill-right">
@@ -998,7 +1065,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
                 transformOrigin: 'top center',
               }}
             >
-              <div className="card-panel-body" role="tabpanel">
+              <div key={activeTab} data-dir={navDir} className="card-panel-body panel-morph-in" role="tabpanel">
                 {activeTab === 'music' && (
                   <MusicPanel
                     media={media}
@@ -1007,6 +1074,7 @@ export const DynamicIsland: React.FC<Props> = (props) => {
                     barStyle={config.barStyle}
                     albumTintEnabled={config.albumTint}
                     enableLyrics={config.enableLyrics}
+                    lyricOffsetSec={config.lyricOffsetSec ?? 1.5}
                     splitLyrics={splitLyrics}
                     palette={palette}
                     fallbackAccent={theme.accent}
