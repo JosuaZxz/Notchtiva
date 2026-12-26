@@ -3047,7 +3047,7 @@
 
           <div class="code-box">
             <pre><code id="installCode">Get-FileHash "$env:USERPROFILE\Downloads\Notchtiva-Setup-0.5.3.exe" -Algorithm SHA256
-# Check match against SHA256SUMS.txt on GitHub Releases v0.5.3</code></pre>
+# Match: 1286DE8900376EECFB637723803C0DD74FAB06737CF182969B59946EC9B59317</code></pre>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
               <button type="button" class="btn-lime" id="copyCmdBtn" style="min-height:40px; padding:0 18px; font-size:13.5px; border-radius:10px;" data-i18n="copy_cmd">Copy Command</button>
               <span id="copyStatus" class="mono" style="font-size:12.5px; color:var(--amber);" role="status" aria-live="polite"></span>
@@ -3056,7 +3056,7 @@
 
           <div>
             <div class="mono" style="font-size:11px; color:var(--ink-card-sub); font-weight:700;">SHA-256</div>
-            <div class="sha-code">5fc325cd29ff09bf77d3c2073d14c99e51ae63bad64b6cbc946b73b23cf0b9fd</div>
+            <div class="sha-code">1286de8900376eecfb637723803c0dd74fab06737cf182969b59946ec9b59317</div>
           </div>
         </div>
 
@@ -3290,7 +3290,7 @@
       ];
 
       const METHODS = {
-        exe: 'Get-FileHash "$env:USERPROFILE\\Downloads\\Notchtiva-Setup-0.5.3.exe" -Algorithm SHA256\n# Check match against SHA256SUMS.txt on GitHub Releases v0.5.3',
+        exe: 'Get-FileHash "$env:USERPROFILE\\Downloads\\Notchtiva-Setup-0.5.3.exe" -Algorithm SHA256\n# Match: 1286DE8900376EECFB637723803C0DD74FAB06737CF182969B59946EC9B59317',
         scoop: 'scoop bucket add notchtiva https://github.com/JosuaZxz/Notchtiva\nscoop install notchtiva',
         winget: '# microsoft/winget-pkgs PR #500426 is queued for review.\n# Or install from cloned repo manifest:\nwinget install --manifest .\\packaging\\winget\\JosuaZxz\\Notchtiva\\0.5.3',
         linux: 'curl -L -o Notchtiva.AppImage https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.AppImage\nchmod +x Notchtiva.AppImage && ./Notchtiva.AppImage'

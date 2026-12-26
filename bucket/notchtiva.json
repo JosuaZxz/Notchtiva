@@ -9,7 +9,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_x64-setup.exe#/dl.7z",
-      "hash": "0ecb3b05f0b7a2915cbc8dea03bd21666df66ce5e58598557fdcd765cf522ac1",
+      "hash": "8a29fa485ed2a34f4c950ef78045190549c001b5f2164ac519f1160dc24397fd",
       "pre_install": "Remove-Item \"$dir\\`$PLUGINSDIR\" -Recurse -Force -ErrorAction SilentlyContinue"
     }
   },
