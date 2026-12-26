@@ -521,7 +521,7 @@
           <button type="button" class="lang-btn" id="langEn" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" id="langId" aria-pressed="false">ID</button>
         </div>
-        <a class="btn-chrome nav-cta-desktop" href="./download.html" data-i18n="nav_dl">Download v0.5.3</a>
+        <a class="btn-chrome nav-cta-desktop" href="./download.html" data-i18n="nav_dl">Download v0.5.4</a>
       </div>
     </div>
   </header>
@@ -536,8 +536,32 @@
       <article class="release-card" data-reveal>
         <div class="rel-top">
           <div class="rel-version-wrap">
-            <h2 class="rel-version">v0.5.3</h2>
+            <h2 class="rel-version">v0.5.4</h2>
             <span class="rel-badge" data-i18n="badge_latest">Latest</span>
+          </div>
+          <span class="rel-date">December 2026</span>
+        </div>
+        <p class="rel-lead" data-i18n="v54_lead">Cleaner rounded windows with zero clipped corner shadows on both the custom installer and Settings, plus a simpler ring-free installer emblem.</p>
+        <ul class="rel-list">
+          <li data-i18n="v54_1">Removed clipped outer box shadows and transparent margin padding from Notchtiva-Setup-0.5.4.exe (now flush 680x444) and Settings (now flush 640x468).</li>
+          <li data-i18n="v54_2">Added DWMWA_NCRENDERING_POLICY, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWA_BORDER_COLOR, and DWMWA_SYSTEMBACKDROP_TYPE guards so Windows 11 draws clean transparent corners over bright wallpapers.</li>
+          <li data-i18n="v54_3">Removed the two decorative concentric rings and radial glow behind the Notchtiva icon in the installer Welcome and Uninstall screens.</li>
+        </ul>
+        <div class="rel-hash">
+          <div class="rel-hash-label">Notchtiva-Setup-0.5.4.exe SHA-256</div>
+          <code id="v54ShaCode">b0fb95884953225babcba486c994ced1d0e92163ec35953ecafbc4a78e527739</code>
+        </div>
+        <div class="rel-links">
+          <a class="rel-link-btn rel-link-primary" href="./download.html" data-i18n="dl_exe">Open Download Page (Win / Linux)</a>
+          <a class="rel-link-btn" href="https://github.com/JosuaZxz/Notchtiva/releases/tag/v0.5.4" target="_blank" rel="noopener noreferrer" data-i18n="view_gh">View Release on GitHub</a>
+          <a class="rel-link-btn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.4/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a>
+        </div>
+      </article>
+
+      <article class="release-card" data-reveal>
+        <div class="rel-top">
+          <div class="rel-version-wrap">
+            <h2 class="rel-version">v0.5.3</h2>
           </div>
           <span class="rel-date">December 2026</span>
         </div>
@@ -671,8 +695,12 @@
 
       const I18N = {
         en: {
-          back_home: 'Overview', nav_dl_tab: 'Download', nav_docs: 'Docs', nav_dl: 'Download v0.5.3', title: 'Release Notes',
+          back_home: 'Overview', nav_dl_tab: 'Download', nav_docs: 'Docs', nav_dl: 'Download v0.5.4', title: 'Release Notes',
           sub: 'Verified desktop releases across Windows 11 x64 and Linux amd64 builds.', badge_latest: 'Latest',
+          v54_lead: 'Cleaner rounded windows with zero clipped corner shadows on both the custom installer and Settings, plus a simpler ring-free installer emblem.',
+          v54_1: 'Removed clipped outer box shadows and transparent margin padding from Notchtiva-Setup-0.5.4.exe (now flush 680x444) and Settings (now flush 640x468).',
+          v54_2: 'Added DWMWA_NCRENDERING_POLICY, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWA_BORDER_COLOR, and DWMWA_SYSTEMBACKDROP_TYPE guards so Windows 11 draws clean transparent corners over bright wallpapers.',
+          v54_3: 'Removed the two decorative concentric rings and radial glow behind the Notchtiva icon in the installer Welcome and Uninstall screens.',
           v53_lead: 'Custom frameless installer with traffic lights, Bezel vs Normal Notch modes, 18 surface themes, 14 progress bar styles, redesigned Settings, and smoother music artwork/lyrics sync.',
           v53_1: 'Shipped bespoke frameless Windows setup (Notchtiva-Setup-0.5.3.exe) with living top-edge notch preview, traffic-light window controls, per-user UAC-free extraction, and built-in uninstaller.',
           v53_2: 'Split Notch geometry into pure black Bezel Notch (flush concave ears, camera/mic dot only when idle) and Normal Notch (retains Liquid Glass and all 18 themes while collapsed).',
@@ -693,8 +721,12 @@
           back_home_full: 'Back to Notchtiva Overview'
         },
         id: {
-          back_home: 'Beranda', nav_dl_tab: 'Unduh', nav_docs: 'Dokumen', nav_dl: 'Unduh v0.5.3', title: 'Catatan Rilis',
+          back_home: 'Beranda', nav_dl_tab: 'Unduh', nav_docs: 'Dokumen', nav_dl: 'Unduh v0.5.4', title: 'Catatan Rilis',
           sub: 'Riwayat rilis resmi Notchtiva untuk build Windows 11 x64 dan Linux amd64.', badge_latest: 'Terbaru',
+          v54_lead: 'Sudut membulat bersih tanpa bayangan kotak terpotong di installer kustom maupun menu Settings, serta ikon installer tanpa lingkaran konsentris.',
+          v54_1: 'Menghapus bayangan kotak luar terpotong dan padding margin transparan pada Notchtiva-Setup-0.5.4.exe (pas 680x444) dan Settings (pas 640x468).',
+          v54_2: 'Menambahkan pengaturan DWMWA_NCRENDERING_POLICY, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWA_BORDER_COLOR, dan DWMWA_SYSTEMBACKDROP_TYPE agar sudut transparan Windows 11 bersih di atas wallpaper terang.',
+          v54_3: 'Menghapus dua lingkaran konsentris dekoratif dan glow radial di belakang ikon Notchtiva pada layar Welcome dan Uninstall installer.',
           v53_lead: 'Installer custom frameless dengan tombol traffic light, mode Bezel vs Normal Notch, 18 tema permukaan, 14 gaya bar musik, Settings baru, dan perbaikan lirik serta sampul album.',
           v53_1: 'Menghadirkan installer Windows custom frameless (Notchtiva-Setup-0.5.3.exe) dengan preview notch hidup di tepi atas, kontrol traffic light, instalasi bebas UAC, dan uninstaller bawaan.',
           v53_2: 'Memisahkan mode Bezel Notch hitam pekat (ear cekung rata atas, titik mic/kamera saja saat diam) dan Normal Notch (tema dan Liquid Glass tetap tampil saat diam).',

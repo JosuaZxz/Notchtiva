@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Installing Notchtiva on Linux | Step-by-Step Guide</title>
-  <meta name="description" content="Your Notchtiva v0.5.3 Linux download has started. Follow these clear step-by-step instructions for Debian/Ubuntu (.deb) and portable AppImage." />
+  <meta name="description" content="Your Notchtiva v0.5.4 Linux download has started. Follow these clear step-by-step instructions for Debian/Ubuntu (.deb) and portable AppImage." />
   <link rel="icon" type="image/png" href="./assets/notchtiva-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -777,7 +777,7 @@
       <div class="container">
         <div class="dl-status-pill" id="dlStatusPill" role="status" aria-live="polite">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-          <span id="dlStatusText" data-i18n="status_ready">Linux Installation Guide (v0.5.3)</span>
+          <span id="dlStatusText" data-i18n="status_ready">Linux Installation Guide (v0.5.4)</span>
         </div>
         <h1 class="guide-title" data-i18n="hero_title">How to Install Notchtiva on Linux</h1>
         <p class="guide-sub" data-i18n="hero_sub">Pick your package format (.deb or portable AppImage) and follow the steps below. Built on Ubuntu 24.04 with native MPRIS2 media sync.</p>
@@ -789,7 +789,7 @@
         </div>
 
         <div class="retry-bar">
-          <a class="btn-amber" id="retryLinBtn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.deb">
+          <a class="btn-amber" id="retryLinBtn" href="https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.4/Notchtiva_0.5.4_amd64.deb">
             <span id="retryLinLabel">Download .deb Again (3.47 MiB)</span>
           </a>
           <a class="btn-ghost" href="./installing-windows.html" data-i18n="switch_win">Windows Guide</a>
@@ -808,7 +808,7 @@
                 <span class="step-source-tag" data-i18n="tag_guide">Visual Command Guide</span>
               </div>
               <h2 class="step-title" data-i18n="d1_t">Open your Downloads folder in Terminal</h2>
-              <p class="step-desc" data-i18n="d1_p">After Notchtiva_0.5.3_amd64.deb finishes downloading, open your Terminal app and navigate to ~/Downloads (or right-click inside the Downloads folder and select Open in Terminal).</p>
+              <p class="step-desc" data-i18n="d1_p">After Notchtiva_0.5.4_amd64.deb finishes downloading, open your Terminal app and navigate to ~/Downloads (or right-click inside the Downloads folder and select Open in Terminal).</p>
               <div class="step-action-line" data-i18n="d1_act">Action: Change directory into ~/Downloads.</div>
             </div>
             <div class="step-media">
@@ -844,7 +844,7 @@
                 </div>
                 <div class="cmd-highlight-row">
                   <span class="arrow-cue" data-i18n="d2_arr">2. Install package</span>
-                  <code id="debCmd2">sudo apt install ./Notchtiva_0.5.3_amd64.deb</code>
+                  <code id="debCmd2">sudo apt install ./Notchtiva_0.5.4_amd64.deb</code>
                 </div>
                 <button type="button" class="copy-mini" data-copy="debCmd2" data-i18n="copy_cmd">Copy Command</button>
               </div>
@@ -878,13 +878,13 @@
                 <span class="step-source-tag" data-i18n="tag_guide">Visual Guide (GUI Option)</span>
               </div>
               <h2 class="step-title" data-i18n="a1_t">Mark the AppImage as executable</h2>
-              <p class="step-desc" data-i18n="a1_p">Linux disables running downloaded files directly by default for safety. Right-click Notchtiva_0.5.3_amd64.AppImage in your file manager, open Properties -> Permissions, and enable execution.</p>
+              <p class="step-desc" data-i18n="a1_p">Linux disables running downloaded files directly by default for safety. Right-click Notchtiva_0.5.4_amd64.AppImage in your file manager, open Properties -> Permissions, and enable execution.</p>
               <div class="step-action-line" data-i18n="a1_act">Or run chmod +x in Terminal (Step 2).</div>
             </div>
             <div class="step-media">
               <div class="gui-diagram" role="img" aria-label="Visual guide highlighting the executable permission toggle in Linux file properties">
                 <div class="gui-row">
-                  <span data-i18n="gui_r1">File: Notchtiva_0.5.3_amd64.AppImage</span>
+                  <span data-i18n="gui_r1">File: Notchtiva_0.5.4_amd64.AppImage</span>
                   <span>78.65 MiB</span>
                 </div>
                 <div class="gui-row">
@@ -918,8 +918,8 @@
                 <div class="cmd-highlight-row">
                   <span class="arrow-cue" data-i18n="a2_arr">2. Make executable &amp; start</span>
                   <code id="appCmd1">cd ~/Downloads
-chmod +x Notchtiva_0.5.3_amd64.AppImage
-./Notchtiva_0.5.3_amd64.AppImage</code>
+chmod +x Notchtiva_0.5.4_amd64.AppImage
+./Notchtiva_0.5.4_amd64.AppImage</code>
                 </div>
                 <button type="button" class="copy-mini" data-copy="appCmd1" data-i18n="copy_cmd">Copy Command</button>
               </div>
@@ -954,7 +954,7 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
       <div class="container">
         <div class="notes-card">
           <h2 data-i18n="rn_h">Ubuntu 24.04+ &amp; Wayland / X11 Notes</h2>
-          <p data-i18n="rn_p1">If AppImage says FUSE is missing on Ubuntu 24.04+, run sudo apt install libfuse2t64 once, or start Notchtiva with ./Notchtiva_0.5.3_amd64.AppImage --appimage-extract-and-run.</p>
+          <p data-i18n="rn_p1">If AppImage says FUSE is missing on Ubuntu 24.04+, run sudo apt install libfuse2t64 once, or start Notchtiva with ./Notchtiva_0.5.4_amd64.AppImage --appimage-extract-and-run.</p>
           <p data-i18n="rn_p2">Media metadata and synced lyrics connect automatically to MPRIS2-compatible players (Spotify, VLC, Firefox, Chromium) via D-Bus with zero extra setup.</p>
         </div>
       </div>
@@ -1009,8 +1009,8 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
   <script>
     (function () {
       const URLS = {
-        deb: 'https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.deb',
-        appimage: 'https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.3/Notchtiva_0.5.3_amd64.AppImage'
+        deb: 'https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.4/Notchtiva_0.5.4_amd64.deb',
+        appimage: 'https://github.com/JosuaZxz/Notchtiva/releases/download/v0.5.4/Notchtiva_0.5.4_amd64.AppImage'
       };
       const siteHeader = document.getElementById('siteHeader');
       const navShell = document.getElementById('navShell');
@@ -1177,7 +1177,7 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
       const I18N = {
         en: {
           nav_home: 'Home', nav_dl: 'Download', nav_docs: 'Docs', nav_changelog: 'Changelog', nav_all: 'All Platforms',
-          status_ready: 'Linux Installation Guide (v0.5.3)',
+          status_ready: 'Linux Installation Guide (v0.5.4)',
           status_started: 'Your Linux download has started',
           hero_title: 'How to Install Notchtiva on Linux',
           hero_sub: 'Pick your package format (.deb or portable AppImage) and follow the steps below. Built on Ubuntu 24.04 with native MPRIS2 media sync.',
@@ -1185,7 +1185,7 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
           s1_badge: 'STEP 1', s2_badge: 'STEP 2', s3_badge: 'STEP 3',
           tag_guide: 'Visual Command Guide', tag_real: 'Real Screenshot',
           d1_t: 'Open your Downloads folder in Terminal',
-          d1_p: 'After Notchtiva_0.5.3_amd64.deb finishes downloading, open your Terminal app and navigate to ~/Downloads (or right-click inside the Downloads folder and select Open in Terminal).',
+          d1_p: 'After Notchtiva_0.5.4_amd64.deb finishes downloading, open your Terminal app and navigate to ~/Downloads (or right-click inside the Downloads folder and select Open in Terminal).',
           d1_act: 'Action: Change directory into ~/Downloads.',
           d1_arr: '1. Run this first',
           d2_t: 'Install the .deb package with apt',
@@ -1193,9 +1193,9 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
           d2_act: 'Action: Paste the command below and press Enter.',
           d2_arr: '2. Install package',
           a1_t: 'Mark the AppImage as executable',
-          a1_p: 'Linux disables running downloaded files directly by default for safety. Right-click Notchtiva_0.5.3_amd64.AppImage in your file manager, open Properties -> Permissions, and enable execution.',
+          a1_p: 'Linux disables running downloaded files directly by default for safety. Right-click Notchtiva_0.5.4_amd64.AppImage in your file manager, open Properties -> Permissions, and enable execution.',
           a1_act: 'Or run chmod +x in Terminal (Step 2).',
-          gui_r1: 'File: Notchtiva_0.5.3_amd64.AppImage',
+          gui_r1: 'File: Notchtiva_0.5.4_amd64.AppImage',
           gui_r2: 'Properties -> Permissions',
           gui_r3: 'Allow executing file as program',
           gui_on: 'TURN ON',
@@ -1210,13 +1210,13 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
           a3_act: 'Tip: Move the AppImage to ~/Applications to keep Downloads tidy.',
           copy_cmd: 'Copy Command',
           rn_h: 'Ubuntu 24.04+ & Wayland / X11 Notes',
-          rn_p1: 'If AppImage says FUSE is missing on Ubuntu 24.04+, run sudo apt install libfuse2t64 once, or start Notchtiva with ./Notchtiva_0.5.3_amd64.AppImage --appimage-extract-and-run.',
+          rn_p1: 'If AppImage says FUSE is missing on Ubuntu 24.04+, run sudo apt install libfuse2t64 once, or start Notchtiva with ./Notchtiva_0.5.4_amd64.AppImage --appimage-extract-and-run.',
           rn_p2: 'Media metadata and synced lyrics connect automatically to MPRIS2-compatible players (Spotify, VLC, Firefox, Chromium) via D-Bus with zero extra setup.',
           ft_prod: 'Product', ft_docs: 'Documentation', ft_res: 'Source'
         },
         id: {
           nav_home: 'Beranda', nav_dl: 'Unduh', nav_docs: 'Docs', nav_changelog: 'Riwayat', nav_all: 'Semua OS',
-          status_ready: 'Panduan Pasang Linux (v0.5.3)',
+          status_ready: 'Panduan Pasang Linux (v0.5.4)',
           status_started: 'Unduhan Linux sedang dimulai',
           hero_title: 'Cara Memasang Notchtiva di Linux',
           hero_sub: 'Pilih format paket (.deb atau AppImage portabel) lalu ikuti langkah di bawah. Dibangun di Ubuntu 24.04 dengan sinkronisasi media MPRIS2.',
@@ -1224,7 +1224,7 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
           s1_badge: 'LANGKAH 1', s2_badge: 'LANGKAH 2', s3_badge: 'LANGKAH 3',
           tag_guide: 'Panduan Perintah Visual', tag_real: 'Tangkapan Asli',
           d1_t: 'Buka folder Downloads di Terminal',
-          d1_p: 'Setelah Notchtiva_0.5.3_amd64.deb selesai diunduh, buka aplikasi Terminal lalu masuk ke ~/Downloads (atau klik kanan di dalam folder Downloads lalu pilih Open in Terminal).',
+          d1_p: 'Setelah Notchtiva_0.5.4_amd64.deb selesai diunduh, buka aplikasi Terminal lalu masuk ke ~/Downloads (atau klik kanan di dalam folder Downloads lalu pilih Open in Terminal).',
           d1_act: 'Tindakan: Masuk ke direktori ~/Downloads.',
           d1_arr: '1. Jalankan ini dulu',
           d2_t: 'Pasang paket .deb memakai apt',
@@ -1232,9 +1232,9 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
           d2_act: 'Tindakan: Tempel perintah di bawah lalu tekan Enter.',
           d2_arr: '2. Pasang paket',
           a1_t: 'Aktifkan izin jalankan pada AppImage',
-          a1_p: 'Demi keamanan, Linux menonaktifkan eksekusi file hasil unduhan secara default. Klik kanan Notchtiva_0.5.3_amd64.AppImage, buka Properties -> Permissions, lalu aktifkan izin program.',
+          a1_p: 'Demi keamanan, Linux menonaktifkan eksekusi file hasil unduhan secara default. Klik kanan Notchtiva_0.5.4_amd64.AppImage, buka Properties -> Permissions, lalu aktifkan izin program.',
           a1_act: 'Atau jalankan chmod +x di Terminal (Langkah 2).',
-          gui_r1: 'File: Notchtiva_0.5.3_amd64.AppImage',
+          gui_r1: 'File: Notchtiva_0.5.4_amd64.AppImage',
           gui_r2: 'Properties -> Permissions',
           gui_r3: 'Allow executing file as program',
           gui_on: 'AKTIFKAN',
@@ -1249,7 +1249,7 @@ chmod +x Notchtiva_0.5.3_amd64.AppImage
           a3_act: 'Tips: Pindahkan file AppImage ke ~/Applications agar folder Downloads rapi.',
           copy_cmd: 'Salin Perintah',
           rn_h: 'Catatan Ubuntu 24.04+ & Wayland / X11',
-          rn_p1: 'Jika AppImage menampilkan pesan FUSE tidak ada di Ubuntu 24.04+, jalankan sudo apt install libfuse2t64 sekali, atau pakai ./Notchtiva_0.5.3_amd64.AppImage --appimage-extract-and-run.',
+          rn_p1: 'Jika AppImage menampilkan pesan FUSE tidak ada di Ubuntu 24.04+, jalankan sudo apt install libfuse2t64 sekali, atau pakai ./Notchtiva_0.5.4_amd64.AppImage --appimage-extract-and-run.',
           rn_p2: 'Judul lagu dan lirik tersinkron otomatis ke pemutar yang mendukung MPRIS2 (Spotify, VLC, Firefox, Chromium) lewat D-Bus tanpa konfigurasi tambahan.',
           ft_prod: 'Produk', ft_docs: 'Dokumentasi', ft_res: 'Sumber'
         }
