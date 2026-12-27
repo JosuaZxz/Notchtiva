@@ -813,7 +813,7 @@
     .laptop-chassis {
       position: relative;
       width: 100%;
-      padding: 0 32px;
+      padding: 0 38px;
       margin: 0 auto;
     }
 
@@ -837,7 +837,7 @@
     .laptop-screen {
       position: relative;
       width: 100%;
-      height: clamp(396px, calc(100svh - 214px), 526px);
+      height: clamp(388px, calc(100svh - 226px), 516px);
       border-radius: 10px 10px 3px 3px;
       overflow: hidden;
       background:
@@ -847,7 +847,7 @@
     }
 
     .laptop-screen.is-settings-open {
-      height: max(516px, clamp(396px, calc(100svh - 214px), 526px));
+      height: max(516px, clamp(388px, calc(100svh - 226px), 516px));
     }
 
     .laptop-hinge {
@@ -859,38 +859,56 @@
 
     .laptop-deck {
       position: relative;
-      width: calc(100% + 64px);
-      height: 20px;
-      margin-left: -32px;
-      border-radius: 3px 3px 16px 16px;
-      background: linear-gradient(
-        90deg,
-        #9aa2ad 0%,
-        #f2f4f7 4%,
-        #dce1e8 11%,
-        #cfd5de 50%,
-        #dce1e8 89%,
-        #f2f4f7 96%,
-        #9aa2ad 100%
-      );
+      width: calc(100% + 76px);
+      height: 29px;
+      margin-left: -38px;
+      border-radius: 3px 3px 18px 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 44%, rgba(74, 82, 96, 0.26) 80%, rgba(44, 50, 62, 0.46) 100%),
+        linear-gradient(
+          90deg,
+          #8f97a3 0%,
+          #eff2f6 3.8%,
+          #dde2e8 9%,
+          #cfd5de 50%,
+          #dde2e8 91%,
+          #eff2f6 96.2%,
+          #8f97a3 100%
+        );
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
-        inset 0 -5px 7px rgba(68, 76, 88, 0.48),
-        0 26px 52px -12px rgba(0, 0, 0, 0.78);
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+        inset 0 -1px 0 rgba(36, 42, 52, 0.5),
+        inset 0 -7px 9px rgba(58, 66, 78, 0.42),
+        0 24px 48px -10px rgba(0, 0, 0, 0.8);
     }
+
+    .laptop-deck::before,
+    .laptop-deck::after {
+      content: "";
+      position: absolute;
+      bottom: -3px;
+      width: 74px;
+      height: 4px;
+      border-radius: 0 0 6px 6px;
+      background: linear-gradient(180deg, #1b1f27 0%, #313742 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .laptop-deck::before { left: 72px; }
+    .laptop-deck::after { right: 72px; }
 
     .laptop-thumb-slot {
       position: absolute;
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 142px;
-      height: 8px;
-      border-radius: 0 0 10px 10px;
-      background: linear-gradient(180deg, #b8c0cb 0%, #eff2f6 82%, #d4dae2 100%);
+      width: 154px;
+      height: 10px;
+      border-radius: 0 0 11px 11px;
+      background: linear-gradient(180deg, #aeb7c3 0%, #eef1f5 80%, #d4dae2 100%);
       box-shadow:
-        inset 0 1.5px 3px rgba(45, 52, 64, 0.45),
-        0 1px 0 rgba(255, 255, 255, 0.65);
+        inset 0 2px 3.5px rgba(40, 46, 58, 0.48),
+        0 1px 0 rgba(255, 255, 255, 0.7);
     }
 
     .live-app-frame {
@@ -1858,8 +1876,11 @@
       .laptop-bezel-inner { padding: 6px 6px 8px; border-radius: 13px 13px 4px 4px; }
       .laptop-screen { height: 295px; border-radius: 8px 8px 3px 3px; }
       .laptop-screen.is-settings-open { height: 390px; }
-      .laptop-deck { width: 100%; margin-left: 0; height: 12px; border-radius: 2px 2px 10px 10px; }
-      .laptop-thumb-slot { width: 76px; height: 5px; }
+      .laptop-deck { width: 100%; margin-left: 0; height: 18px; border-radius: 2px 2px 11px 11px; }
+      .laptop-deck::before, .laptop-deck::after { width: 44px; height: 3px; bottom: -2.5px; }
+      .laptop-deck::before { left: 26px; }
+      .laptop-deck::after { right: 26px; }
+      .laptop-thumb-slot { width: 84px; height: 6px; }
       .live-app-frame { width: 148%; height: 148%; transform: scale(0.675); transform-origin: top left; }
       .ucs-stage { height: 282px; }
       .ucs-card { width: 266px; margin-left: -133px; }
