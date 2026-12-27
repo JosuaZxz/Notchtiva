@@ -533,6 +533,46 @@ export const bridge = {
     previewStore.hasMediaSession = hasMedia;
   },
 
+  seedEmbedPreview(): void {
+    if (isTauriRuntime()) return;
+    if (previewStore.clipboard.length === 0) {
+      previewStore.clipboard = [
+        {
+          id: 'cb_embed_1',
+          kind: 'link',
+          preview: 'https://github.com/JosuaZxz/Notchtiva',
+          content: 'https://github.com/JosuaZxz/Notchtiva',
+          imageDataUrl: null,
+          createdAtMs: Date.now() - 45_000,
+          pinned: true,
+        },
+        {
+          id: 'cb_embed_2',
+          kind: 'text',
+          preview: 'b0fb95884953225babcba486c994ced1d0e92163ec35953ecafbc4a78e527739',
+          content: 'b0fb95884953225babcba486c994ced1d0e92163ec35953ecafbc4a78e527739',
+          imageDataUrl: null,
+          createdAtMs: Date.now() - 180_000,
+          pinned: false,
+        },
+      ];
+    }
+    if (previewStore.shelf.length === 0) {
+      previewStore.shelf = [
+        {
+          id: 'sf_embed_1',
+          name: 'notchtiva-v0.5.4-notes.md',
+          path: 'Documents/notchtiva-v0.5.4-notes.md',
+          sizeBytes: 4280,
+          mime: 'text/markdown',
+          addedAtMs: Date.now() - 120_000,
+        },
+      ];
+    }
+    previewStore.hasMediaSession = true;
+    previewStore.isPlaying = true;
+  },
+
   async captureBackdropBehind(
     relX: number,
     relY: number,

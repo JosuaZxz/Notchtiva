@@ -161,7 +161,18 @@ function sameStats(a: SystemStats, b: SystemStats): boolean {
   );
 }
 
+function isEmbedPreview(): boolean {
+  return (
+    !isTauriRuntime() &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('embed') === '1'
+  );
+}
+
 function loadInitialConfig(): NotchtivaConfig {
+  if (isEmbedPreview()) {
+    return { ...DEFAULT_CONFIG, idleMode: 'sensor', previewWallpaper: 'bloom' };
+  }
   const loaded = loadJson(
     'notchtiva.config.v2',
     loadJson('atoll.config.v2', DEFAULT_CONFIG),
@@ -174,11 +185,12 @@ function loadInitialConfig(): NotchtivaConfig {
 
 export const App: React.FC = () => {
   const desktop = isTauriRuntime();
+  const isEmbed = isEmbedPreview();
   const isSettingsView =
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'settings';
   const [config, setConfig] = useState<NotchtivaConfig>(loadInitialConfig);
-  const [expanded, setExpanded] = useState(() => isTauriRuntime() && !isSettingsView);
-  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const [expanded, setExpanded] = useState(() => (isTauriRuntime() || isEmbed) && !isSettingsView);
+  const [pinnedOpen, setPinnedOpen] = useState(() => isEmbed);
   const [hidden, setHidden] = useState(false);
   const [activeTab, setActiveTab] = useState<PanelId>('music');
   const [splitLyrics, setSplitLyrics] = useState(false);
@@ -275,19 +287,54 @@ export const App: React.FC = () => {
   const [focusRunning, setFocusRunning] = useState(false);
   const [focusRound, setFocusRound] = useState(1);
   const [previewHasMedia, setPreviewHasMedia] = useState(true);
-  const [waterLog, setWaterLog] = useState<WaterLog>(loadWaterLog);
-  const [reminders, setReminders] = useState<ReminderItem[]>(() =>
-    loadList('notchtiva.reminders', loadList('atoll.reminders', [])),
-  );
+  const [waterLog, setWaterLog] = useState<WaterLog>(() => {
+    if (isEmbed) {
+      const hr = new Date().getHours();
+      return { dateKey: todayDateKey(), totalMl: 500, hourlyMl: { [Math.max(8, hr - 2)]: 250, [hr]: 250 } };
+    }
+    return loadWaterLog();
+  });
+  const [reminders, setReminders] = useState<ReminderItem[]>(() => {
+    if (isEmbed) {
+      return [
+        { id: 'rem_embed_1', title: 'Stand & stretch', dueAtMs: Date.now() + 18 * 60000, done: false },
+        { id: 'rem_embed_2', title: 'Review release checksum', dueAtMs: Date.now() + 45 * 60000, done: false },
+      ];
+    }
+    return loadList('notchtiva.reminders', loadList('atoll.reminders', []));
+  });
   const [notifications, setNotifications] = useState<
     Array<{ id: string; title: string; body: string; timeLabel: string }>
-  >([]);
-  const [todos, setTodos] = useState<TodoItem[]>(() => loadList('notchtiva.todos', loadList('atoll.todos', [])));
+  >(() =>
+    isEmbed
+      ? [
+          {
+            id: 'notif_embed_1',
+            title: 'Notchtiva v0.5.4',
+            body: 'Live desktop build running in browser preview.',
+            timeLabel: 'Now',
+          },
+        ]
+      : [],
+  );
+  const [todos, setTodos] = useState<TodoItem[]>(() =>
+    isEmbed
+      ? [
+          { id: 'td_embed_1', text: 'Try Liquid Glass & themes', done: false },
+          { id: 'td_embed_2', text: 'Open split synced lyrics', done: true },
+        ]
+      : loadList('notchtiva.todos', loadList('atoll.todos', [])),
+  );
   const [pinnedSites, setPinnedSites] = useState<PinnedSite[]>(() =>
-    loadList('notchtiva.sites', loadList('atoll.sites', DEFAULT_SITES)),
+    isEmbed ? DEFAULT_SITES : loadList('notchtiva.sites', loadList('atoll.sites', DEFAULT_SITES)),
   );
   const [shortcuts, setShortcuts] = useState<AppShortcut[]>(() =>
-    loadList('notchtiva.shortcuts', loadList('atoll.shortcuts', [])),
+    isEmbed
+      ? [
+          { id: 'sc_embed_1', name: 'GitHub', target: 'https://github.com/JosuaZxz/Notchtiva' },
+          { id: 'sc_embed_2', name: 'Docs', target: 'https://josuazxz.github.io/Notchtiva/docs.html' },
+        ]
+      : loadList('notchtiva.shortcuts', loadList('atoll.shortcuts', [])),
   );
   const [toast, setToast] = useState<{ title: string; accent?: string } | null>(null);
 
@@ -300,6 +347,11 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.dataset.runtime = desktop ? 'tauri' : 'browser';
+    if (isEmbed) {
+      document.documentElement.dataset.embed = '1';
+      bridge.seedEmbedPreview();
+      return;
+    }
     if (desktop && !isSettingsView && !localStorage.getItem('notchtiva.welcomed')) {
       localStorage.setItem('notchtiva.welcomed', '1');
       pushToast('Notchtiva ready · Hover top edge', '#F2A93B');
@@ -324,41 +376,150 @@ export const App: React.FC = () => {
         bridge.saveUserConfig(localRaw);
       }
     });
-  }, [desktop, isSettingsView, pushToast]);
+  }, [desktop, isEmbed, isSettingsView, pushToast]);
 
   const updateConfig = useCallback((patch: Partial<NotchtivaConfig>) => {
     setConfig((prev) => {
       const next = { ...prev, ...patch };
-      const serialized = JSON.stringify(next);
-      localStorage.setItem('notchtiva.config.v2', serialized);
-      bridge.saveUserConfig(serialized);
+      if (!isEmbed) {
+        const serialized = JSON.stringify(next);
+        localStorage.setItem('notchtiva.config.v2', serialized);
+        bridge.saveUserConfig(serialized);
+      }
       if (patch.alignment !== undefined || patch.verticalOffsetPx !== undefined) {
         bridge.setOverlayPlacement(next.alignment, next.verticalOffsetPx ?? 0, 260 * next.scale);
       }
       return next;
     });
-    bridge.emitEvent('notchtiva://config-changed', patch);
-  }, []);
+    if (!isEmbed) {
+      bridge.emitEvent('notchtiva://config-changed', patch);
+    }
+  }, [isEmbed]);
 
   useEffect(() => {
-    localStorage.setItem('notchtiva.reminders', JSON.stringify(reminders));
-  }, [reminders]);
+    if (!isEmbed) localStorage.setItem('notchtiva.reminders', JSON.stringify(reminders));
+  }, [reminders, isEmbed]);
 
   useEffect(() => {
-    localStorage.setItem('notchtiva.todos', JSON.stringify(todos));
-  }, [todos]);
+    if (!isEmbed) localStorage.setItem('notchtiva.todos', JSON.stringify(todos));
+  }, [todos, isEmbed]);
 
   useEffect(() => {
-    localStorage.setItem('notchtiva.sites', JSON.stringify(pinnedSites));
-  }, [pinnedSites]);
+    if (!isEmbed) localStorage.setItem('notchtiva.sites', JSON.stringify(pinnedSites));
+  }, [pinnedSites, isEmbed]);
 
   useEffect(() => {
-    localStorage.setItem('notchtiva.shortcuts', JSON.stringify(shortcuts));
-  }, [shortcuts]);
+    if (!isEmbed) localStorage.setItem('notchtiva.shortcuts', JSON.stringify(shortcuts));
+  }, [shortcuts, isEmbed]);
 
   useEffect(() => {
-    localStorage.setItem('notchtiva.water', JSON.stringify(waterLog));
-  }, [waterLog]);
+    if (!isEmbed) localStorage.setItem('notchtiva.water', JSON.stringify(waterLog));
+  }, [waterLog, isEmbed]);
+
+  useEffect(() => {
+    if (!isEmbed || window.parent === window) return;
+    const validTabs: PanelId[] = [
+      'music',
+      'web',
+      'notifications',
+      'widgets',
+      'shelf',
+      'clipboard',
+      'controls',
+      'launcher',
+      'calls',
+      'agents',
+    ];
+    const onMessage = (ev: MessageEvent) => {
+      if (ev.source !== window.parent) return;
+      if (ev.origin !== window.location.origin && ev.origin !== 'null') return;
+      const data = ev.data as { type?: string; tab?: string; mode?: string; preset?: string; open?: boolean } | null;
+      if (!data || typeof data.type !== 'string') return;
+
+      if (data.type === 'notchtiva:tab' && data.tab) {
+        const mapped = (data.tab === 'clip' ? 'clipboard' : data.tab) as PanelId;
+        if (validTabs.includes(mapped)) {
+          setSettingsOpen(false);
+          setActiveTab(mapped);
+          setExpanded(true);
+          setPinnedOpen(true);
+        }
+      } else if (data.type === 'notchtiva:posture') {
+        if (data.mode === 'open') {
+          setSettingsOpen(false);
+          setExpanded(true);
+          setPinnedOpen(true);
+        } else if (data.mode === 'pill') {
+          setSettingsOpen(false);
+          setPinnedOpen(false);
+          setExpanded(false);
+          updateConfig({ idleMode: 'sensor' });
+        } else if (data.mode === 'eyes') {
+          setSettingsOpen(false);
+          setPinnedOpen(false);
+          setExpanded(false);
+          updateConfig({ idleMode: 'mascot' });
+        }
+      } else if (data.type === 'notchtiva:preset') {
+        if (data.preset === 'bezel') {
+          updateConfig({
+            shape: 'notch',
+            theme: 'obsidian',
+            idleMode: 'sensor',
+            pureNotch: true,
+            albumTint: true,
+          });
+        } else if (data.preset === 'normal') {
+          updateConfig({
+            shape: 'notch',
+            theme: 'obsidian',
+            idleMode: 'sensor',
+            pureNotch: false,
+          });
+        } else if (data.preset === 'glass') {
+          updateConfig({
+            shape: 'island',
+            theme: 'liquid-glass',
+            idleMode: 'sensor',
+            pureNotch: false,
+          });
+        } else if (data.preset === 'capsule') {
+          updateConfig({
+            shape: 'island',
+            theme: 'obsidian',
+            idleMode: 'sensor',
+            pureNotch: false,
+          });
+        }
+      } else if (data.type === 'notchtiva:settings') {
+        setSettingsOpen((prev) => (typeof data.open === 'boolean' ? data.open : !prev));
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [isEmbed, updateConfig]);
+
+  useEffect(() => {
+    if (!isEmbed || window.parent === window) return;
+    const preset = config.shape === 'notch'
+      ? config.pureNotch
+        ? 'bezel'
+        : 'normal'
+      : config.theme === 'liquid-glass'
+        ? 'glass'
+        : 'capsule';
+    window.parent.postMessage(
+      {
+        type: 'notchtiva:state',
+        expanded,
+        activeTab,
+        settingsOpen,
+        preset,
+        idleMode: config.idleMode,
+      },
+      '*',
+    );
+  }, [isEmbed, expanded, activeTab, settingsOpen, config.shape, config.pureNotch, config.theme, config.idleMode]);
 
   const refreshAll = useCallback(async () => {
     const [m, a, c, s, cb, sf, ln, ag] = await Promise.all([
@@ -646,8 +807,8 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className={`notchtiva-root ${desktop ? 'desktop-overlay' : 'browser-preview'} wp-${config.previewWallpaper}`}>
-      {!desktop && (
+    <div className={`notchtiva-root ${desktop ? 'desktop-overlay' : isEmbed ? `embed-preview${settingsOpen ? ' is-settings-open' : ''}` : 'browser-preview'} wp-${config.previewWallpaper}`}>
+      {!desktop && !isEmbed && (
         <div className="preview-backdrop">
           <div className="preview-status-bar">
             <span className="preview-brand">Notchtiva</span>
