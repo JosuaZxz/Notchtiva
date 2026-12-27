@@ -66,7 +66,6 @@
       overflow-x: clip;
       scroll-behavior: smooth;
       scroll-padding-top: 84px;
-      scroll-snap-type: y proximity;
       caret-color: var(--amber);
       accent-color: var(--amber);
       color-scheme: dark;
@@ -385,7 +384,7 @@
         linear-gradient(0deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 8px, rgba(255, 255, 255, 0) 22px),
         linear-gradient(-56deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.42) 45%, rgba(255, 255, 255, 0.52) 49%, rgba(255, 255, 255, 0) 60%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.02) 100%),
-        linear-gradient(180deg, rgba(246, 243, 236, 0.86) 0%, rgba(238, 241, 246, 0.8) 100%);
+        linear-gradient(180deg, rgba(246, 243, 236, 0.95) 0%, rgba(238, 241, 246, 0.91) 100%);
     }
 
     .nav-rim {
@@ -810,69 +809,73 @@
       color: var(--ink-dark);
     }
 
-    /* Space-black machined aluminum pro laptop chassis wrapping the real Notchtiva app */
+    /* Bright anodized silver pro laptop chassis wrapping the real Notchtiva app */
     .laptop-chassis {
       position: relative;
       width: 100%;
-      padding: 0 28px;
+      padding: 0 32px;
       margin: 0 auto;
     }
 
     .laptop-lid {
       position: relative;
       width: 100%;
-      padding: 12px 12px 15px;
-      border-radius: 22px 22px 8px 8px;
-      background: linear-gradient(180deg, #404654 0%, #1d2129 3%, #0d0f14 96%, #181c24 100%);
+      padding: 3px;
+      border-radius: 22px 22px 7px 7px;
+      background: linear-gradient(180deg, #eff2f6 0%, #c8ced6 14%, #9da5b0 100%);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.34),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.09),
-        0 8px 24px rgba(0, 0, 0, 0.48);
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .laptop-bezel-inner {
+      padding: 10px 10px 13px;
+      border-radius: 19px 19px 5px 5px;
+      background: #060709;
     }
 
     .laptop-screen {
       position: relative;
       width: 100%;
-      height: clamp(396px, calc(100svh - 210px), 530px);
-      border-radius: 12px 12px 4px 4px;
-      border: 2px solid #040507;
+      height: clamp(396px, calc(100svh - 214px), 526px);
+      border-radius: 10px 10px 3px 3px;
       overflow: hidden;
       background:
-        url("./assets/preview/wallpaper.jpg") center 20% / cover no-repeat,
-        #16243d;
+        url("./assets/preview/wallpaper.jpg") center 14% / cover no-repeat,
+        #1f3047;
       transition: height 0.28s var(--ease-spring);
     }
 
     .laptop-screen.is-settings-open {
-      height: max(516px, clamp(396px, calc(100svh - 210px), 530px));
+      height: max(516px, clamp(396px, calc(100svh - 214px), 526px));
     }
 
     .laptop-hinge {
-      width: calc(100% - 26px);
-      height: 6px;
+      width: calc(100% - 22px);
+      height: 5px;
       margin: 0 auto;
-      background: linear-gradient(180deg, #06070a 0%, #1e232d 100%);
+      background: linear-gradient(180deg, #0b0d11 0%, #2a2f38 100%);
     }
 
     .laptop-deck {
       position: relative;
-      width: calc(100% + 56px);
-      height: 18px;
-      margin-left: -28px;
-      border-radius: 3px 3px 15px 15px;
+      width: calc(100% + 64px);
+      height: 20px;
+      margin-left: -32px;
+      border-radius: 3px 3px 16px 16px;
       background: linear-gradient(
         90deg,
-        #151820 0%,
-        #4c5464 4.5%,
-        #2b303a 12%,
-        #1e222b 50%,
-        #2b303a 88%,
-        #4c5464 95.5%,
-        #151820 100%
+        #9aa2ad 0%,
+        #f2f4f7 4%,
+        #dce1e8 11%,
+        #cfd5de 50%,
+        #dce1e8 89%,
+        #f2f4f7 96%,
+        #9aa2ad 100%
       );
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
-        inset 0 -4px 6px rgba(0, 0, 0, 0.62),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -5px 7px rgba(68, 76, 88, 0.48),
         0 26px 52px -12px rgba(0, 0, 0, 0.78);
     }
 
@@ -881,11 +884,13 @@
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 132px;
-      height: 7px;
-      border-radius: 0 0 9px 9px;
-      background: linear-gradient(180deg, #0b0d12 0%, #1b1f29 100%);
-      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+      width: 142px;
+      height: 8px;
+      border-radius: 0 0 10px 10px;
+      background: linear-gradient(180deg, #b8c0cb 0%, #eff2f6 82%, #d4dae2 100%);
+      box-shadow:
+        inset 0 1.5px 3px rgba(45, 52, 64, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.65);
     }
 
     .live-app-frame {
@@ -895,15 +900,21 @@
       height: 100%;
       border: 0;
       display: block;
-      background: #16243d;
+      background: #1f3047;
       color-scheme: dark;
     }
 
     .bezel-hint {
       margin-top: 1.05rem;
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.66);
+      color: rgba(255, 255, 255, 0.68);
       text-align: center;
+    }
+
+    .bezel-hint a {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     /* BAND 2: Warm Pearl Ivory 3D Curved Scenario Carousel + Dual CTAs */
@@ -1843,11 +1854,12 @@
       .hero-h1 { font-size: 1.95rem; margin-top: 12px; }
       .sim-ctrl-btn { min-height: 28px; padding: 0 8px; font-size: 11px; }
       .laptop-chassis { padding: 0; }
-      .laptop-lid { padding: 7px 7px 9px; border-radius: 16px 16px 6px 6px; }
-      .laptop-screen { height: 295px; border-radius: 9px 9px 3px 3px; }
+      .laptop-lid { padding: 2px; border-radius: 15px 15px 5px 5px; }
+      .laptop-bezel-inner { padding: 6px 6px 8px; border-radius: 13px 13px 4px 4px; }
+      .laptop-screen { height: 295px; border-radius: 8px 8px 3px 3px; }
       .laptop-screen.is-settings-open { height: 390px; }
-      .laptop-deck { width: 100%; margin-left: 0; height: 11px; border-radius: 2px 2px 10px 10px; }
-      .laptop-thumb-slot { width: 72px; height: 4px; }
+      .laptop-deck { width: 100%; margin-left: 0; height: 12px; border-radius: 2px 2px 10px 10px; }
+      .laptop-thumb-slot { width: 76px; height: 5px; }
       .live-app-frame { width: 148%; height: 148%; transform: scale(0.675); transform-origin: top left; }
       .ucs-stage { height: 282px; }
       .ucs-card { width: 266px; margin-left: -133px; }
@@ -1983,14 +1995,16 @@
 
           <div class="laptop-chassis">
             <div class="laptop-lid">
-              <div class="laptop-screen" id="simDesktop" aria-label="Live interactive Notchtiva desktop preview">
-                <iframe
-                  id="liveAppFrame"
-                  class="live-app-frame"
-                  src="./live-app/index.html?embed=1"
-                  title="Real Notchtiva v0.5.4 interactive desktop app"
-                  allow="clipboard-write"
-                ></iframe>
+              <div class="laptop-bezel-inner">
+                <div class="laptop-screen" id="simDesktop" aria-label="Live interactive Notchtiva desktop preview">
+                  <iframe
+                    id="liveAppFrame"
+                    class="live-app-frame"
+                    src="./live-app/index.html?embed=1"
+                    title="Real Notchtiva v0.5.4 interactive desktop app"
+                    allow="clipboard-write"
+                  ></iframe>
+                </div>
               </div>
             </div>
             <div class="laptop-hinge" aria-hidden="true"></div>
@@ -1998,7 +2012,11 @@
               <span class="laptop-thumb-slot"></span>
             </div>
           </div>
-          <p class="bezel-hint" data-i18n="live_hint">Real Notchtiva v0.5.4 build running live. Hover the bottom dots inside the notch to reach all 10 panels and Settings.</p>
+          <p class="bezel-hint">
+            <span data-i18n="live_hint">Real Notchtiva v0.5.4 build running live. Hover the bottom dots inside the notch to reach all 10 panels and Settings.</span>
+            &nbsp;&middot;&nbsp;
+            <a href="https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Marshall%E2%80%99s_Beach,_March_2018.jpg" target="_blank" rel="noopener noreferrer">Bridge photo: Frank Schulenburg (CC BY-SA 4.0)</a>
+          </p>
         </div>
       </div>
     </section>
@@ -2913,6 +2931,67 @@
 
       renderCarousel();
       renderGallery(false);
+      // Gentle non-trapping preview scroll magnet: snaps cleanly below navbar when settling near #previewFocus
+      const previewEl = document.getElementById('previewFocus');
+      if (previewEl && !reduceMotion) {
+        const bootedAt = performance.now();
+        const IDEAL_TOP = 76;
+        let settleTimer = 0;
+        let snapRaf = 0;
+        let autoSnapping = false;
+        let lockedPass = false;
+
+        const cancelSnap = () => {
+          if (snapRaf) {
+            cancelAnimationFrame(snapRaf);
+            snapRaf = 0;
+          }
+          autoSnapping = false;
+          clearTimeout(settleTimer);
+        };
+        ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+          window.addEventListener(evt, cancelSnap, { passive: true });
+        });
+
+        const animateScrollTo = (targetY) => {
+          if (snapRaf) cancelAnimationFrame(snapRaf);
+          const startY = window.scrollY;
+          const dist = targetY - startY;
+          if (Math.abs(dist) <= 1) return;
+          const duration = Math.min(360, Math.max(200, Math.abs(dist) * 1.4));
+          const t0 = performance.now();
+          autoSnapping = true;
+          const step = (now) => {
+            const p = Math.min(1, (now - t0) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            window.scrollTo({ top: startY + dist * eased, behavior: 'instant' });
+            if (p < 1) {
+              snapRaf = requestAnimationFrame(step);
+            } else {
+              snapRaf = 0;
+              autoSnapping = false;
+            }
+          };
+          snapRaf = requestAnimationFrame(step);
+        };
+
+        window.addEventListener('scroll', () => {
+          if (autoSnapping || performance.now() - bootedAt < 500) return;
+          clearTimeout(settleTimer);
+          const distFromIdeal = previewEl.getBoundingClientRect().top - IDEAL_TOP;
+          if (Math.abs(distFromIdeal) > 360) lockedPass = false;
+          settleTimer = setTimeout(() => {
+            if (lockedPass || window.innerWidth <= 600 || window.scrollY < 100) return;
+            const curTop = previewEl.getBoundingClientRect().top;
+            const delta = curTop - IDEAL_TOP;
+            if (Math.abs(delta) > 8 && curTop >= -240 && curTop <= 380) {
+              lockedPass = true;
+              const targetY = Math.max(0, Math.round(window.scrollY + delta));
+              animateScrollTo(targetY);
+            }
+          }, 140);
+        }, { passive: true });
+      }
       requestAnimationFrame(() => {
         moveThumb(filterSeg, filterThumb, document.querySelector('.filter-btn[aria-pressed="true"]'));
         moveThumb(instSeg, instThumb, document.querySelector('.inst-tab[aria-selected="true"]'));

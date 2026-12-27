@@ -321,7 +321,7 @@ function drawSimulatedDesktopPatch(
     if (vpAspect > imgAspect) {
       drawW = vw;
       drawH = vw / imgAspect;
-      offY = (vh - drawH) * 0.2;
+      offY = (vh - drawH) * 0.14;
     } else {
       drawH = vh;
       drawW = vh * imgAspect;
