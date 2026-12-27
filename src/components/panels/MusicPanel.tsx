@@ -12,6 +12,32 @@ interface LyricLine {
 }
 
 const PREVIEW_LYRICS: Record<string, LyricLine[]> = {
+  'Afterglow Drive': [
+    { time: 0, text: 'windows down along the coastal bend' },
+    { time: 18, text: 'amber sky where quiet highways end' },
+    { time: 38, text: 'headlights fade across the silver sea' },
+    { time: 58, text: 'holding onto how this evening feels' },
+    { time: 76, text: 'salt air drifting through the stereo hum' },
+    { time: 98, text: 'miles behind us, night has just begun' },
+    { time: 124, text: 'keep the horizon warm until the dawn' },
+    { time: 152, text: 'even after every mile is gone' },
+  ],
+  'Rain on Shinjuku': [
+    { time: 0, text: 'silver raindrops tracing down the pane' },
+    { time: 20, text: 'lanterns blur beneath the midnight train' },
+    { time: 42, text: 'neon puddles shimmer blue and rose' },
+    { time: 65, text: 'every corner keeps the warmth we chose' },
+    { time: 90, text: 'footsteps echo softly down the lane' },
+    { time: 118, text: 'staying quiet while the windows drain' },
+  ],
+  Greenhouse: [
+    { time: 0, text: 'early morning breaks through misty glass' },
+    { time: 19, text: 'golden beams where quiet shadows pass' },
+    { time: 40, text: 'emerald leaves still holding overnight rain' },
+    { time: 62, text: 'warmth returning softly once again' },
+    { time: 88, text: 'breathing slow beneath the cedar frame' },
+    { time: 116, text: 'nothing rushes when the day stays calm' },
+  ],
   'Neon Harbor': [
     { time: 0, text: 'harbor lights across the bay' },
     { time: 6, text: 'sodium reflections drift away' },

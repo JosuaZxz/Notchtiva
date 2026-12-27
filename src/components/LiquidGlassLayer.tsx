@@ -276,13 +276,67 @@ function compileShader(gl: WebGL2RenderingContext, type: number, src: string): W
   return sh;
 }
 
+let embedWallpaperImg: HTMLImageElement | null = null;
+let embedWallpaperLoaded = false;
+let embedWallpaperRequested = false;
+const embedWallpaperListeners = new Set<() => void>();
+
+function getEmbedWallpaperImg(onReady?: () => void): HTMLImageElement | null {
+  if (typeof window === 'undefined' || document.documentElement.dataset.embed !== '1') return null;
+  if (!embedWallpaperRequested) {
+    embedWallpaperRequested = true;
+    const img = new Image();
+    img.src = './wallpaper.jpg';
+    img.onload = () => {
+      embedWallpaperImg = img;
+      embedWallpaperLoaded = true;
+      embedWallpaperListeners.forEach((cb) => cb());
+      embedWallpaperListeners.clear();
+    };
+  }
+  if (!embedWallpaperLoaded && onReady) embedWallpaperListeners.add(onReady);
+  return embedWallpaperLoaded ? embedWallpaperImg : null;
+}
+
 function drawSimulatedDesktopPatch(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   wallpaper: 'aurora' | 'snow' | 'bloom',
   timeSec: number,
+  onReady?: () => void,
 ) {
+  const wpImg = getEmbedWallpaperImg(onReady);
+  if (wpImg && wpImg.naturalWidth > 0 && wpImg.naturalHeight > 0) {
+    const vw = window.innerWidth || 920;
+    const vh = window.innerHeight || 520;
+    const iw = wpImg.naturalWidth;
+    const ih = wpImg.naturalHeight;
+    const imgAspect = iw / ih;
+    const vpAspect = vw / vh;
+    let drawW = vw;
+    let drawH = vh;
+    let offX = 0;
+    let offY = 0;
+    if (vpAspect > imgAspect) {
+      drawW = vw;
+      drawH = vw / imgAspect;
+      offY = (vh - drawH) * 0.42;
+    } else {
+      drawH = vh;
+      drawW = vh * imgAspect;
+      offX = (vw - drawW) * 0.5;
+    }
+    const stageLeft = (vw - STAGE_W) * 0.5;
+    const sx = ((stageLeft - offX) / drawW) * iw;
+    const sy = ((0 - offY) / drawH) * ih;
+    const sw = (STAGE_W / drawW) * iw;
+    const sh = (STAGE_H / drawH) * ih;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(wpImg, sx, sy, sw, sh, 0, 0, w, h);
+    return;
+  }
+
   ctx.clearRect(0, 0, w, h);
   if (wallpaper === 'snow') {
     const g = ctx.createLinearGradient(0, 0, 0, h);
@@ -675,10 +729,18 @@ export const LiquidGlassLayer: React.FC<Props> = ({
         const sctx = sc.getContext('2d');
         if (sctx) {
           const tSec = reducedMotion ? 0 : (now - start) / 1000;
-          drawSimulatedDesktopPatch(sctx, sc.width, sc.height, g.previewWallpaper, tSec);
+          drawSimulatedDesktopPatch(sctx, sc.width, sc.height, g.previewWallpaper, tSec, () => {
+            requestDrawRef.current?.();
+          });
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sc);
           hasTex = 1;
-          avgLuma = g.previewWallpaper === 'snow' ? 0.82 : g.previewWallpaper === 'bloom' ? 0.56 : 0.25;
+          avgLuma = embedWallpaperLoaded
+            ? 0.36
+            : g.previewWallpaper === 'snow'
+              ? 0.82
+              : g.previewWallpaper === 'bloom'
+                ? 0.56
+                : 0.25;
           onAvgLuma?.(avgLuma);
         }
       }

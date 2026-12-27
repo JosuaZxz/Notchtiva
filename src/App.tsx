@@ -453,12 +453,20 @@ export const App: React.FC = () => {
           setSettingsOpen(false);
           setPinnedOpen(false);
           setExpanded(false);
-          updateConfig({ idleMode: 'sensor' });
+          setConfig((prev) => ({
+            ...prev,
+            idleMode: 'sensor',
+            ...(prev.pureNotch ? { shape: 'notch', pureNotch: false } : {}),
+          }));
         } else if (data.mode === 'eyes') {
           setSettingsOpen(false);
           setPinnedOpen(false);
           setExpanded(false);
-          updateConfig({ idleMode: 'mascot' });
+          setConfig((prev) => ({
+            ...prev,
+            idleMode: 'mascot',
+            ...(prev.pureNotch ? { shape: 'notch', pureNotch: false } : {}),
+          }));
         }
       } else if (data.type === 'notchtiva:preset') {
         if (data.preset === 'bezel') {
@@ -807,7 +815,10 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className={`notchtiva-root ${desktop ? 'desktop-overlay' : isEmbed ? `embed-preview${settingsOpen ? ' is-settings-open' : ''}` : 'browser-preview'} wp-${config.previewWallpaper}`}>
+    <div
+      className={`notchtiva-root ${desktop ? 'desktop-overlay' : isEmbed ? `embed-preview${settingsOpen ? ' is-settings-open' : ''}` : 'browser-preview'} wp-${config.previewWallpaper}`}
+      style={isEmbed ? { backgroundImage: 'url(./wallpaper.jpg)' } : undefined}
+    >
       {!desktop && !isEmbed && (
         <div className="preview-backdrop">
           <div className="preview-status-bar">

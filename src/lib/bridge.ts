@@ -51,6 +51,32 @@ const PREVIEW_TRACKS: PreviewTrack[] = [
   },
 ];
 
+const EMBED_TRACKS: PreviewTrack[] = [
+  {
+    title: 'Afterglow Drive',
+    artist: 'Raka Pradana',
+    album: 'Coastal Static',
+    durationSec: 218,
+    cover: './cover-afterglow.jpg',
+  },
+  {
+    title: 'Rain on Shinjuku',
+    artist: 'Sora Takahashi',
+    album: 'Platform 9',
+    durationSec: 248,
+    cover: './cover-rain.jpg',
+  },
+  {
+    title: 'Greenhouse',
+    artist: 'Nadia Halim',
+    album: 'Late April',
+    durationSec: 196,
+    cover: './cover-greenhouse.jpg',
+  },
+];
+
+let activePreviewTracks: PreviewTrack[] = PREVIEW_TRACKS;
+
 const previewStore = {
   trackIdx: 2,
   isPlaying: true,
@@ -75,15 +101,15 @@ function currentPreviewMedia(): MediaInfo {
   const now = Date.now();
   const dt = (now - previewStore.lastTick) / 1000;
   previewStore.lastTick = now;
-  const track = PREVIEW_TRACKS[previewStore.trackIdx];
+  const track = activePreviewTracks[previewStore.trackIdx % activePreviewTracks.length];
   if (previewStore.isPlaying) {
     previewStore.posSec += dt;
     if (previewStore.posSec >= track.durationSec) {
-      previewStore.trackIdx = (previewStore.trackIdx + 1) % PREVIEW_TRACKS.length;
+      previewStore.trackIdx = (previewStore.trackIdx + 1) % activePreviewTracks.length;
       previewStore.posSec = 0;
     }
   }
-  const active = PREVIEW_TRACKS[previewStore.trackIdx];
+  const active = activePreviewTracks[previewStore.trackIdx % activePreviewTracks.length];
   if (!previewStore.hasMediaSession) {
     return {
       hasSession: false,
@@ -126,10 +152,10 @@ export const bridge = {
     if (!isTauriRuntime()) {
       if (action === 'play_pause') previewStore.isPlaying = !previewStore.isPlaying;
       else if (action === 'next') {
-        previewStore.trackIdx = (previewStore.trackIdx + 1) % PREVIEW_TRACKS.length;
+        previewStore.trackIdx = (previewStore.trackIdx + 1) % activePreviewTracks.length;
         previewStore.posSec = 0;
       } else if (action === 'previous') {
-        previewStore.trackIdx = (previewStore.trackIdx - 1 + PREVIEW_TRACKS.length) % PREVIEW_TRACKS.length;
+        previewStore.trackIdx = (previewStore.trackIdx - 1 + activePreviewTracks.length) % activePreviewTracks.length;
         previewStore.posSec = 0;
       } else if (action === 'seek' && typeof seekSec === 'number') {
         previewStore.posSec = seekSec;
@@ -569,6 +595,10 @@ export const bridge = {
         },
       ];
     }
+    activePreviewTracks = EMBED_TRACKS;
+    previewStore.trackIdx = 0;
+    previewStore.posSec = 64;
+    previewStore.lastTick = Date.now();
     previewStore.hasMediaSession = true;
     previewStore.isPlaying = true;
   },

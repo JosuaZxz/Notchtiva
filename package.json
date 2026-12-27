@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:web-preview": "tsc && vite build --base=./ --outDir=docs/live-app --emptyOutDir",
+    "build:web-preview": "tsc && vite build -c vite.preview.config.ts",
     "preview": "vite preview",
     "tauri": "tauri",
     "install:local": "powershell -ExecutionPolicy Bypass -File scripts/install-local.ps1",

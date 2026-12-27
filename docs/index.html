@@ -766,7 +766,7 @@
 
     /* Unified Single Compact Toolbar + Fading Black Monitor Bezel */
     .bezel-wrap {
-      width: min(100%, 940px);
+      width: min(100%, 960px);
       min-width: 0;
       margin-top: 2rem;
     }
@@ -806,23 +806,76 @@
       color: var(--ink-dark);
     }
 
-    .ha-screen {
+    /* Minimalist space-dark aluminum laptop frame wrapping the real Notchtiva app */
+    .laptop-chassis {
       position: relative;
       width: 100%;
-      height: 268px;
-      border-radius: 28px 28px 0 0;
-      border: 6px solid #06070a;
-      border-bottom: 0;
-      overflow: hidden;
-      background:
-        radial-gradient(60% 70% at 50% 38%, rgba(92, 134, 255, 0.42), transparent 68%),
-        radial-gradient(45% 55% at 28% 58%, rgba(123, 75, 255, 0.28), transparent 72%),
-        linear-gradient(180deg, #0e1836 0%, #16244f 58%, #0f1628 100%);
-      transition: height 0.34s var(--ease-spring);
+      padding: 0 22px;
+      margin: 0 auto;
     }
 
-    .ha-screen.is-settings-open {
+    .laptop-lid {
+      position: relative;
+      width: 100%;
+      padding: 11px 11px 13px;
+      border-radius: 24px 24px 8px 8px;
+      background: linear-gradient(180deg, #3c424f 0%, #1d2129 4%, #0f1116 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .laptop-screen {
+      position: relative;
+      width: 100%;
       height: 516px;
+      border-radius: 13px 13px 4px 4px;
+      border: 2px solid #040507;
+      overflow: hidden;
+      background:
+        url("./assets/preview/wallpaper.jpg") center 42% / cover no-repeat,
+        #0e1836;
+    }
+
+    .laptop-hinge {
+      width: calc(100% - 28px);
+      height: 5px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #07080b 0%, #1c2028 100%);
+    }
+
+    .laptop-deck {
+      position: relative;
+      width: calc(100% + 44px);
+      height: 16px;
+      margin-left: -22px;
+      border-radius: 3px 3px 14px 14px;
+      background: linear-gradient(
+        90deg,
+        #1a1d25 0%,
+        #444b5a 5%,
+        #2b303a 16%,
+        #232730 50%,
+        #2b303a 84%,
+        #444b5a 95%,
+        #1a1d25 100%
+      );
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.55),
+        0 24px 46px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    .laptop-thumb-slot {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 116px;
+      height: 6px;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(180deg, #0e1016 0%, #1c2029 100%);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .live-app-frame {
@@ -837,7 +890,7 @@
     }
 
     .bezel-hint {
-      margin-top: 0.55rem;
+      margin-top: 1.05rem;
       font-size: 12px;
       color: rgba(255, 255, 255, 0.66);
       text-align: center;
@@ -1779,8 +1832,12 @@
       .h-eye { width: 10px; height: 15px; }
       .hero-h1 { font-size: 1.95rem; margin-top: 12px; }
       .sim-ctrl-btn { min-height: 28px; padding: 0 8px; font-size: 11px; }
-      .ha-screen { height: 210px; border-width: 4px; border-radius: 22px 22px 0 0; }
-      .ha-screen.is-settings-open { height: 390px; }
+      .laptop-chassis { padding: 0; }
+      .laptop-lid { padding: 7px 7px 9px; border-radius: 16px 16px 6px 6px; }
+      .laptop-screen { height: 295px; border-radius: 9px 9px 3px 3px; }
+      .laptop-screen.is-settings-open { height: 390px; }
+      .laptop-deck { width: 100%; margin-left: 0; height: 11px; border-radius: 2px 2px 10px 10px; }
+      .laptop-thumb-slot { width: 72px; height: 4px; }
       .live-app-frame { width: 148%; height: 148%; transform: scale(0.675); transform-origin: top left; }
       .ucs-stage { height: 282px; }
       .ucs-card { width: 266px; margin-left: -133px; }
@@ -1914,14 +1971,22 @@
             </div>
           </div>
 
-          <div class="ha-screen" id="simDesktop" aria-label="Live interactive Notchtiva desktop preview">
-            <iframe
-              id="liveAppFrame"
-              class="live-app-frame"
-              src="./live-app/index.html?embed=1"
-              title="Real Notchtiva v0.5.4 interactive desktop app"
-              allow="clipboard-write"
-            ></iframe>
+          <div class="laptop-chassis">
+            <div class="laptop-lid">
+              <div class="laptop-screen" id="simDesktop" aria-label="Live interactive Notchtiva desktop preview">
+                <iframe
+                  id="liveAppFrame"
+                  class="live-app-frame"
+                  src="./live-app/index.html?embed=1"
+                  title="Real Notchtiva v0.5.4 interactive desktop app"
+                  allow="clipboard-write"
+                ></iframe>
+              </div>
+            </div>
+            <div class="laptop-hinge" aria-hidden="true"></div>
+            <div class="laptop-deck" aria-hidden="true">
+              <span class="laptop-thumb-slot"></span>
+            </div>
           </div>
           <p class="bezel-hint" data-i18n="live_hint">Real Notchtiva v0.5.4 build running live. Hover the bottom dots inside the notch to reach all 10 panels and Settings.</p>
         </div>
