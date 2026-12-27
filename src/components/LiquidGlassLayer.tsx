@@ -321,7 +321,7 @@ function drawSimulatedDesktopPatch(
     if (vpAspect > imgAspect) {
       drawW = vw;
       drawH = vw / imgAspect;
-      offY = (vh - drawH) * 0.42;
+      offY = (vh - drawH) * 0.2;
     } else {
       drawH = vh;
       drawW = vh * imgAspect;
@@ -735,7 +735,7 @@ export const LiquidGlassLayer: React.FC<Props> = ({
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sc);
           hasTex = 1;
           avgLuma = embedWallpaperLoaded
-            ? 0.36
+            ? 0.5
             : g.previewWallpaper === 'snow'
               ? 0.82
               : g.previewWallpaper === 'bloom'

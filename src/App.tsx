@@ -21,6 +21,7 @@ import { bridge, isTauriRuntime } from './lib/bridge';
 import { AlbumPalette, extractAlbumPalette } from './lib/themes';
 import { computePrayerSnapshot } from './lib/prayer';
 import { DynamicIsland } from './components/DynamicIsland';
+import { EmbedDesktopChrome } from './components/EmbedDesktopChrome';
 import { SettingsModal } from './components/SettingsModal';
 
 const DEFAULT_CONFIG: NotchtivaConfig = {
@@ -189,8 +190,8 @@ export const App: React.FC = () => {
   const isSettingsView =
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'settings';
   const [config, setConfig] = useState<NotchtivaConfig>(loadInitialConfig);
-  const [expanded, setExpanded] = useState(() => (isTauriRuntime() || isEmbed) && !isSettingsView);
-  const [pinnedOpen, setPinnedOpen] = useState(() => isEmbed);
+  const [expanded, setExpanded] = useState(() => isTauriRuntime() && !isSettingsView);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [activeTab, setActiveTab] = useState<PanelId>('music');
   const [splitLyrics, setSplitLyrics] = useState(false);
@@ -347,11 +348,11 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.dataset.runtime = desktop ? 'tauri' : 'browser';
-    if (isEmbed) {
-      document.documentElement.dataset.embed = '1';
-      bridge.seedEmbedPreview();
-      return;
-    }
+      if (isEmbed) {
+        document.documentElement.dataset.embed = '1';
+        bridge.seedEmbedPreview();
+        return;
+      }
     if (desktop && !isSettingsView && !localStorage.getItem('notchtiva.welcomed')) {
       localStorage.setItem('notchtiva.welcomed', '1');
       pushToast('Notchtiva ready · Hover top edge', '#F2A93B');
@@ -819,6 +820,21 @@ export const App: React.FC = () => {
       className={`notchtiva-root ${desktop ? 'desktop-overlay' : isEmbed ? `embed-preview${settingsOpen ? ' is-settings-open' : ''}` : 'browser-preview'} wp-${config.previewWallpaper}`}
       style={isEmbed ? { backgroundImage: 'url(./wallpaper.jpg)' } : undefined}
     >
+      {isEmbed && (
+        <EmbedDesktopChrome
+          activeTab={activeTab}
+          expanded={expanded}
+          settingsOpen={settingsOpen}
+          onSelectTab={(tab) => {
+            setSettingsOpen(false);
+            setActiveTab(tab);
+            setExpanded(true);
+            setPinnedOpen(true);
+          }}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
+
       {!desktop && !isEmbed && (
         <div className="preview-backdrop">
           <div className="preview-status-bar">
