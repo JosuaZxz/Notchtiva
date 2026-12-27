@@ -172,7 +172,14 @@ function isEmbedPreview(): boolean {
 
 function loadInitialConfig(): NotchtivaConfig {
   if (isEmbedPreview()) {
-    return { ...DEFAULT_CONFIG, idleMode: 'sensor', previewWallpaper: 'bloom' };
+    return {
+      ...DEFAULT_CONFIG,
+      shape: 'notch',
+      pureNotch: false,
+      theme: 'obsidian',
+      idleMode: 'sensor',
+      previewWallpaper: 'bloom',
+    };
   }
   const loaded = loadJson(
     'notchtiva.config.v2',
