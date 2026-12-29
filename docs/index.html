@@ -1446,13 +1446,11 @@
       height: 100%;
       object-fit: contain;
       object-position: center top;
-      transition: opacity 0.24s var(--ease-out), filter 0.26s var(--ease-out), transform 0.32s var(--ease-out);
+      transition: opacity 0.14s var(--ease-out);
     }
 
-    .stage-frame img.is-swapping {
-      opacity: 0;
-      filter: blur(6px);
-      transform: scale(0.985);
+    .stage-frame img.is-loading {
+      opacity: 0.55;
     }
 
     .inspector-meta {
@@ -2242,7 +2240,7 @@
         <div class="inspector-grid">
           <div class="inspector-stage">
             <figure class="stage-frame">
-              <img id="galImg" src="./screenshots/notchtiva-music.png" alt="Selected Notchtiva build capture" width="760" height="530" />
+              <img id="galImg" src="./screenshots/notchtiva-music.webp" alt="Selected Notchtiva build capture" width="760" height="530" decoding="async" />
             </figure>
           </div>
 
@@ -2436,7 +2434,7 @@
       <button type="button" class="lb-btn" id="lbClose" aria-label="Close lightbox">Close (Esc)</button>
     </div>
     <div class="lb-frame">
-      <img id="lbImg" src="./screenshots/notchtiva-music.png" alt="" width="760" height="530" />
+      <img id="lbImg" src="./screenshots/notchtiva-music.webp" alt="" width="760" height="530" decoding="async" />
     </div>
     <div class="lb-foot">
       <p id="lbDesc" style="font-size:13.5px; color:rgba(255,255,255,0.82); flex:1;">Capture preview</p>
@@ -2452,23 +2450,23 @@
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const VIEWS = [
-        { key: 'music', cat: 'media', file: 'notchtiva-music.png', keybind: 'Ctrl+Alt+P', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Music & LRCLIB Lyrics', id_title: 'Musik & Lirik LRCLIB', en_sub: 'Adaptive album gradient, wavy scrubber, and synced lyrics.', id_sub: 'Gradien sampul album, scrubber gelombang, dan lirik sinkron.' },
-        { key: 'idle_clock', cat: 'media', file: 'notchtiva-idle-clock.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Clock & Media Strip', id_title: 'Kapsul Jam & Info Lagu', en_sub: 'Compact top-edge pill with live time and sensor dot.', id_sub: 'Kapsul ringkas dengan jam dan indikator sensor.' },
-        { key: 'idle_capsule', cat: 'media', file: 'notchtiva-idle-capsule.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Capsule Style', id_title: 'Gaya Kapsul', en_sub: 'Soft pill silhouette blending beside status icons.', id_sub: 'Siluet kapsul bersih di tepi atas layar.' },
-        { key: 'idle_eyes', cat: 'media', file: 'notchtiva-idle-eyes.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Cursor Eyes', id_title: 'Animasi Mata', en_sub: 'Lightweight cursor-tracking eyes preset.', id_sub: 'Preset mata ringan yang mengikuti kursor.' },
-        { key: 'idle_minimal', cat: 'media', file: 'notchtiva-idle-minimal.png', keybind: 'Ctrl+Alt+H', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Minimal Bar', id_title: 'Bar Minimal', en_sub: 'Thin indicator expanding on hover or click.', id_sub: 'Indikator tipis yang terbuka saat disentuh.' },
-        { key: 'settings', cat: 'media', file: 'notchtiva-settings.png', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Preferences & Style', id_title: 'Pengaturan & Gaya', en_sub: 'Shape, theme, Liquid Glass, and hotkeys.', id_sub: 'Bentuk, tema, Liquid Glass, dan pintasan.' },
-        { key: 'focus', cat: 'daily', file: 'notchtiva-glass-widgets.png', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Focus & Vitals', id_title: 'Fokus & Sistem', en_sub: 'Pomodoro cycles, CPU/RAM vitals, and weather.', id_sub: 'Timer fokus, beban CPU/RAM, dan cuaca.' },
-        { key: 'prayer', cat: 'daily', file: 'notchtiva-prayer.png', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Solar Prayer Arc', id_title: 'Jadwal Shalat', en_sub: 'Daylight solar path with countdown and mute.', id_sub: 'Kurva matahari dengan hitung mundur waktu shalat.' },
-        { key: 'water', cat: 'daily', file: 'notchtiva-water.png', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Hydration Tracker', id_title: 'Pengingat Minum', en_sub: 'One-click 250 ml logging toward your daily goal.', id_sub: 'Catat 250 ml air sekali klik untuk target harian.' },
-        { key: 'web_math', cat: 'daily', file: 'notchtiva-web-math.png', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Calc, FX & Note', id_title: 'Calc, FX & Catatan', en_sub: 'Math, 12 live currencies, timezones, and notes.', id_sub: 'Matematika, 12 kurs live, zona waktu, dan catatan.' },
-        { key: 'reminders', cat: 'daily', file: 'notchtiva-reminders.png', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Quick Timers', id_title: 'Pengingat Cepat', en_sub: 'Short alarms and break timers from the notch.', id_sub: 'Alarm jeda singkat langsung dari bilah atas.' },
-        { key: 'controls', cat: 'system', file: 'notchtiva-controls.png', keybind: 'Ctrl+Alt+M', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'Controls & Keep Awake', id_title: 'Kontrol & Keep Awake', en_sub: 'Volume, brightness, mic mute, and Keep Awake.', id_sub: 'Volume, kecerahan, mic mute, dan Keep Awake.' },
-        { key: 'clipboard', cat: 'system', file: 'notchtiva-clipboard.png', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'Clipboard Vault', id_title: 'Riwayat Clipboard', en_sub: 'Search and pin recent copied items.', id_sub: 'Cari dan sematkan riwayat teks tersalin.' },
-        { key: 'launcher', cat: 'system', file: 'notchtiva-launcher.png', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'App Launcher', id_title: 'Peluncur Aplikasi', en_sub: 'Pin daily apps to keep the taskbar clean.', id_sub: 'Sematkan aplikasi harian agar taskbar lega.' },
-        { key: 'calls', cat: 'system', file: 'notchtiva-calls.png', keybind: 'Ctrl+Alt+M', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'Meeting & Mic', id_title: 'Panggilan & Mic', en_sub: 'Live mic status and instant mute.', id_sub: 'Status mikrofon dan mute instan.' },
-        { key: 'shelf', cat: 'system', file: 'notchtiva-shelf.png', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'File Shelf & LAN', id_title: 'Rak File & LAN', en_sub: 'Stage dragged files or send to phone on Wi-Fi.', id_sub: 'Taruh berkas sementara atau kirim lewat Wi-Fi.' },
-        { key: 'agents', cat: 'system', file: 'notchtiva-agents.png', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'AI Agent Activity', id_title: 'Aktivitas Agen AI', en_sub: 'Monitor local coding CLI runs at a glance.', id_sub: 'Pantau aktivitas agen pemrograman lokal.' }
+        { key: 'music', cat: 'media', file: 'notchtiva-music.webp', keybind: 'Ctrl+Alt+P', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Music & LRCLIB Lyrics', id_title: 'Musik & Lirik LRCLIB', en_sub: 'Adaptive album gradient, wavy scrubber, and synced lyrics.', id_sub: 'Gradien sampul album, scrubber gelombang, dan lirik sinkron.' },
+        { key: 'idle_clock', cat: 'media', file: 'notchtiva-idle-clock.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Clock & Media Strip', id_title: 'Kapsul Jam & Info Lagu', en_sub: 'Compact top-edge pill with live time and sensor dot.', id_sub: 'Kapsul ringkas dengan jam dan indikator sensor.' },
+        { key: 'idle_capsule', cat: 'media', file: 'notchtiva-idle-capsule.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Capsule Style', id_title: 'Gaya Kapsul', en_sub: 'Soft pill silhouette blending beside status icons.', id_sub: 'Siluet kapsul bersih di tepi atas layar.' },
+        { key: 'idle_eyes', cat: 'media', file: 'notchtiva-idle-eyes.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Cursor Eyes', id_title: 'Animasi Mata', en_sub: 'Lightweight cursor-tracking eyes preset.', id_sub: 'Preset mata ringan yang mengikuti kursor.' },
+        { key: 'idle_minimal', cat: 'media', file: 'notchtiva-idle-minimal.webp', keybind: 'Ctrl+Alt+H', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Minimal Bar', id_title: 'Bar Minimal', en_sub: 'Thin indicator expanding on hover or click.', id_sub: 'Indikator tipis yang terbuka saat disentuh.' },
+        { key: 'settings', cat: 'media', file: 'notchtiva-settings.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Idle & Media', id_cat: 'Diam & Media', en_title: 'Preferences & Style', id_title: 'Pengaturan & Gaya', en_sub: 'Shape, theme, Liquid Glass, and hotkeys.', id_sub: 'Bentuk, tema, Liquid Glass, dan pintasan.' },
+        { key: 'focus', cat: 'daily', file: 'notchtiva-glass-widgets.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Focus & Vitals', id_title: 'Fokus & Sistem', en_sub: 'Pomodoro cycles, CPU/RAM vitals, and weather.', id_sub: 'Timer fokus, beban CPU/RAM, dan cuaca.' },
+        { key: 'prayer', cat: 'daily', file: 'notchtiva-prayer.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Solar Prayer Arc', id_title: 'Jadwal Shalat', en_sub: 'Daylight solar path with countdown and mute.', id_sub: 'Kurva matahari dengan hitung mundur waktu shalat.' },
+        { key: 'water', cat: 'daily', file: 'notchtiva-water.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Hydration Tracker', id_title: 'Pengingat Minum', en_sub: 'One-click 250 ml logging toward your daily goal.', id_sub: 'Catat 250 ml air sekali klik untuk target harian.' },
+        { key: 'web_math', cat: 'daily', file: 'notchtiva-web-math.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Calc, FX & Note', id_title: 'Calc, FX & Catatan', en_sub: 'Math, 12 live currencies, timezones, and notes.', id_sub: 'Matematika, 12 kurs live, zona waktu, dan catatan.' },
+        { key: 'reminders', cat: 'daily', file: 'notchtiva-reminders.webp', keybind: 'Ctrl+Alt+N', en_cat: 'Daily & Calc', id_cat: 'Harian & Hitung', en_title: 'Quick Timers', id_title: 'Pengingat Cepat', en_sub: 'Short alarms and break timers from the notch.', id_sub: 'Alarm jeda singkat langsung dari bilah atas.' },
+        { key: 'controls', cat: 'system', file: 'notchtiva-controls.webp', keybind: 'Ctrl+Alt+M', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'Controls & Keep Awake', id_title: 'Kontrol & Keep Awake', en_sub: 'Volume, brightness, mic mute, and Keep Awake.', id_sub: 'Volume, kecerahan, mic mute, dan Keep Awake.' },
+        { key: 'clipboard', cat: 'system', file: 'notchtiva-clipboard.webp', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'Clipboard Vault', id_title: 'Riwayat Clipboard', en_sub: 'Search and pin recent copied items.', id_sub: 'Cari dan sematkan riwayat teks tersalin.' },
+        { key: 'launcher', cat: 'system', file: 'notchtiva-launcher.webp', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'App Launcher', id_title: 'Peluncur Aplikasi', en_sub: 'Pin daily apps to keep the taskbar clean.', id_sub: 'Sematkan aplikasi harian agar taskbar lega.' },
+        { key: 'calls', cat: 'system', file: 'notchtiva-calls.webp', keybind: 'Ctrl+Alt+M', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'Meeting & Mic', id_title: 'Panggilan & Mic', en_sub: 'Live mic status and instant mute.', id_sub: 'Status mikrofon dan mute instan.' },
+        { key: 'shelf', cat: 'system', file: 'notchtiva-shelf.webp', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'File Shelf & LAN', id_title: 'Rak File & LAN', en_sub: 'Stage dragged files or send to phone on Wi-Fi.', id_sub: 'Taruh berkas sementara atau kirim lewat Wi-Fi.' },
+        { key: 'agents', cat: 'system', file: 'notchtiva-agents.webp', keybind: 'Ctrl+Alt+N', en_cat: 'System & AI', id_cat: 'Sistem & AI', en_title: 'AI Agent Activity', id_title: 'Aktivitas Agen AI', en_sub: 'Monitor local coding CLI runs at a glance.', id_sub: 'Pantau aktivitas agen pemrograman lokal.' }
       ];
 
       const CASES = [
@@ -2807,29 +2805,98 @@
         thumbEl.style.transform = `translate3d(${Math.round(br.left - sr.left)}px, 0, 0)`;
       }
 
-      // 6. 17-View Gallery with Cross-Blur Swap & Lightbox
+      // 6. 17-View Gallery with Preloaded Instant Swap & Lightbox
       const galImg = document.getElementById('galImg');
       const filterSeg = document.getElementById('filterSeg');
       const filterThumb = document.getElementById('filterThumb');
       const getFiltered = () => galCat === 'all' ? VIEWS : VIEWS.filter((v) => v.cat === galCat);
+      const galReady = new Set();
+      const galInflight = new Map();
+      let galPreloadStarted = false;
+      let galReqId = 0;
 
-      function renderGallery(animate) {
+      function warmShot(file) {
+        const src = `./screenshots/${file}`;
+        if (galReady.has(src)) return Promise.resolve();
+        if (galInflight.has(src)) return galInflight.get(src);
+        const p = new Promise((resolve) => {
+          const im = new Image();
+          im.decoding = 'async';
+          const finish = () => {
+            galReady.add(src);
+            galInflight.delete(src);
+            resolve();
+          };
+          im.onload = () => {
+            if (typeof im.decode === 'function') im.decode().catch(() => {}).finally(finish);
+            else finish();
+          };
+          im.onerror = () => {
+            galInflight.delete(src);
+            resolve();
+          };
+          im.src = src;
+        });
+        galInflight.set(src, p);
+        return p;
+      }
+
+      function preloadAllShots() {
+        if (galPreloadStarted) return;
+        galPreloadStarted = true;
+        VIEWS.forEach((v) => warmShot(v.file));
+      }
+
+      const viewsSection = document.getElementById('views');
+      if (viewsSection && 'IntersectionObserver' in window) {
+        const preIo = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            preloadAllShots();
+            preIo.disconnect();
+          }
+        }, { rootMargin: '900px 0px' });
+        preIo.observe(viewsSection);
+      }
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(preloadAllShots, { timeout: 1500 });
+      } else {
+        setTimeout(preloadAllShots, 1000);
+      }
+
+      function renderGallery() {
         const list = getFiltered();
         if (!list.length) return;
         galIdx = ((galIdx % list.length) + list.length) % list.length;
         const item = list[galIdx];
         const nextSrc = `./screenshots/${item.file}`;
-        if (animate && !reduceMotion && galImg.getAttribute('src') !== nextSrc) {
-          galImg.classList.add('is-swapping');
-          setTimeout(() => {
+        const nextAlt = lang === 'id' ? item.id_title : item.en_title;
+        const reqId = ++galReqId;
+
+        if (galImg.getAttribute('src') !== nextSrc) {
+          if (galReady.has(nextSrc)) {
+            galImg.classList.remove('is-loading');
             galImg.src = nextSrc;
-            galImg.alt = lang === 'id' ? item.id_title : item.en_title;
-            galImg.classList.remove('is-swapping');
-          }, 150);
+            galImg.alt = nextAlt;
+          } else {
+            galImg.classList.add('is-loading');
+            warmShot(item.file).then(() => {
+              if (reqId !== galReqId) return;
+              galImg.src = nextSrc;
+              galImg.alt = nextAlt;
+              galImg.classList.remove('is-loading');
+            });
+          }
         } else {
-          galImg.src = nextSrc;
-          galImg.alt = lang === 'id' ? item.id_title : item.en_title;
+          galImg.alt = nextAlt;
+          galImg.classList.remove('is-loading');
         }
+
+        // Keep adjacent slides warm for zero-delay Prev/Next clicks
+        [-1, 1, 2].forEach((step) => {
+          const adj = list[((galIdx + step) % list.length + list.length) % list.length];
+          if (adj) warmShot(adj.file);
+        });
+
         document.getElementById('galCatLabel').textContent = lang === 'id' ? item.id_cat : item.en_cat;
         document.getElementById('galCounter').textContent = `${galIdx + 1} / ${list.length}`;
         document.getElementById('galTitle').textContent = lang === 'id' ? item.id_title : item.en_title;
@@ -2844,7 +2911,7 @@
           d.className = 'stage-dot';
           d.setAttribute('aria-pressed', String(i === galIdx));
           d.setAttribute('aria-label', lang === 'id' ? v.id_title : v.en_title);
-          d.addEventListener('click', () => { galIdx = i; renderGallery(true); });
+          d.addEventListener('click', () => { galIdx = i; renderGallery(); });
           rail.appendChild(d);
         });
       }
@@ -2855,11 +2922,11 @@
           galIdx = 0;
           document.querySelectorAll('.filter-btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
           moveThumb(filterSeg, filterThumb, b);
-          renderGallery(true);
+          renderGallery();
         });
       });
-      document.getElementById('galPrev').addEventListener('click', () => { galIdx--; renderGallery(true); });
-      document.getElementById('galNext').addEventListener('click', () => { galIdx++; renderGallery(true); });
+      document.getElementById('galPrev').addEventListener('click', () => { galIdx--; renderGallery(); });
+      document.getElementById('galNext').addEventListener('click', () => { galIdx++; renderGallery(); });
 
       const lb = document.getElementById('lightbox');
       function syncLb() {
@@ -2870,6 +2937,10 @@
         document.getElementById('lbDesc').textContent = lang === 'id' ? it.id_sub : it.en_sub;
         document.getElementById('lbImg').src = `./screenshots/${it.file}`;
         document.getElementById('lbImg').alt = lang === 'id' ? it.id_title : it.en_title;
+        [-1, 1].forEach((step) => {
+          const adj = list[((lbIdx + step) % list.length + list.length) % list.length];
+          if (adj) warmShot(adj.file);
+        });
       }
       document.getElementById('galOpenLb').addEventListener('click', () => { lastFocusEl = document.activeElement; lbIdx = galIdx; syncLb(); lb.showModal(); });
       document.getElementById('lbClose').addEventListener('click', () => lb.close());
@@ -2926,7 +2997,7 @@
           if (el) el.textContent = set[i];
         });
         renderCarousel();
-        renderGallery(false);
+        renderGallery();
         moveThumb(filterSeg, filterThumb, document.querySelector('.filter-btn[aria-pressed="true"]'));
         moveThumb(instSeg, instThumb, document.querySelector('.inst-tab[aria-selected="true"]'));
         syncNotchClip();
@@ -2951,7 +3022,7 @@
       });
 
       renderCarousel();
-      renderGallery(false);
+      renderGallery();
       // Gentle non-trapping preview scroll magnet: snaps cleanly below navbar when settling near #previewFocus
       const previewEl = document.getElementById('previewFocus');
       if (previewEl && !reduceMotion) {
